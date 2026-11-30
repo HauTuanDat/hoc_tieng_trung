@@ -990,4 +990,68 @@ public class HskService : IHskService
 
         return result;
     }
+
+    public async Task<ChineseVocabulary?> AddVocabularyAsync(string word, string pinyin, string meaning, string level = "Cá nhân")
+    {
+        try
+        {
+            await using var conn = new SqlConnection(_databaseService.ConnectionString);
+            await conn.OpenAsync();
+
+            const string sql = @"
+                INSERT INTO ChineseVocabularies (Level, OrderNumber, Word, Pinyin, Meaning, IsMastered, PracticeCount, CreatedAt)
+                OUTPUT INSERTED.Id, INSERTED.CreatedAt
+                VALUES (@Level, ISNULL((SELECT MIN(OrderNumber) FROM ChineseVocabularies WHERE Level = @Level), 1) - 1, @Word, @Pinyin, @Meaning, 0, 0, GETDATE());";
+
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Level", level);
+            cmd.Parameters.AddWithValue("@Word", word.Trim());
+            cmd.Parameters.AddWithValue("@Pinyin", pinyin.Trim());
+            cmd.Parameters.AddWithValue("@Meaning", meaning.Trim());
+
+            await using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                return new ChineseVocabulary
+                {
+                    Id = reader.GetInt32(0),
+                    Level = level,
+                    OrderNumber = 0,
+                    Word = word.Trim(),
+                    Pinyin = pinyin.Trim(),
+                    Meaning = meaning.Trim(),
+                    IsMastered = false,
+                    PracticeCount = 0,
+                    CreatedAt = reader.GetDateTime(1)
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddVocabulary Error]: {ex.Message}");
+        }
+
+        return null;
+    }
+
+    public async Task<bool> DeleteVocabularyAsync(int id)
+    {
+        if (id <= 0) return true;
+
+        try
+        {
+            await using var conn = new SqlConnection(_databaseService.ConnectionString);
+            await conn.OpenAsync();
+
+            const string sql = "DELETE FROM ChineseVocabularies WHERE Id = @Id";
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Id", id);
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DeleteVocabulary Error]: {ex.Message}");
+            return false;
+        }
+    }
 }

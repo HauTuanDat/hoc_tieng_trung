@@ -23,4 +23,6 @@ public interface IHskService
     Task<(string TypedWord, string? TypedSentence)?> GetLastTypedRecordAsync(int vocabId);
     Task<List<ChineseVocabulary>> GetVocabulariesForTypingAsync(string level, string filterMode = "ALL", int limit = 5000);
     Task<List<SentenceScrambleQuestion>> GetSentenceScrambleBatchAsync(string level, int count = 10);
+    Task<ChineseVocabulary?> AddVocabularyAsync(string word, string pinyin, string meaning, string level = "Cá nhân");
+    Task<bool> DeleteVocabularyAsync(int id);
 }

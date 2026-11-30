@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using QuizApp.ViewModels;
 
@@ -18,7 +19,7 @@ public partial class LoginView : UserControl
 
     private void UserControl_Loaded(object sender, RoutedEventArgs e)
     {
-        TryLoadBackgroundImages();
+        TryLoadImages();
         UpdateResponsiveMode(ActualWidth, ActualHeight);
     }
 
@@ -33,11 +34,7 @@ public partial class LoginView : UserControl
 
         if (DataContext is LoginViewModel vm)
         {
-            // Automatic responsive switching:
-            // Switch to Mobile when width is less than 940px (not suitable for 2-column desktop)
-            // or when aspect ratio is portrait (height > width * 1.05)
             bool shouldBeMobile = width < 940 || (height > width * 1.05);
-
             if (vm.IsMobileMode != shouldBeMobile)
             {
                 vm.IsMobileMode = shouldBeMobile;
@@ -45,10 +42,12 @@ public partial class LoginView : UserControl
         }
     }
 
-    private void TryLoadBackgroundImages()
+    private void TryLoadImages()
     {
-        LoadImage(BackgroundImage, "mocngu_login_bg.jpg");
-        LoadImage(MobileBackgroundImage, "mocngu_login_mobile_bg.jpg");
+        LoadImage(BackgroundImage, "mocngu_login_bg_new.jpg");
+        LoadImage(PandaImage, "mocngu_login_panda.png");
+        LoadImage(WavingPandaImage, "mocngu_panda_waving.png");
+        LoadImage(MobilePandaImage, "mocngu_login_panda.png");
     }
 
     private void LoadImage(Image? targetImage, string fileName)
@@ -69,7 +68,6 @@ public partial class LoginView : UserControl
         }
         catch
         {
-            // fallback
         }
 
         // 2. Try bin output folder
@@ -90,7 +88,6 @@ public partial class LoginView : UserControl
         }
         catch
         {
-            // fallback
         }
 
         // 3. Try project directory relative path
@@ -109,7 +106,14 @@ public partial class LoginView : UserControl
         }
         catch
         {
-            // Soft fail
+        }
+    }
+
+    private void LoginInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && DataContext is LoginViewModel vm && vm.LoginCommand.CanExecute(null))
+        {
+            vm.LoginCommand.Execute(null);
         }
     }
 

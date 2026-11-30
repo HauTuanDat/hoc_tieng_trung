@@ -54,6 +54,9 @@
         <DataTemplate DataType="{x:Type vm:LearnedVocabViewModel}">
             <views:LearnedVocabView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StatisticsViewModel}">
+            <views:StatisticsView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProfileSettingsViewModel}">
             <views:ProfileSettingsView />
         </DataTemplate>
@@ -170,14 +173,6 @@
                                 </StackPanel>
                             </Button>
 
-                            <!-- Sub-item: Luyện từ vựng chi tiết -->
-                            <Button Command="{Binding NavigateToVocabStudyCommand}" Style="{DynamicResource SidebarNavButton}" Tag="VocabStudy" Margin="14,0,0,2">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🎯 " FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Luyện từ vựng" FontSize="14" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-
                             <!-- 3. Luyện tập -->
                             <Button Command="{Binding NavigateToPracticeCenterCommand}" Style="{DynamicResource SidebarNavButton}" Tag="PracticeCenter">
                                 <StackPanel Orientation="Horizontal">
@@ -194,30 +189,6 @@
                                     <Border Background="#FEE2E2" CornerRadius="8" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="HOT" FontSize="10" FontWeight="Bold" Foreground="#DC2626" />
                                     </Border>
-                                </StackPanel>
-                            </Button>
-
-                            <!-- Sub-item: Luyện nói phát âm AI -->
-                            <Button Command="{Binding NavigateToSpeakingCommand}" Style="{DynamicResource SidebarNavButton}" Tag="Speaking" Margin="14,0,0,2">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🎙 " FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Luyện nói AI" FontSize="14" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-
-                            <!-- Sub-item: Xếp câu -->
-                            <Button Command="{Binding NavigateToSentenceScrambleCommand}" Style="{DynamicResource SidebarNavButton}" Tag="SentenceScramble" Margin="14,0,0,2">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🗂 " FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Sắp xếp câu" FontSize="14" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-
-                            <!-- Sub-item: Luyện viết & gõ -->
-                            <Button Command="{Binding NavigateToTypingCommand}" Style="{DynamicResource SidebarNavButton}" Tag="Typing" Margin="14,0,0,2">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="✍ " FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Luyện viết &amp; gõ" FontSize="14" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
@@ -238,7 +209,7 @@
                             </Button>
 
                             <!-- 6. Thống kê & Tiến độ -->
-                            <Button Command="{Binding NavigateToLearnedVocabCommand}" Style="{DynamicResource SidebarNavButton}" Tag="LearnedVocab">
+                            <Button Command="{Binding NavigateToStatisticsCommand}" Style="{DynamicResource SidebarNavButton}" Tag="Statistics">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="📊 " FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Thống kê" FontSize="15" VerticalAlignment="Center" />
@@ -340,6 +311,13 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="🔍 " FontSize="14" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="Tìm kiếm..."
+                                               FontSize="14"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding GlobalSearchQuery, Converter={StaticResource InverseStringToVisibility}}" />
                                     <TextBox Grid.Column="1"
                                              Text="{Binding GlobalSearchQuery, UpdateSourceTrigger=PropertyChanged}"
                                              BorderThickness="0"

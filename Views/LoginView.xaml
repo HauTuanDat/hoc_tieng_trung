@@ -6,62 +6,173 @@
              xmlns:vm="clr-namespace:QuizApp.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:LoginViewModel}"
+             d:DesignHeight="928" d:DesignWidth="1648"
              FontFamily="{StaticResource AppFontFamily}"
              TextOptions.TextFormattingMode="Display"
              TextOptions.TextRenderingMode="ClearType"
              RenderOptions.ClearTypeHint="Enabled"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
-             Background="#F7F6F1"
+             Background="#EBF5F0"
              Loaded="UserControl_Loaded"
              SizeChanged="UserControl_SizeChanged">
 
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Styles/Themes/LightTheme.xaml" />
-                <ResourceDictionary Source="/Styles/Styles.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/QuizApp;component/Styles/Themes/LightTheme.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/QuizApp;component/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Fixed Light Mode Theme Brushes for Login Screen (Always Light, Immune to Dark Mode) -->
-            <SolidColorBrush x:Key="PrimaryBrush" Color="#15965B" />
-            <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#11804D" />
-            <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#0D6A3F" />
-            <SolidColorBrush x:Key="PrimaryTintBrush" Color="#EBF7F0" />
-            <SolidColorBrush x:Key="PrimaryLightBorderBrush" Color="#C3E8D2" />
-            <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#203B3A" />
-            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#59685F" />
-            <SolidColorBrush x:Key="TextMutedBrush" Color="#78867D" />
-            <SolidColorBrush x:Key="BorderLightBrush" Color="#E2DDD3" />
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#DCD6CB" />
+            <!-- Handwritten Brush Script Font for Hero Headline & Scroll Banner -->
+            <FontFamily x:Key="HandwrittenTitleFont">pack://application:,,,/Assets/Fonts/#Charm, pack://application:,,,/Assets/Fonts/#Dancing Script, Segoe Script</FontFamily>
 
-            <LinearGradientBrush x:Key="PrimaryGradientBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#15965B" Offset="0" />
-                <GradientStop Color="#11804D" Offset="1" />
+            <!-- Gradients -->
+            <LinearGradientBrush x:Key="LoginSubmitGradient" StartPoint="0,0.2" EndPoint="1,0.8">
+                <GradientStop Color="#9CE34F" Offset="0.0" />
+                <GradientStop Color="#1CAF68" Offset="0.42" />
+                <GradientStop Color="#078D57" Offset="1.0" />
             </LinearGradientBrush>
 
-            <LinearGradientBrush x:Key="PrimaryButtonGradientBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#19A867" Offset="0" />
-                <GradientStop Color="#15965B" Offset="1" />
+            <LinearGradientBrush x:Key="LoginSubmitHoverGradient" StartPoint="0,0.2" EndPoint="1,0.8">
+                <GradientStop Color="#8AD73E" Offset="0.0" />
+                <GradientStop Color="#169D5B" Offset="0.42" />
+                <GradientStop Color="#067749" Offset="1.0" />
             </LinearGradientBrush>
 
-            <LinearGradientBrush x:Key="PrimaryHoverGradientBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#11804D" Offset="0" />
-                <GradientStop Color="#0D6A3F" Offset="1" />
+            <LinearGradientBrush x:Key="ScrollBannerGradient" StartPoint="0,0" EndPoint="1,0.6">
+                <GradientStop Color="#FFF5DC" Offset="0.0" />
+                <GradientStop Color="#FCE9C0" Offset="0.65" />
+                <GradientStop Color="#F4D79E" Offset="1.0" />
             </LinearGradientBrush>
 
-            <DropShadowEffect x:Key="CardShadow" BlurRadius="20" ShadowDepth="3" Direction="270" Color="#203B3A" Opacity="0.06" />
-            <DropShadowEffect x:Key="ButtonGlowShadow" BlurRadius="16" ShadowDepth="3" Direction="270" Color="#15965B" Opacity="0.28" />
+            <!-- Shadows -->
+            <DropShadowEffect x:Key="LoginCardShadow"
+                              BlurRadius="44"
+                              ShadowDepth="10"
+                              Direction="270"
+                              Color="#1D4F41"
+                              Opacity="0.16" />
 
-            <!-- Fixed Style for Social Login Buttons: Never changes color when switching mode (Image 2) -->
-            <Style x:Key="SocialLoginButton" TargetType="Button">
-                <Setter Property="Background" Value="#FFFFFF" />
-                <Setter Property="BorderBrush" Value="#E5DDD0" />
-                <Setter Property="BorderThickness" Value="1.2" />
-                <Setter Property="Foreground" Value="#4A403A" />
+            <DropShadowEffect x:Key="FeatureCardShadow"
+                              BlurRadius="15"
+                              ShadowDepth="4"
+                              Direction="270"
+                              Color="#215B4A"
+                              Opacity="0.10" />
+
+            <DropShadowEffect x:Key="ScrollBannerShadow"
+                              BlurRadius="16"
+                              ShadowDepth="5"
+                              Direction="270"
+                              Color="#514C2C"
+                              Opacity="0.16" />
+
+            <DropShadowEffect x:Key="SubmitShadow"
+                              BlurRadius="16"
+                              ShadowDepth="5"
+                              Direction="270"
+                              Color="#159B62"
+                              Opacity="0.30" />
+
+            <DropShadowEffect x:Key="PandaShadow"
+                              BlurRadius="16"
+                              ShadowDepth="4"
+                              Direction="270"
+                              Color="#173E39"
+                              Opacity="0.18" />
+
+            <!-- Lucide Vector Geometries (24x24) -->
+            <Geometry x:Key="IconGlobe">M 12,2 A 10,10 0 1,0 12,22 A 10,10 0 1,0 12,2 Z M 2,12 H 22 M 12,2 A 15.3,15.3 0 0,1 16,12 A 15.3,15.3 0 0,1 12,22 A 15.3,15.3 0 0,1 8,12 A 15.3,15.3 0 0,1 12,2 Z</Geometry>
+            <Geometry x:Key="IconChevronDown">M 6,9 L 12,15 L 18,9</Geometry>
+            <Geometry x:Key="IconBookOpen">M 2,3 H 8 A 4,4 0 0 1 12,7 V 21 A 3,3 0 0 0 9,18 H 2 Z M 22,3 H 16 A 4,4 0 0 0 12,7 V 21 A 3,3 0 0 1 15,18 H 22 Z</Geometry>
+            <Geometry x:Key="IconChartUp">M 5,21 V 15 M 12,21 V 9 M 19,21 V 3</Geometry>
+            <Geometry x:Key="IconTrophy">M 6,9 H 4.5 A 2.5,2.5 0 0 1 4.5,4 H 6 M 18,9 H 19.5 A 2.5,2.5 0 0 0 19.5,4 H 18 M 4,22 H 20 M 10,14.66 V 17 C 10,17.55 9.53,17.98 9.03,18.21 C 7.85,18.75 7,20.24 7,22 M 14,14.66 V 17 C 14,17.55 14.47,17.98 14.97,18.21 C 16.15,18.75 17,20.24 17,22 M 18,2 H 6 V 9 A 6,6 0 0 0 18,9 Z</Geometry>
+            <Geometry x:Key="IconBrain">M 12,5 A 3,3 0 1,0 6.03,5.84 A 4,4 0 0,0 4.2,12.5 A 4,4 0 0,0 7.1,19.1 A 3,3 0 0,0 12,18 Z M 12,5 A 3,3 0 1,1 17.97,5.84 A 4,4 0 0,1 19.8,12.5 A 4,4 0 0,1 16.9,19.1 A 3,3 0 0,1 12,18 Z</Geometry>
+            <Geometry x:Key="IconBot">M 12,8 V 4 H 8 M 4,8 H 20 A 2,2 0 0 1 22,10 V 18 A 2,2 0 0 1 20,20 H 4 A 2,2 0 0 1 2,18 V 10 A 2,2 0 0 1 4,8 Z M 2,14 H 4 M 20,14 H 22 M 15,13 V 15 M 9,13 V 15</Geometry>
+            <Geometry x:Key="IconGamepad2">M 6,11 H 10 M 8,9 V 13 M 15,12 H 15.01 M 18,10 H 18.01 M 17.32,5 H 6.68 A 4,4 0 0 0 2.7,8.64 L 2.02,16.14 A 2,2 0 0 0 4,18.32 A 2,2 0 0 0 5.56,17.57 L 7.45,15.22 A 2,2 0 0 1 9.01,14.47 H 14.99 A 2,2 0 0 1 16.55,15.22 L 18.44,17.57 A 2,2 0 0 0 21.98,16.14 L 21.3,8.64 A 4,4 0 0 0 17.32,5 Z</Geometry>
+            <Geometry x:Key="IconHeart">M 19,14 C 20.49,12.54 22,10.79 22,8.5 A 5.5,5.5 0 0 0 16.5,3 C 14.74,3 13.5,3.5 12,5 C 10.5,3.5 9.26,3 7.5,3 A 5.5,5.5 0 0 0 2,8.5 C 2,10.8 3.5,12.55 5,14 L 12,21 Z</Geometry>
+            <Geometry x:Key="IconMail">M 4,4 H 20 A 2,2 0 0 1 22,6 V 18 A 2,2 0 0 1 20,20 H 4 A 2,2 0 0 1 2,18 V 6 A 2,2 0 0 1 4,4 Z M 22,7 L 13.03,12.7 A 2,2 0 0 1 10.97,12.7 L 2,7</Geometry>
+            <Geometry x:Key="IconLock">M 5,11 H 19 A 2,2 0 0 1 21,13 V 20 A 2,2 0 0 1 19,22 H 5 A 2,2 0 0 1 3,20 V 13 A 2,2 0 0 1 5,11 Z M 7,11 V 7 A 5,5 0 0 1 17,7 V 11</Geometry>
+            <Geometry x:Key="IconUser">M 19,21 V 19 A 4,4 0 0 0 15,15 H 9 A 4,4 0 0 0 5,19 V 21 M 12,3 A 4,4 0 1,0 12,11 A 4,4 0 1,0 12,3 Z</Geometry>
+            <Geometry x:Key="IconEye">M 2,12 S 5,5 12,5 S 22,12 22,12 S 19,19 12,19 S 2,12 2,12 Z M 12,9 A 3,3 0 1,0 12,15 A 3,3 0 1,0 12,9 Z</Geometry>
+            <Geometry x:Key="IconEyeOff">M 9.88,9.88 A 3,3 0 1,0 14.12,14.12 M 10.73,5.08 A 10.43,10.43 0 0 1 12,5 C 19,5 22,12 22,12 A 13.16,13.16 0 0 1 19.64,15.64 M 6.61,6.61 A 13.526,13.526 0 0 0 2,12 S 5,19 12,19 A 9.74,9.74 0 0 0 16.39,17.99 M 2,2 L 22,22</Geometry>
+            <Geometry x:Key="IconLogIn">M 15,3 H 19 A 2,2 0 0 1 21,5 V 19 A 2,2 0 0 1 19,21 H 15 M 10,17 L 15,12 L 10,7 M 15,12 H 3</Geometry>
+            <Geometry x:Key="IconArrowRight">M 5,12 H 19 M 12,5 L 19,12 L 12,19</Geometry>
+            <Geometry x:Key="IconAlert">M 12,9 V 13 M 12,17 H 12.01 M 10.29,3.86 L 1.82,18 A 2,2 0 0 0 3.53,21 H 20.47 A 2,2 0 0 0 22.18,18 L 13.71,3.86 A 2,2 0 0 0 10.29,3.86 Z</Geometry>
+            <Geometry x:Key="IconCheckCircle">M 22,11.08 V 12 A 10,10 0 1,1 16.07,2.83 M 22,4 L 12,14.01 L 9,11.01</Geometry>
+            <Geometry x:Key="AppleLogoIcon">M 15.22,4.98 C 15.82,4.25 16.23,3.22 16.12,2.2 C 15.24,2.23 14.18,2.78 13.55,3.52 C 12.99,4.17 12.5,5.2 12.63,6.2 C 13.61,6.28 14.61,5.71 15.22,4.98 Z M 16.12,10.08 C 16.15,7.9 17.93,6.84 18.01,6.79 C 17,5.32 15.43,5.1 14.88,5.08 C 13.53,4.94 12.25,5.88 11.56,5.88 C 10.87,5.88 9.83,5.09 8.73,5.11 C 7.31,5.13 5.99,5.94 5.26,7.21 C 3.79,9.75 4.88,13.5 6.31,15.57 C 7.01,16.58 7.84,17.72 8.93,17.68 C 9.99,17.64 10.39,17 11.66,17 C 12.93,17 13.3,17.68 14.4,17.66 C 15.53,17.64 16.25,16.62 16.94,15.6 C 17.75,14.43 18.08,13.29 18.1,13.23 C 18.08,13.22 16.1,12.46 16.12,10.08 Z</Geometry>
+
+            <!-- Feature Card Style (215 x 76 px, CornerRadius 19) -->
+            <Style x:Key="LoginFeatureCardStyle" TargetType="Border">
+                <Setter Property="Width" Value="214" />
+                <Setter Property="Height" Value="76" />
+                <Setter Property="Background" Value="#E8FFFFFF" />
+                <Setter Property="BorderBrush" Value="#D8D4EDE2" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="19" />
+                <Setter Property="Padding" Value="16,10" />
+                <Setter Property="Margin" Value="6.5" />
+                <Setter Property="Effect" Value="{StaticResource FeatureCardShadow}" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <TranslateTransform Y="0" />
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#FAFFFFFF" />
+                        <Setter Property="BorderBrush" Value="#9CD8BA" />
+                        <Trigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                     To="-3" Duration="0:0:0.18">
+                                        <DoubleAnimation.EasingFunction>
+                                            <CubicEase EasingMode="EaseOut" />
+                                        </DoubleAnimation.EasingFunction>
+                                    </DoubleAnimation>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.EnterActions>
+                        <Trigger.ExitActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                     To="0" Duration="0:0:0.14" />
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.ExitActions>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Input Container Style (60-64px tall, CornerRadius 32) -->
+            <Style x:Key="LoginInputContainerStyle" TargetType="Border">
+                <Setter Property="Background" Value="White" />
+                <Setter Property="BorderBrush" Value="#E3E8E9" />
+                <Setter Property="BorderThickness" Value="1.8" />
+                <Setter Property="CornerRadius" Value="30" />
+                <Setter Property="Height" Value="60" />
+                <Setter Property="Padding" Value="22,0" />
+                <Style.Triggers>
+                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                        <Setter Property="BorderBrush" Value="#159B62" />
+                    </Trigger>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="BorderBrush" Value="#A5D8BC" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- Social Pill Button Style -->
+            <Style x:Key="SocialPillButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="White" />
+                <Setter Property="BorderBrush" Value="#E2E7E8" />
+                <Setter Property="BorderThickness" Value="1.4" />
+                <Setter Property="Foreground" Value="#183E38" />
+                <Setter Property="Height" Value="48" />
                 <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="Padding" Value="0" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
@@ -69,909 +180,1087 @@
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="10"
-                                    Padding="{TemplateBinding Padding}">
+                                    CornerRadius="24"
+                                    Padding="12,0">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="border" Property="Background" Value="#F5F2EC" />
-                                    <Setter TargetName="border" Property="BorderBrush" Value="#D6CFC4" />
+                                    <Setter TargetName="border" Property="Background" Value="#F1FAF5" />
+                                    <Setter TargetName="border" Property="BorderBrush" Value="#159B62" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="border" Property="Background" Value="#EDE8E0" />
+                                    <Setter TargetName="border" Property="Background" Value="#E3F4EB" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
-            <!-- Authentic Apple Vector Logo -->
-            <Geometry x:Key="AppleLogoIcon">M 15.22,4.98 C 15.82,4.25 16.23,3.22 16.12,2.2 C 15.24,2.23 14.18,2.78 13.55,3.52 C 12.99,4.17 12.5,5.2 12.63,6.2 C 13.61,6.28 14.61,5.71 15.22,4.98 Z M 16.12,10.08 C 16.15,7.9 17.93,6.84 18.01,6.79 C 17,5.32 15.43,5.1 14.88,5.08 C 13.53,4.94 12.25,5.88 11.56,5.88 C 10.87,5.88 9.83,5.09 8.73,5.11 C 7.31,5.13 5.99,5.94 5.26,7.21 C 3.79,9.75 4.88,13.5 6.31,15.57 C 7.01,16.58 7.84,17.72 8.93,17.68 C 9.99,17.64 10.39,17 11.66,17 C 12.93,17 13.3,17.68 14.4,17.66 C 15.53,17.64 16.25,16.62 16.94,15.6 C 17.75,14.43 18.08,13.29 18.1,13.23 C 18.08,13.22 16.1,12.46 16.12,10.08 Z</Geometry>
 
-            <!-- Lucide Stroke Vector Icons (OpenDesign / FrontendMax) -->
-            <Geometry x:Key="IconBookOpen">M 2,3 H 8 C 10.2,3 12,4.8 12,7 V 21 C 12,19.3 10.7,18 9,18 H 2 Z M 22,3 H 16 C 13.8,3 12,4.8 12,7 V 21 C 12,19.3 13.3,18 15,18 H 22 Z</Geometry>
-            <Geometry x:Key="IconLayoutGrid">M 4,3 H 9 C 9.55,3 10,3.45 10,4 V 9 C 10,9.55 9.55,10 9,10 H 4 C 3.45,10 3,9.55 3,9 V 4 C 3,3.45 3.45,3 4,3 Z M 15,3 H 20 C 20.55,3 21,3.45 21,4 V 9 C 21,9.55 20.55,10 20,10 H 15 C 14.45,10 14,9.55 14,9 V 4 C 14,3.45 14.45,3 15,3 Z M 4,14 H 9 C 9.55,14 10,14.45 10,15 V 20 C 10,20.55 9.55,21 9,21 H 4 C 3.45,21 3,20.55 3,20 V 15 C 3,14.45 3.45,14 4,14 Z M 15,14 H 20 C 20.55,14 21,14.45 21,15 V 20 C 21,20.55 20.55,21 20,21 H 15 C 14.45,21 14,20.55 14,20 V 15 C 14,14.45 14.45,14 15,14 Z</Geometry>
-            <Geometry x:Key="IconHeadphones">M 3,14 H 6 C 7.1,14 8,14.9 8,16 V 19 C 8,20.1 7.1,21 6,21 H 5 C 3.9,21 3,20.1 3,19 V 12 C 3,7.03 7.03,3 12,3 C 16.97,3 21,7.03 21,12 V 19 C 21,20.1 20.1,21 19,21 H 18 C 16.9,21 16,20.1 16,19 V 16 C 16,14.9 16.9,14 18,14 H 21</Geometry>
-            <Geometry x:Key="IconStar">M 12,2 L 15.09,8.26 L 22,9.27 L 17,14.14 L 18.18,21.02 L 12,17.77 L 5.82,21.02 L 7,14.14 L 2,9.27 L 8.91,8.26 Z</Geometry>
+            <!-- Primary Submit Pill Button Style (Gradient Green) -->
+            <Style x:Key="LoginSubmitPillStyle" TargetType="Button">
+                <Setter Property="Height" Value="60" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="btnBg"
+                                    Background="{StaticResource LoginSubmitGradient}"
+                                    CornerRadius="30"
+                                    Effect="{StaticResource SubmitShadow}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="btnBg" Property="Background" Value="{StaticResource LoginSubmitHoverGradient}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="btnBg" Property="Opacity" Value="0.90" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="btnBg" Property="Opacity" Value="0.65" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid>
         <!-- ======================================================== -->
-        <!-- 1. RESPONSIVE DYNAMIC BACKGROUNDS                        -->
+        <!-- 1. CHINESE LANDSCAPE BACKGROUND                          -->
         <!-- ======================================================== -->
-        <!-- Desktop Background: 16:9 Landscape Ancient Palace & Courtyard -->
         <Image x:Name="BackgroundImage"
-               Source="/Assets/mocngu_login_bg.jpg"
+               Source="/Assets/mocngu_login_bg_new.jpg"
                Stretch="UniformToFill"
                HorizontalAlignment="Center"
                VerticalAlignment="Center"
-               Opacity="1.0"
-               RenderOptions.BitmapScalingMode="HighQuality"
-               Visibility="{Binding IsDesktopMode, Converter={StaticResource BoolToVisibility}}" />
+               Margin="-12,-6,-12,-24"
+               RenderOptions.BitmapScalingMode="HighQuality" />
 
-        <!-- Mobile Background: 9:16 Portrait Palace & Sakura -->
-        <Image x:Name="MobileBackgroundImage"
-               Source="/Assets/mocngu_login_mobile_bg.jpg"
-               Stretch="UniformToFill"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center"
-               Opacity="1.0"
-               RenderOptions.BitmapScalingMode="HighQuality"
-               Visibility="{Binding IsMobileMode, Converter={StaticResource BoolToVisibility}}" />
+        <!-- Subtle atmospheric veil -->
+        <Border IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#14FFFFFF" Offset="0.0" />
+                    <GradientStop Color="#08FFFFFF" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Bottom-left soft shadow bar covering raw BG bottom-left corner cleanly for copyright text -->
+        <Border Height="68"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Left"
+                Width="520"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,1" EndPoint="0.8,0">
+                    <GradientStop Color="#7A183028" Offset="0.0" />
+                    <GradientStop Color="#00183028" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
 
         <!-- ======================================================== -->
-        <!-- 2. DESKTOP / WEB VIEW (Image 1 Layout - Width >= 940px)  -->
+        <!-- 2. DESKTOP VIEW (2-Column Layout - Width >= 940px)       -->
         <!-- ======================================================== -->
         <Grid Visibility="{Binding IsDesktopMode, Converter={StaticResource BoolToVisibility}}">
-            <!-- Top-Right Language Pill Selector: [🌐 Tiếng Việt ▾] -->
-            <Border HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="0,26,44,0"
-                    Background="#F0FFFFFF"
-                    BorderBrush="#DDD5CA"
-                    BorderThickness="1"
-                    CornerRadius="14"
-                    Padding="14,6"
-                    Cursor="Hand"
-                    Panel.ZIndex="10"
-                    Effect="{DynamicResource CardShadow}">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="🌐" FontSize="14" Foreground="#26352D" Margin="0,0,6,0" VerticalAlignment="Center" />
-                    <TextBlock Text="Tiếng Việt" FontSize="13.5" FontWeight="SemiBold" Foreground="#26352D" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="▾" FontSize="12" Foreground="#59685F" VerticalAlignment="Center" />
-                </StackPanel>
-            </Border>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <!-- Main 2-Column Responsive Layout -->
-            <Grid Margin="44,26,44,26">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.15*" MinWidth="480" />
-                    <ColumnDefinition Width="0.85*" MinWidth="440" />
-                </Grid.ColumnDefinitions>
-
-                <!-- LEFT COLUMN: Floating Brand, Highlights & Mascot (Matches Mockup Exactly) -->
-                <Grid Grid.Column="0" Margin="0,0,32,0" HorizontalAlignment="Left">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <!-- Top Brand Header: [ 语 ] Mộc Ngữ (Crystal ClearType, Radial Blur on background) -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,2,0,16" VerticalAlignment="Top" HorizontalAlignment="Left">
-                        <Border Width="44" Height="44" CornerRadius="12" Background="#15965B" Margin="0,0,14,0">
-                            <TextBlock Text="语" FontFamily="{StaticResource ChineseFontFamily}" FontSize="24" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <!-- Top Header: Logo Mộc Ngữ (Left) + Language Pill (Right) -->
+            <Grid Grid.Row="0" Margin="56,30,44,0" Panel.ZIndex="10">
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Border Background="#94FFFFFF"
+                            CornerRadius="24"
+                            Margin="-14,-8,-18,-8"
+                            IsHitTestVisible="False">
+                        <Border.Effect>
+                            <BlurEffect Radius="20" />
+                        </Border.Effect>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="58" Height="58" CornerRadius="17" Background="#139D62" Margin="0,0,16,0">
+                            <TextBlock Text="语"
+                                       FontFamily="{StaticResource ChineseFontFamily}"
+                                       FontSize="34"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Mộc Ngữ" FontSize="24" FontWeight="Bold" Foreground="#15965B" />
-                            <TextBlock Text="Học tiếng Trung - Kết nối thế giới" FontSize="13.5" Foreground="#203B3A" FontWeight="SemiBold" />
+                            <TextBlock Text="Mộc Ngữ" FontSize="27" FontWeight="ExtraBold" Foreground="#11985D" />
+                            <TextBlock Text="Học tiếng Trung - Kết nối thế giới" FontSize="13.5" FontWeight="SemiBold" Foreground="#183E38" Margin="0,1,0,0" />
                         </StackPanel>
                     </StackPanel>
-
-                    <!-- Center Content: Slogan, Highlights & Mascot -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Center">
-                        <StackPanel VerticalAlignment="Center" MaxWidth="520" Margin="0,6,0,12" HorizontalAlignment="Left">
-                            <!-- Slogan Header & Description (Crystal ClearType, Radial Blur on background) -->
-                            <StackPanel Margin="0,0,0,14">
-                                <!-- Slogan Header -->
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Học tiếng Trung" FontSize="38" FontWeight="Bold" Foreground="#203B3A" VerticalAlignment="Center" />
-                                    <Border Background="#ECFDF5" BorderBrush="#15965B" BorderThickness="1.5" CornerRadius="8" Padding="10,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="中文" FontFamily="{StaticResource ChineseFontFamily}" FontSize="15" FontWeight="Bold" Foreground="#15965B" />
-                                    </Border>
-                                </StackPanel>
-
-                                <TextBlock Text="Dễ dàng hơn mỗi ngày" FontSize="34" FontWeight="Bold" Foreground="#15965B" Margin="0,0,0,12" />
-
-                                <TextBlock Text="Cùng Mộc Ngữ khám phá hành trình chinh phục tiếng Trung với lộ trình nội dung phong phú và trải nghiệm học tập thú vị!"
-                                           FontSize="15" LineHeight="24" TextWrapping="Wrap" Foreground="#203B3A" FontWeight="Medium" MaxWidth="520" Margin="0,0,0,6" />
-                            </StackPanel>
-
-                            <!-- 4 Feature Cards in 2x2 Grid (Lucide Stroke Vector Icons) -->
-                            <UniformGrid Columns="2" MaxWidth="520" HorizontalAlignment="Left" Margin="0,0,0,14">
-                                <!-- Card 1: Đa dạng khóa học -->
-                                <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,6,8">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.04" />
-                                    </Border.Effect>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Path Grid.Column="0" Data="{StaticResource IconBookOpen}" Stroke="#203B3A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Đa dạng khóa học" FontSize="13.5" FontWeight="Bold" Foreground="#203B3A" />
-                                            <TextBlock Text="Lộ trình HSK 1 - 6" FontSize="12" Foreground="#6B7280" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Card 2: Theo dõi tiến độ -->
-                                <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="6,0,0,8">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.04" />
-                                    </Border.Effect>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Path Grid.Column="0" Data="{StaticResource IconLayoutGrid}" Stroke="#203B3A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Theo dõi tiến độ" FontSize="13.5" FontWeight="Bold" Foreground="#203B3A" />
-                                            <TextBlock Text="Thống kê bài học chi tiết" FontSize="12" Foreground="#6B7280" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Card 3: Luyện tập đa kỹ năng -->
-                                <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,6,0">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.04" />
-                                    </Border.Effect>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Path Grid.Column="0" Data="{StaticResource IconHeadphones}" Stroke="#203B3A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Luyện tập đa kỹ năng" FontSize="13.5" FontWeight="Bold" Foreground="#203B3A" />
-                                            <TextBlock Text="Nghe, Nói, Đọc, Viết, Xếp câu" FontSize="12" Foreground="#6B7280" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Card 4: Học mọi lúc mọi nơi -->
-                                <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="6,0,0,0">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.04" />
-                                    </Border.Effect>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Path Grid.Column="0" Data="{StaticResource IconStar}" Stroke="#203B3A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="Học mọi lúc mọi nơi" FontSize="13.5" FontWeight="Bold" Foreground="#203B3A" />
-                                            <TextBlock Text="Linh hoạt và hiệu quả" FontSize="12" Foreground="#6B7280" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </UniformGrid>
-
-                            <!-- Mascot Graphic & Motivational Speech Bubble -->
-                            <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1.5" CornerRadius="16" Padding="14,11" HorizontalAlignment="Left" MaxWidth="520">
-                                <Border.Effect>
-                                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Color="#15965B" Opacity="0.08" />
-                                </Border.Effect>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <!-- Circular Panda Face Badge (100% Mathematically Centered, Single Crisp Outline) -->
-                                    <Border Grid.Column="0" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Image Source="/Assets/panda_mascot_perfect.png" Width="44" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="“Bắt đầu từ hôm nay để chạm tới ước mơ của bạn! 💚”" FontSize="13.5" FontWeight="Bold" Foreground="#15965B" Margin="0,0,0,3" />
-                                        <TextBlock Text="Tiếng Trung không chỉ là ngôn ngữ mà còn là cánh cửa mở ra thế giới!" FontSize="12.5" Foreground="#203B3A" FontWeight="Medium" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <!-- Bottom Status: Region 1 - Copyright Text (Sharp White, ClearType, Radial Blur on background) -->
-                    <TextBlock Grid.Row="2"
-                               VerticalAlignment="Bottom"
-                               HorizontalAlignment="Left"
-                               Margin="2,14,0,0"
-                               Text="© 2026 Mộc Ngữ  •  Nền tảng học tiếng Trung toàn diện"
-                               FontFamily="Inter, Be Vietnam Pro, Segoe UI, sans-serif"
-                               FontSize="14.5"
-                               FontWeight="SemiBold"
-                               Foreground="#FFFFFF"
-                               TextWrapping="Wrap">
-                        <TextBlock.Effect>
-                            <DropShadowEffect BlurRadius="4" ShadowDepth="1.2" Direction="270" Color="#000000" Opacity="0.55" />
-                        </TextBlock.Effect>
-                    </TextBlock>
                 </Grid>
 
-                <!-- RIGHT COLUMN: Desktop Login / Register Card -->
-                <Border Grid.Column="1"
-                        Width="440"
-                        HorizontalAlignment="Right"
+                <Border HorizontalAlignment="Right"
                         VerticalAlignment="Center"
-                        Background="White"
-                        BorderBrush="#EDE6DC"
+                        Background="#EBFFFFFF"
+                        BorderBrush="#DCE7E4"
                         BorderThickness="1"
-                        CornerRadius="24"
-                        Padding="36,30">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="36" ShadowDepth="4" Direction="270" Color="#1F2923" Opacity="0.12" />
-                    </Border.Effect>
-
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <!-- Top Dual Tabs: [ Đăng nhập ] | [ Đăng ký ] -->
-                        <Grid Grid.Row="0" Margin="0,0,0,24">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="14" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Tab 1: Đăng nhập -->
-                            <Button Grid.Column="0" Command="{Binding SwitchToLoginTabCommand}" Cursor="Hand" Height="42" BorderThickness="0">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="tabBorder" CornerRadius="14" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
-                                                        <TextBlock x:Name="tabText" Text="Đăng nhập" FontSize="14.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding IsLoginTab}" Value="True">
-                                                            <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource PrimaryBrush}" />
-                                                            <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
-                                                            <Setter TargetName="tabText" Property="Foreground" Value="White" />
-                                                            <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
-                                                        </DataTrigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-
-                            <!-- Tab 2: Đăng ký -->
-                            <Button Grid.Column="2" Command="{Binding SwitchToRegisterTabCommand}" Cursor="Hand" Height="42" BorderThickness="0">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="tabBorder" CornerRadius="14" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
-                                                        <TextBlock x:Name="tabText" Text="Đăng ký" FontSize="14.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding IsRegisterTab}" Value="True">
-                                                            <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource PrimaryBrush}" />
-                                                            <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
-                                                            <Setter TargetName="tabText" Property="Foreground" Value="White" />
-                                                            <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
-                                                        </DataTrigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </Grid>
-
-                        <!-- Alerts -->
-                        <StackPanel Grid.Row="1" Margin="0,0,0,14">
-                            <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,6" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="⚠️ " FontSize="13" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#991B1B" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Border>
-                            <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,6" Visibility="{Binding HasSuccess, Converter={StaticResource BoolToVisibility}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="✅ " FontSize="13" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding SuccessMessage}" Foreground="#166534" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- TAB 1: LOGIN FORM -->
-                        <StackPanel Grid.Row="2" Visibility="{Binding IsLoginTab, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="Chào mừng trở lại!" FontSize="28" FontWeight="Bold" Foreground="#26352D" Margin="0,0,0,6" />
-                            <TextBlock Text="Đăng nhập để tiếp tục hành trình học tiếng Trung của bạn" FontSize="14" Foreground="#59685F" TextWrapping="Wrap" Margin="0,0,0,22" />
-
-                            <!-- Input 1: Email -->
-                            <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,14">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="✉" FontSize="15" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <TextBox Grid.Column="1" Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                </Grid>
-                            </Border>
-
-                            <!-- Input 2: Password -->
-                            <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,16">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="🔒" FontSize="15" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <PasswordBox x:Name="LoginPasswordBox" Grid.Column="1" PasswordChanged="LoginPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}" />
-                                    <TextBox x:Name="LoginPasswordTextBox" Grid.Column="1" Text="{Binding LoginPassword, UpdateSourceTrigger=PropertyChanged}" TextChanged="LoginPasswordTextBox_TextChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}" />
-                                    <Button Grid.Column="2" Command="{Binding TogglePasswordVisibilityCommand}" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4" VerticalAlignment="Center">
-                                        <TextBlock Text="👁" FontSize="15" Foreground="#78867D" />
-                                    </Button>
-                                </Grid>
-                            </Border>
-
-                            <!-- Remember Me & Forgot Password -->
-                            <Grid Margin="0,0,0,20">
-                                <CheckBox IsChecked="{Binding RememberMe}" VerticalAlignment="Center">
-                                    <TextBlock Text="Nhớ tài khoản" FontSize="14" Foreground="#26352D" VerticalAlignment="Center" Margin="6,0,0,0" />
-                                </CheckBox>
-                                <TextBlock Text="Quên mật khẩu?" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand" />
-                            </Grid>
-
-                            <!-- Login Button -->
-                            <Button Command="{Binding LoginCommand}" Cursor="Hand" Height="48" BorderThickness="0" Margin="0,0,0,12">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="btnBorder" Background="{DynamicResource PrimaryButtonGradientBrush}" CornerRadius="14">
-                                            <Border.Effect>
-                                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Color="#198754" Opacity="0.30" />
-                                            </Border.Effect>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock Text="➔ " FontSize="15" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                <TextBlock Text="Đăng nhập" FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
-                                            </Trigger>
-                                            <Trigger Property="IsPressed" Value="True">
-                                                <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-
-                            <!-- Demo Quick Login Button -->
-                            <Button Command="{Binding QuickDemoLoginCommand}" Cursor="Hand" Height="40" Margin="0,0,0,18" BorderThickness="0">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="btnBorder" Background="#F2F9F5" BorderBrush="#CDE7D9" BorderThickness="1" CornerRadius="12">
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock Text="➔ " FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                <TextBlock Text="Đăng nhập nhanh tài khoản mẫu: Minh Đạt" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="btnBorder" Property="Background" Value="#E3F4EB" />
-                                            </Trigger>
-                                            <Trigger Property="IsPressed" Value="True">
-                                                <Setter TargetName="btnBorder" Property="Background" Value="#D2EDDF" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-
-                            <!-- Divider -->
-                            <Grid Margin="0,0,0,16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Height="1" Background="#E2DDD3" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="Hoặc đăng nhập bằng" FontSize="13" Foreground="#78867D" Margin="14,0" />
-                                <Border Grid.Column="2" Height="1" Background="#E2DDD3" VerticalAlignment="Center" />
-                            </Grid>
-
-                            <!-- 3 Social Buttons (Never change color when switching theme) -->
-                            <UniformGrid Columns="3" Margin="0,0,0,18">
-                                <Button Style="{StaticResource SocialLoginButton}" Height="40" Margin="0,0,5,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="G" FontWeight="ExtraBold" Foreground="#EA4335" FontSize="14" Margin="0,0,6,0" />
-                                        <TextBlock Text="Google" FontSize="13" Foreground="#4A403A" FontWeight="Medium" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource SocialLoginButton}" Height="40" Margin="3,0,3,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="f" FontWeight="ExtraBold" Foreground="#1877F2" FontSize="14" Margin="0,0,6,0" />
-                                        <TextBlock Text="Facebook" FontSize="13" Foreground="#4A403A" FontWeight="Medium" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource SocialLoginButton}" Height="40" Margin="5,0,0,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource AppleLogoIcon}"
-                                              Fill="#1A1513"
-                                              Width="14" Height="16"
-                                              Stretch="Uniform"
-                                              Margin="0,0,6,0"
-                                              VerticalAlignment="Center" />
-                                        <TextBlock Text="Apple" FontSize="13" Foreground="#4A403A" FontWeight="Medium" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </Button>
-                            </UniformGrid>
-
-                            <!-- Switch to Register Link -->
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="Chưa có tài khoản? " FontSize="14" Foreground="#59685F" />
-                                <TextBlock Text="Đăng ký ngay >" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand">
-                                    <TextBlock.InputBindings>
-                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SwitchToRegisterTabCommand}" />
-                                    </TextBlock.InputBindings>
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- TAB 2: REGISTER FORM -->
-                        <StackPanel Grid.Row="2" Visibility="{Binding IsRegisterTab, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="Tạo tài khoản mới!" FontSize="28" FontWeight="Bold" Foreground="#26352D" Margin="0,0,0,6" />
-                            <TextBlock Text="Đăng ký thành viên Mộc Ngữ để bắt đầu lộ trình học bài bản" FontSize="14" Foreground="#59685F" Margin="0,0,0,20" />
-
-                            <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="👤" FontSize="14" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <TextBox Grid.Column="1" Text="{Binding RegisterFullName, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                </Grid>
-                            </Border>
-
-                            <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="✉" FontSize="14" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <TextBox Grid.Column="1" Text="{Binding RegisterUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                </Grid>
-                            </Border>
-
-                            <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="🔒" FontSize="14" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <PasswordBox x:Name="RegisterPasswordBox" PasswordChanged="RegisterPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                </Grid>
-                            </Border>
-
-                            <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,18">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="🔒" FontSize="14" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <PasswordBox x:Name="RegisterConfirmPasswordBox" PasswordChanged="RegisterConfirmPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                </Grid>
-                            </Border>
-
-                            <Button Command="{Binding RegisterCommand}" Cursor="Hand" Height="48" BorderThickness="0" Margin="0,0,0,16">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="btnBorder" Background="{DynamicResource PrimaryButtonGradientBrush}" CornerRadius="14">
-                                            <Border.Effect>
-                                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Color="#198754" Opacity="0.30" />
-                                            </Border.Effect>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock Text="✨ " FontSize="14" VerticalAlignment="Center" Foreground="White" />
-                                                <TextBlock Text="Đăng ký tài khoản" FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="Đã có tài khoản? " FontSize="14" Foreground="#59685F" />
-                                <TextBlock Text="Đăng nhập ngay >" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand">
-                                    <TextBlock.InputBindings>
-                                        <MouseBinding MouseAction="LeftClick" Command="{Binding SwitchToLoginTabCommand}" />
-                                    </TextBlock.InputBindings>
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </Grid>
+                        CornerRadius="23"
+                        Padding="18,10"
+                        Cursor="Hand"
+                        Effect="{StaticResource FeatureCardShadow}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="18" Height="18" Margin="0,0,9,0">
+                            <Path Data="{StaticResource IconGlobe}"
+                                  Stroke="#173E39"
+                                  StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Viewbox>
+                        <TextBlock Text="Tiếng Việt" FontSize="14.5" FontWeight="Bold" Foreground="#173E39" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Viewbox Width="13" Height="13" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconChevronDown}"
+                                  Stroke="#173E39"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Viewbox>
+                    </StackPanel>
                 </Border>
             </Grid>
-        </Grid>
 
-        <!-- ======================================================== -->
-        <!-- 3. MOBILE VIEW (Image 2 - Auto-scales to fit any phone)  -->
-        <!-- ======================================================== -->
-        <Grid Visibility="{Binding IsMobileMode, Converter={StaticResource BoolToVisibility}}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="14,10,14,12">
-                    <Grid Width="390">
-                        <StackPanel>
-                            <!-- Centered Mobile Brand Header -->
-                            <StackPanel HorizontalAlignment="Center" Margin="0,8,0,10">
-                                <!-- Icon [语] -->
-                                <Border Width="68" Height="68"
-                                        CornerRadius="18"
-                                        Background="{DynamicResource PrimaryBrush}"
-                                        HorizontalAlignment="Center"
-                                        Margin="0,0,0,6"
-                                        Effect="{StaticResource ButtonGlowShadow}">
-                                    <TextBlock Text="语" FontFamily="{StaticResource ChineseFontFamily}" FontSize="34" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
+            <!-- Main 2-Column Content: 58% Left / 42% Right -->
+            <Grid Grid.Row="1" Margin="56,0,52,0" VerticalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="58*" />
+                    <ColumnDefinition Width="42*" />
+                </Grid.ColumnDefinitions>
 
-                                <!-- Title: Mộc Ngữ -->
-                                <TextBlock Text="Mộc Ngữ"
-                                           FontSize="28"
-                                           FontWeight="ExtraBold"
-                                           Foreground="#15965B"
-                                           HorizontalAlignment="Center"
-                                           Margin="0,0,0,2" />
+                <!-- LEFT COLUMN (58%): Handwritten Title, Description, 6 Cards + Waving Panda Scroll Banner -->
+                <Viewbox Grid.Column="0"
+                         Stretch="Uniform"
+                         StretchDirection="DownOnly"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Margin="54,10,6,0">
+                    <Grid Width="760">
+                        <!-- Soft radial mist behind hero text & description -->
+                        <Ellipse Width="740" Height="375"
+                                 VerticalAlignment="Top"
+                                 HorizontalAlignment="Center"
+                                 Margin="0,-10,0,0"
+                                 IsHitTestVisible="False">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush Center="0.5,0.48" GradientOrigin="0.5,0.48" RadiusX="0.52" RadiusY="0.52">
+                                    <GradientStop Color="#E2FFFFFF" Offset="0.0" />
+                                    <GradientStop Color="#B8FFFFFF" Offset="0.56" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1.0" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
 
-                                <!-- Subtitle -->
-                                <TextBlock Text="Học tiếng Trung - Kết nối thế giới"
-                                           FontSize="13.5"
-                                           FontWeight="SemiBold"
-                                           Foreground="#203B3A"
-                                           HorizontalAlignment="Center"
-                                           Margin="0,0,0,6" />
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- Hero Headline using AppFontFamily (Be Vietnam Pro, matching Image 3 font style) -->
+                            <TextBlock Text="Học tiếng Trung"
+                                       FontFamily="{StaticResource AppFontFamily}"
+                                       FontSize="66"
+                                       FontWeight="ExtraBold"
+                                       Foreground="#123F39"
+                                       Padding="28,0"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       Margin="0,0,0,-4" />
 
-                                <!-- Delicate Flourish Ornament Line -->
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
-                                    <Border Width="50" Height="1" Background="#7F9C8D" VerticalAlignment="Center" />
-                                    <TextBlock Text=" ❖ " FontSize="10" Foreground="#15965B" VerticalAlignment="Center" Margin="6,0" />
-                                    <Border Width="50" Height="1" Background="#7F9C8D" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </StackPanel>
+                            <TextBlock Text="Dễ dàng hơn mỗi ngày"
+                                       FontFamily="{StaticResource AppFontFamily}"
+                                       FontSize="64"
+                                       FontWeight="ExtraBold"
+                                       Foreground="#159B62"
+                                       Padding="32,0"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center" />
 
-                            <!-- Mobile Login / Register Card -->
-                            <Border Background="White"
-                                    BorderBrush="#E2DDD3"
-                                    BorderThickness="1"
-                                    CornerRadius="26"
-                                    Padding="22,18">
-                                <Border.Effect>
-                                    <DropShadowEffect BlurRadius="28" ShadowDepth="4" Direction="270" Color="#12241A" Opacity="0.14" />
-                                </Border.Effect>
+                            <!-- Decorative Curved Green Brush Underline -->
+                            <Viewbox Width="380" Height="16" HorizontalAlignment="Center" Margin="0,-6,0,10" IsHitTestVisible="False">
+                                <Path Data="M 8,14 Q 190,2 372,10"
+                                      Stroke="#159B62"
+                                      StrokeThickness="4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Opacity="0.90" />
+                            </Viewbox>
 
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Dual Tabs: [ Đăng nhập ] | [ Đăng ký ] -->
-                                    <Grid Grid.Row="0" Margin="0,0,0,16">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <!-- Tab 1: Đăng nhập -->
-                                        <Button Grid.Column="0" Command="{Binding SwitchToLoginTabCommand}" Cursor="Hand" Height="38" BorderThickness="0">
-                                            <Button.Style>
-                                                <Style TargetType="Button">
-                                                    <Setter Property="Template">
-                                                        <Setter.Value>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="tabBorder" CornerRadius="12" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
-                                                                    <TextBlock x:Name="tabText" Text="Đăng nhập" FontSize="13.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsLoginTab}" Value="True">
-                                                                        <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource PrimaryBrush}" />
-                                                                        <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
-                                                                        <Setter TargetName="tabText" Property="Foreground" Value="White" />
-                                                                        <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
-                                                                    </DataTrigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-
-                                        <!-- Tab 2: Đăng ký -->
-                                        <Button Grid.Column="2" Command="{Binding SwitchToRegisterTabCommand}" Cursor="Hand" Height="38" BorderThickness="0">
-                                            <Button.Style>
-                                                <Style TargetType="Button">
-                                                    <Setter Property="Template">
-                                                        <Setter.Value>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="tabBorder" CornerRadius="12" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
-                                                                    <TextBlock x:Name="tabText" Text="Đăng ký" FontSize="13.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsRegisterTab}" Value="True">
-                                                                        <Setter TargetName="tabBorder" Property="Background" Value="{DynamicResource PrimaryBrush}" />
-                                                                        <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
-                                                                        <Setter TargetName="tabText" Property="Foreground" Value="White" />
-                                                                        <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
-                                                                    </DataTrigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                    </Grid>
-
-                                    <!-- Alerts -->
-                                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                                        <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,0,4" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="⚠️ " FontSize="12" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding ErrorMessage}" Foreground="#991B1B" FontSize="12" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,0,4" Visibility="{Binding HasSuccess, Converter={StaticResource BoolToVisibility}}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="✅ " FontSize="12" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding SuccessMessage}" Foreground="#166534" FontSize="12" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-
-                                    <!-- MOBILE TAB 1: LOGIN FORM -->
-                                    <StackPanel Grid.Row="2" Visibility="{Binding IsLoginTab, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="Chào mừng trở lại!" FontSize="24" FontWeight="Bold" Foreground="#26352D" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                                        <TextBlock Text="Đăng nhập để tiếp tục hành trình học tiếng Trung của bạn" FontSize="13" Foreground="#59685F" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,14" />
-
-                                        <!-- Mobile Input 1: Email -->
-                                        <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="44" Padding="12,0" Margin="0,0,0,10">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="✉" FontSize="14" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                <TextBox Grid.Column="1" Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="13.5" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Mobile Input 2: Password -->
-                                        <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="44" Padding="12,0" Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🔒" FontSize="14" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                <PasswordBox x:Name="MobileLoginPasswordBox" Grid.Column="1" PasswordChanged="LoginPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="13.5" Foreground="#26352D" VerticalContentAlignment="Center" Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}" />
-                                                <TextBox x:Name="MobileLoginPasswordTextBox" Grid.Column="1" Text="{Binding LoginPassword, UpdateSourceTrigger=PropertyChanged}" TextChanged="LoginPasswordTextBox_TextChanged" BorderThickness="0" Background="Transparent" FontSize="13.5" Foreground="#26352D" VerticalContentAlignment="Center" Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}" />
-                                                <Button Grid.Column="2" Command="{Binding TogglePasswordVisibilityCommand}" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="4" VerticalAlignment="Center">
-                                                    <TextBlock Text="👁" FontSize="14" Foreground="#78867D" />
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-
-                                        <!-- Remember Me & Forgot Password -->
-                                        <Grid Margin="0,0,0,14">
-                                            <CheckBox IsChecked="{Binding RememberMe}" VerticalAlignment="Center">
-                                                <TextBlock Text="Nhớ tài khoản" FontSize="13" Foreground="#26352D" VerticalAlignment="Center" Margin="4,0,0,0" />
-                                            </CheckBox>
-                                            <TextBlock Text="Quên mật khẩu?" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand" />
-                                        </Grid>
-
-                                        <!-- Mobile Login Button -->
-                                        <Button Command="{Binding LoginCommand}" Cursor="Hand" Height="44" BorderThickness="0" Margin="0,0,0,12">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="btnBorder" Background="{DynamicResource PrimaryButtonGradientBrush}" CornerRadius="12">
-                                                        <Border.Effect>
-                                                            <DropShadowEffect BlurRadius="12" ShadowDepth="3" Direction="270" Color="#198754" Opacity="0.25" />
-                                                        </Border.Effect>
-                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                            <TextBlock Text="➔ " FontSize="14" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                            <TextBlock Text="Đăng nhập" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-
-                                        <!-- Divider -->
-                                        <Grid Margin="0,0,0,12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Border Height="1" Background="#E2DDD3" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="Hoặc đăng nhập bằng" FontSize="12" Foreground="#78867D" Margin="10,0" />
-                                            <Border Grid.Column="2" Height="1" Background="#E2DDD3" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <!-- 3 Social Buttons (Never change color when switching theme) -->
-                                        <UniformGrid Columns="3" Margin="0,0,0,14">
-                                            <Button Style="{StaticResource SocialLoginButton}" Height="36" Margin="0,0,4,0">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="G" FontWeight="ExtraBold" Foreground="#EA4335" FontSize="13" Margin="0,0,5,0" />
-                                                    <TextBlock Text="Google" FontSize="12" Foreground="#4A403A" FontWeight="Medium" />
-                                                </StackPanel>
-                                            </Button>
-                                            <Button Style="{StaticResource SocialLoginButton}" Height="36" Margin="2,0,2,0">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="f" FontWeight="ExtraBold" Foreground="#1877F2" FontSize="13" Margin="0,0,5,0" />
-                                                    <TextBlock Text="Facebook" FontSize="12" Foreground="#4A403A" FontWeight="Medium" />
-                                                </StackPanel>
-                                            </Button>
-                                            <Button Style="{StaticResource SocialLoginButton}" Height="36" Margin="4,0,0,0">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Path Data="{StaticResource AppleLogoIcon}"
-                                                          Fill="#1A1513"
-                                                          Width="12" Height="14"
-                                                          Stretch="Uniform"
-                                                          Margin="0,0,5,0"
-                                                          VerticalAlignment="Center" />
-                                                    <TextBlock Text="Apple" FontSize="12" Foreground="#4A403A" FontWeight="Medium" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                        </UniformGrid>
-
-                                        <!-- Switch to Register Link -->
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <TextBlock Text="Chưa có tài khoản? " FontSize="13" Foreground="#59685F" />
-                                            <TextBlock Text="Đăng ký ngay >" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand">
-                                                <TextBlock.InputBindings>
-                                                    <MouseBinding MouseAction="LeftClick" Command="{Binding SwitchToRegisterTabCommand}" />
-                                                </TextBlock.InputBindings>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!-- MOBILE TAB 2: REGISTER FORM -->
-                                    <StackPanel Grid.Row="2" Visibility="{Binding IsRegisterTab, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="Tạo tài khoản mới!" FontSize="24" FontWeight="Bold" Foreground="#26352D" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                                        <TextBlock Text="Đăng ký thành viên Mộc Ngữ để bắt đầu lộ trình học bài bản" FontSize="13" Foreground="#59685F" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,14" />
-
-                                        <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="42" Padding="12,0" Margin="0,0,0,8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="👤" FontSize="13" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                <TextBox Grid.Column="1" Text="{Binding RegisterFullName, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="13" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                            </Grid>
-                                        </Border>
-
-                                        <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="42" Padding="12,0" Margin="0,0,0,8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="✉" FontSize="13" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                <TextBox Grid.Column="1" Text="{Binding RegisterUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="13" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                            </Grid>
-                                        </Border>
-
-                                        <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="42" Padding="12,0" Margin="0,0,0,8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🔒" FontSize="13" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                <PasswordBox x:Name="MobileRegisterPasswordBox" PasswordChanged="RegisterPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="13" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                            </Grid>
-                                        </Border>
-
-                                        <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="42" Padding="12,0" Margin="0,0,0,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="🔒" FontSize="13" Foreground="#78867D" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                                <PasswordBox x:Name="MobileRegisterConfirmPasswordBox" PasswordChanged="RegisterConfirmPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="13" Foreground="#26352D" VerticalContentAlignment="Center" />
-                                            </Grid>
-                                        </Border>
-
-                                        <Button Command="{Binding RegisterCommand}" Cursor="Hand" Height="44" BorderThickness="0" Margin="0,0,0,12">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="btnBorder" Background="{DynamicResource PrimaryButtonGradientBrush}" CornerRadius="12">
-                                                        <Border.Effect>
-                                                            <DropShadowEffect BlurRadius="12" ShadowDepth="3" Direction="270" Color="#198754" Opacity="0.25" />
-                                                        </Border.Effect>
-                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                            <TextBlock Text="✨ " FontSize="13" VerticalAlignment="Center" Foreground="White" />
-                                                            <TextBlock Text="Đăng ký tài khoản" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <TextBlock Text="Đã có tài khoản? " FontSize="13" Foreground="#59685F" />
-                                            <TextBlock Text="Đăng nhập ngay >" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Cursor="Hand">
-                                                <TextBlock.InputBindings>
-                                                    <MouseBinding MouseAction="LeftClick" Command="{Binding SwitchToLoginTabCommand}" />
-                                                </TextBlock.InputBindings>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <!-- Mobile Bottom Copyright: Floating on Background -->
-                            <TextBlock Text="© 2026 Mộc Ngữ  •  Nền tảng học tiếng Trung toàn diện"
-                                       FontFamily="Inter, Be Vietnam Pro, Segoe UI, sans-serif"
-                                       FontSize="13"
+                            <!-- Description (17px) -->
+                            <TextBlock Text="Cùng Mộc Ngữ khám phá hành trình chinh phục&#x0a;tiếng Trung với lộ trình học cá nhân hóa và nhiều tính năng hấp dẫn!"
+                                       FontSize="16.5"
                                        FontWeight="SemiBold"
-                                       Foreground="#FFFFFF"
+                                       LineHeight="26"
+                                       Foreground="#183E38"
                                        TextWrapping="Wrap"
                                        TextAlignment="Center"
                                        HorizontalAlignment="Center"
-                                       Margin="0,16,0,12">
-                                <TextBlock.Effect>
-                                    <DropShadowEffect BlurRadius="4" ShadowDepth="1.2" Direction="270" Color="#000000" Opacity="0.55" />
-                                </TextBlock.Effect>
-                            </TextBlock>
+                                       Margin="0,0,0,20" />
+
+                            <!-- 6 Feature Cards in 3 columns x 2 rows (680px total) -->
+                            <UniformGrid Columns="3" Width="682" HorizontalAlignment="Center">
+                                <!-- 1. Đa dạng khóa học -->
+                                <Border Style="{StaticResource LoginFeatureCardStyle}">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="28" Height="28" Margin="0,0,13,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconBookOpen}" Stroke="#159B62" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Đa dạng" FontSize="14.5" FontWeight="Bold" Foreground="#183E38" LineHeight="19" />
+                                            <TextBlock Text="khóa học" FontSize="14" FontWeight="SemiBold" Foreground="#183E38" LineHeight="19" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- 2. Theo dõi tiến độ -->
+                                <Border Style="{StaticResource LoginFeatureCardStyle}">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="28" Height="28" Margin="0,0,13,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconChartUp}" Stroke="#159B62" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Theo dõi" FontSize="14.5" FontWeight="Bold" Foreground="#183E38" LineHeight="19" />
+                                            <TextBlock Text="tiến độ" FontSize="14" FontWeight="SemiBold" Foreground="#183E38" LineHeight="19" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- 3. Bảng xếp hạng -->
+                                <Border Style="{StaticResource LoginFeatureCardStyle}">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="28" Height="28" Margin="0,0,13,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconTrophy}" Stroke="#159B62" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                        <TextBlock Grid.Column="1" Text="Bảng xếp hạng" FontSize="14.5" FontWeight="Bold" Foreground="#183E38" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 4. Luyện tập thông minh -->
+                                <Border Style="{StaticResource LoginFeatureCardStyle}">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="28" Height="28" Margin="0,0,13,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconBrain}" Stroke="#159B62" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Luyện tập" FontSize="14.5" FontWeight="Bold" Foreground="#183E38" LineHeight="19" />
+                                            <TextBlock Text="thông minh" FontSize="14" FontWeight="SemiBold" Foreground="#183E38" LineHeight="19" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- 5. Trợ lý AI hỗ trợ 24/7 -->
+                                <Border Style="{StaticResource LoginFeatureCardStyle}">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="28" Height="28" Margin="0,0,13,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconBot}" Stroke="#159B62" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Trợ lý AI" FontSize="14.5" FontWeight="Bold" Foreground="#183E38" LineHeight="19" />
+                                            <TextBlock Text="hỗ trợ 24/7" FontSize="14" FontWeight="SemiBold" Foreground="#183E38" LineHeight="19" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- 6. Đấu trường Hán ngữ -->
+                                <Border Style="{StaticResource LoginFeatureCardStyle}">
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Viewbox Width="28" Height="28" Margin="0,0,13,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconGamepad2}" Stroke="#159B62" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Đấu trường" FontSize="14.5" FontWeight="Bold" Foreground="#183E38" LineHeight="19" />
+                                            <TextBlock Text="Hán ngữ" FontSize="14" FontWeight="SemiBold" Foreground="#183E38" LineHeight="19" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </UniformGrid>
+
+                            <!-- Bottom-Left Panda Parchment Scroll Banner -->
+                            <Grid Width="720" Height="175" Margin="0,12,0,0" HorizontalAlignment="Center">
+                                <!-- Parchment Scroll Backdrop -->
+                                <Border Margin="96,24,14,16"
+                                        Background="{StaticResource ScrollBannerGradient}"
+                                        BorderBrush="#E8CB93"
+                                        BorderThickness="1.2"
+                                        CornerRadius="20,46,20,40"
+                                        Effect="{StaticResource ScrollBannerShadow}">
+                                    <Border.RenderTransform>
+                                        <RotateTransform Angle="-1.4" CenterX="300" CenterY="65" />
+                                    </Border.RenderTransform>
+                                    <Grid>
+                                        <!-- Rolled scroll edge accent on right -->
+                                        <Border Width="14"
+                                                HorizontalAlignment="Right"
+                                                Margin="0,6,6,6"
+                                                CornerRadius="7"
+                                                Background="#EAC784"
+                                                Opacity="0.65" />
+
+                                        <StackPanel VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center"
+                                                    Margin="88,0,28,0">
+                                            <TextBlock Text="Cùng Mộc Ngữ chinh phục tiếng Trung"
+                                                       FontFamily="{StaticResource AppFontFamily}"
+                                                       FontSize="22"
+                                                       FontWeight="Bold"
+                                                       Foreground="#174B3B"
+                                                       Padding="8,0"
+                                                       TextAlignment="Center" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                                <TextBlock Text="và mở ra cánh cửa tri thức!"
+                                                           FontFamily="{StaticResource AppFontFamily}"
+                                                           FontSize="22"
+                                                           FontWeight="Bold"
+                                                           Foreground="#174B3B"
+                                                           Padding="6,0"
+                                                           VerticalAlignment="Center" />
+                                                <Viewbox Width="21" Height="21" Margin="8,2,0,0" VerticalAlignment="Center">
+                                                    <Path Data="{StaticResource IconHeart}"
+                                                          Stroke="#159B62"
+                                                          StrokeThickness="2.2"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Waving Panda Mascot overlapping left end of scroll -->
+                                <Image x:Name="WavingPandaImage"
+                                       Source="/Assets/mocngu_panda_waving.png"
+                                       Width="188"
+                                       Height="178"
+                                       Stretch="Uniform"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Bottom"
+                                       Margin="6,0,0,2"
+                                       Panel.ZIndex="4"
+                                       IsHitTestVisible="False"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Effect="{StaticResource PandaShadow}" />
+                            </Grid>
                         </StackPanel>
                     </Grid>
                 </Viewbox>
+
+                <!-- RIGHT COLUMN (42%): Auth Card + Reading Panda -->
+                <Viewbox Grid.Column="1"
+                         Stretch="Uniform"
+                         StretchDirection="DownOnly"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center">
+                    <Grid Margin="10,116,10,6">
+                        <!-- Perched Reading Panda Mascot -->
+                        <Image x:Name="PandaImage"
+                               Source="/Assets/mocngu_login_panda.png"
+                               Width="216"
+                               Height="202"
+                               Stretch="Uniform"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               Margin="0,-144,0,0"
+                               Panel.ZIndex="5"
+                               IsHitTestVisible="False"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Effect="{StaticResource PandaShadow}" />
+
+                        <!-- White Rounded Card (Fixed Width & Height so switching Đăng nhập <-> Đăng ký never resizes) -->
+                        <Border Width="485"
+                                Height="648"
+                                Background="White"
+                                BorderBrush="#EDE6DC"
+                                BorderThickness="1"
+                                CornerRadius="26"
+                                Padding="34,44,34,20"
+                                Effect="{StaticResource LoginCardShadow}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <!-- Top Dual Tabs: [ Đăng nhập ] | [ Đăng ký ] -->
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0" Command="{Binding SwitchToLoginTabCommand}" Cursor="Hand" Height="46" BorderThickness="0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="tabBorder" CornerRadius="14" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
+                                                                <TextBlock x:Name="tabText" Text="Đăng nhập" FontSize="16.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsLoginTab}" Value="True">
+                                                                    <Setter TargetName="tabBorder" Property="Background" Value="#15965B" />
+                                                                    <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
+                                                                    <Setter TargetName="tabText" Property="Foreground" Value="White" />
+                                                                    <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+
+                                    <Button Grid.Column="2" Command="{Binding SwitchToRegisterTabCommand}" Cursor="Hand" Height="46" BorderThickness="0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="tabBorder" CornerRadius="14" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
+                                                                <TextBlock x:Name="tabText" Text="Đăng ký" FontSize="16.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsRegisterTab}" Value="True">
+                                                                    <Setter TargetName="tabBorder" Property="Background" Value="#15965B" />
+                                                                    <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
+                                                                    <Setter TargetName="tabText" Property="Foreground" Value="White" />
+                                                                    <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Alerts (Error / Success) -->
+                                <Border Background="#FEF2F2"
+                                        BorderBrush="#FECACA"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="12,9"
+                                        Margin="0,0,0,12"
+                                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconAlert}" Stroke="#DC2626" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding ErrorMessage}" Foreground="#991B1B" FontSize="13.5" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="#F0FDF4"
+                                        BorderBrush="#BBF7D0"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="12,9"
+                                        Margin="0,0,0,12"
+                                        Visibility="{Binding HasSuccess, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconCheckCircle}" Stroke="#15965B" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding SuccessMessage}" Foreground="#166534" FontSize="13.5" FontWeight="Medium" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- ==================== LOGIN FORM (Larger Clear Typography) ==================== -->
+                                <StackPanel Visibility="{Binding IsLoginTab, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="Chào mừng trở lại!"
+                                               FontSize="31"
+                                               FontWeight="Bold"
+                                               Foreground="#26352D"
+                                               Margin="0,0,0,6" />
+                                    <TextBlock Text="Đăng nhập để tiếp tục hành trình học tiếng Trung của bạn"
+                                               FontSize="15.5"
+                                               Foreground="#59685F"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,16" />
+
+                                    <!-- Input 1: Email -->
+                                    <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="50" Padding="14,0" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="19" Height="19" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconMail}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="Email hoặc số điện thoại"
+                                                       FontSize="16"
+                                                       Foreground="#9AA49E"
+                                                       VerticalAlignment="Center"
+                                                       IsHitTestVisible="False"
+                                                       Visibility="{Binding LoginUsername, Converter={StaticResource InverseStringToVisibility}}" />
+                                            <TextBox Grid.Column="1"
+                                                     Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}"
+                                                     BorderThickness="0"
+                                                     Background="Transparent"
+                                                     FontSize="16"
+                                                     Foreground="#26352D"
+                                                     CaretBrush="#15965B"
+                                                     VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Input 2: Password -->
+                                    <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="50" Padding="14,0" Margin="0,0,0,14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="19" Height="19" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconLock}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="Mật khẩu"
+                                                       FontSize="16"
+                                                       Foreground="#9AA49E"
+                                                       VerticalAlignment="Center"
+                                                       IsHitTestVisible="False"
+                                                       Visibility="{Binding LoginPassword, Converter={StaticResource InverseStringToVisibility}}" />
+                                            <PasswordBox x:Name="LoginPasswordBox"
+                                                         Grid.Column="1"
+                                                         PasswordChanged="LoginPasswordBox_PasswordChanged"
+                                                         KeyDown="LoginInput_KeyDown"
+                                                         BorderThickness="0"
+                                                         Background="Transparent"
+                                                         FontSize="16"
+                                                         Foreground="#26352D"
+                                                         CaretBrush="#15965B"
+                                                         VerticalContentAlignment="Center"
+                                                         Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}" />
+                                            <TextBox x:Name="LoginPasswordTextBox"
+                                                     Grid.Column="1"
+                                                     Text="{Binding LoginPassword, UpdateSourceTrigger=PropertyChanged}"
+                                                     TextChanged="LoginPasswordTextBox_TextChanged"
+                                                     KeyDown="LoginInput_KeyDown"
+                                                     BorderThickness="0"
+                                                     Background="Transparent"
+                                                     FontSize="16"
+                                                     Foreground="#26352D"
+                                                     CaretBrush="#15965B"
+                                                     VerticalContentAlignment="Center"
+                                                     Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}" />
+                                            <Button Grid.Column="2"
+                                                    Command="{Binding TogglePasswordVisibilityCommand}"
+                                                    Cursor="Hand"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Padding="4"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="Hiện / ẩn mật khẩu">
+                                                <Grid>
+                                                    <Viewbox Width="19" Height="19" Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}">
+                                                        <Path Data="{StaticResource IconEyeOff}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                    </Viewbox>
+                                                    <Viewbox Width="19" Height="19" Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}">
+                                                        <Path Data="{StaticResource IconEye}" Stroke="#15965B" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                    </Viewbox>
+                                                </Grid>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Remember Me & Forgot Password -->
+                                    <Grid Margin="0,0,0,15">
+                                        <CheckBox IsChecked="{Binding RememberMe}" VerticalAlignment="Center" Cursor="Hand">
+                                            <TextBlock Text="Nhớ tài khoản" FontSize="15.5" Foreground="#26352D" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                        </CheckBox>
+                                        <Button Command="{Binding ForgotPasswordCommand}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Cursor="Hand">
+                                            <TextBlock Text="Quên mật khẩu?" FontSize="15" FontWeight="SemiBold" Foreground="#15965B" />
+                                        </Button>
+                                    </Grid>
+
+                                    <!-- Solid Green Login Button -->
+                                    <Button Command="{Binding LoginCommand}" Cursor="Hand" Height="50" BorderThickness="0" Margin="0,0,0,10">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="btnBorder" CornerRadius="14" Effect="{StaticResource SubmitShadow}">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#19A867" Offset="0" />
+                                                            <GradientStop Color="#15965B" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Viewbox Width="18" Height="18" Margin="0,0,8,0">
+                                                            <Path Data="{StaticResource IconArrowRight}" Stroke="White" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                        </Viewbox>
+                                                        <TextBlock Text="Đăng nhập" FontSize="17" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="btnBorder" Property="Background" Value="#11804D" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="btnBorder" Property="Background" Value="#0D6A3F" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <!-- Demo Quick Login Button -->
+                                    <Button Command="{Binding QuickDemoLoginCommand}" Cursor="Hand" Height="42" Margin="0,0,0,14" BorderThickness="0">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="btnBorder" Background="#F2F9F5" BorderBrush="#CDE7D9" BorderThickness="1" CornerRadius="12">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Viewbox Width="15" Height="15" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                            <Path Data="{StaticResource IconArrowRight}" Stroke="#15965B" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                        </Viewbox>
+                                                        <TextBlock Text="Đăng nhập nhanh tài khoản mẫu: Minh Đạt" FontSize="15" FontWeight="SemiBold" Foreground="#15965B" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="btnBorder" Property="Background" Value="#E3F4EB" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="btnBorder" Property="Background" Value="#D2EDDF" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <!-- Divider -->
+                                    <Grid Margin="0,0,0,13">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Height="1" Background="#E2DDD3" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="Hoặc đăng nhập bằng" FontSize="14" Foreground="#78867D" Margin="14,0" />
+                                        <Border Grid.Column="2" Height="1" Background="#E2DDD3" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <!-- 3 Social Buttons -->
+                                    <UniformGrid Columns="3" Margin="0,0,0,14">
+                                        <Button Command="{Binding SocialLoginCommand}" CommandParameter="Google" Cursor="Hand" Height="42" Margin="0,0,5,0">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="b" Background="White" BorderBrush="#E5DDD0" BorderThickness="1.2" CornerRadius="10">
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock Text="G" FontWeight="ExtraBold" Foreground="#EA4335" FontSize="15.5" Margin="0,0,6,0" />
+                                                            <TextBlock Text="Google" FontSize="14.5" Foreground="#4A403A" FontWeight="Medium" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="b" Property="Background" Value="#F5F2EC" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+
+                                        <Button Command="{Binding SocialLoginCommand}" CommandParameter="Facebook" Cursor="Hand" Height="42" Margin="3,0,3,0">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="b" Background="White" BorderBrush="#E5DDD0" BorderThickness="1.2" CornerRadius="10">
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock Text="f" FontWeight="ExtraBold" Foreground="#1877F2" FontSize="15.5" Margin="0,0,6,0" />
+                                                            <TextBlock Text="Facebook" FontSize="14.5" Foreground="#4A403A" FontWeight="Medium" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="b" Property="Background" Value="#F5F2EC" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+
+                                        <Button Command="{Binding SocialLoginCommand}" CommandParameter="Apple" Cursor="Hand" Height="42" Margin="5,0,0,0">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="b" Background="White" BorderBrush="#E5DDD0" BorderThickness="1.2" CornerRadius="10">
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Path Data="{StaticResource AppleLogoIcon}" Fill="#1A1513" Width="14" Height="16" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Apple" FontSize="14.5" Foreground="#4A403A" FontWeight="Medium" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="b" Property="Background" Value="#F5F2EC" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </UniformGrid>
+
+                                    <!-- Switch to Register Link -->
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="Chưa có tài khoản? " FontSize="15.5" Foreground="#59685F" VerticalAlignment="Center" />
+                                        <Button Command="{Binding SwitchToRegisterTabCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
+                                            <TextBlock Text="Đăng ký ngay &gt;" FontSize="15.5" FontWeight="SemiBold" Foreground="#15965B" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- ==================== REGISTER FORM (Original Font Sizes) ==================== -->
+                                <StackPanel Visibility="{Binding IsRegisterTab, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="Tạo tài khoản mới!" FontSize="28" FontWeight="Bold" Foreground="#26352D" Margin="0,0,0,6" />
+                                    <TextBlock Text="Đăng ký thành viên Mộc Ngữ để bắt đầu lộ trình học bài bản" FontSize="14" Foreground="#59685F" TextWrapping="Wrap" Margin="0,0,0,18" />
+
+                                    <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconUser}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1" Text="Họ và tên" FontSize="14" Foreground="#9AA49E" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding RegisterFullName, Converter={StaticResource InverseStringToVisibility}}" />
+                                            <TextBox Grid.Column="1" Text="{Binding RegisterFullName, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconMail}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1" Text="Email hoặc số điện thoại" FontSize="14" Foreground="#9AA49E" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding RegisterUsername, Converter={StaticResource InverseStringToVisibility}}" />
+                                            <TextBox Grid.Column="1" Text="{Binding RegisterUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconLock}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1" Text="Mật khẩu (tối thiểu 6 ký tự)" FontSize="14" Foreground="#9AA49E" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding RegisterPassword, Converter={StaticResource InverseStringToVisibility}}" />
+                                            <PasswordBox x:Name="RegisterPasswordBox" Grid.Column="1" PasswordChanged="RegisterPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1.2" CornerRadius="12" Height="48" Padding="14,0" Margin="0,0,0,18">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconLock}" Stroke="#78867D" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1" Text="Xác nhận mật khẩu" FontSize="14" Foreground="#9AA49E" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding RegisterConfirmPassword, Converter={StaticResource InverseStringToVisibility}}" />
+                                            <PasswordBox x:Name="RegisterConfirmPasswordBox" Grid.Column="1" PasswordChanged="RegisterConfirmPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#26352D" VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Button Command="{Binding RegisterCommand}" Cursor="Hand" Height="48" BorderThickness="0" Margin="0,0,0,16">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="btnBorder" CornerRadius="14" Effect="{StaticResource SubmitShadow}">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#19A867" Offset="0" />
+                                                            <GradientStop Color="#15965B" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Viewbox Width="16" Height="16" Margin="0,0,8,0">
+                                                            <Path Data="{StaticResource IconArrowRight}" Stroke="White" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                        </Viewbox>
+                                                        <TextBlock Text="Đăng ký tài khoản" FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="btnBorder" Property="Background" Value="#11804D" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Text="Đã có tài khoản? " FontSize="14" Foreground="#59685F" VerticalAlignment="Center" />
+                                        <Button Command="{Binding SwitchToLoginTabCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
+                                            <TextBlock Text="Đăng nhập ngay &gt;" FontSize="14" FontWeight="SemiBold" Foreground="#15965B" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Viewbox>
+            </Grid>
+
+            <!-- Bottom Copyright Footer -->
+            <TextBlock Grid.Row="2"
+                       Margin="56,0,0,22"
+                       Text="© 2026 Mộc Ngữ  •  Nền tảng học tiếng Trung toàn diện"
+                       FontSize="14.5"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Bottom">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.55" />
+                </TextBlock.Effect>
+            </TextBlock>
+        </Grid>
+
+        <!-- ======================================================== -->
+        <!-- 3. COMPACT / MOBILE VIEW (Width < 940px)                 -->
+        <!-- ======================================================== -->
+        <Grid Visibility="{Binding IsMobileMode, Converter={StaticResource BoolToVisibility}}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="400" Margin="16,24,16,24">
+                    <!-- Brand -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,18">
+                        <Border Width="44" Height="44" CornerRadius="13" Background="#139D62" Margin="0,0,12,0">
+                            <TextBlock Text="语" FontFamily="{StaticResource ChineseFontFamily}" FontSize="25" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mộc Ngữ" FontSize="22" FontWeight="ExtraBold" Foreground="#11985D" />
+                            <TextBlock Text="Học tiếng Trung - Kết nối thế giới" FontSize="12.5" FontWeight="SemiBold" Foreground="#183E38" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Perched Panda + Card -->
+                    <Grid Margin="0,95,0,0">
+                        <Image x:Name="MobilePandaImage"
+                               Source="/Assets/mocngu_login_panda.png"
+                               Height="145"
+                               Stretch="Uniform"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               Margin="0,-105,0,0"
+                               Panel.ZIndex="5"
+                               IsHitTestVisible="False"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+
+                        <Border Background="#F5FFFFFF"
+                                BorderBrush="#E6FFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="28"
+                                Padding="26,52,26,26"
+                                Effect="{StaticResource LoginCardShadow}">
+                            <StackPanel>
+                                <!-- Mobile Dual Tabs -->
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Command="{Binding SwitchToLoginTabCommand}" Cursor="Hand" Height="38" BorderThickness="0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="tabBorder" CornerRadius="12" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
+                                                                <TextBlock x:Name="tabText" Text="Đăng nhập" FontSize="13.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsLoginTab}" Value="True">
+                                                                    <Setter TargetName="tabBorder" Property="Background" Value="#15965B" />
+                                                                    <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
+                                                                    <Setter TargetName="tabText" Property="Foreground" Value="White" />
+                                                                    <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Grid.Column="2" Command="{Binding SwitchToRegisterTabCommand}" Cursor="Hand" Height="38" BorderThickness="0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="tabBorder" CornerRadius="12" Background="#FAF8F5" BorderBrush="#E2DDD3" BorderThickness="1">
+                                                                <TextBlock x:Name="tabText" Text="Đăng ký" FontSize="13.5" FontWeight="SemiBold" Foreground="#59685F" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsRegisterTab}" Value="True">
+                                                                    <Setter TargetName="tabBorder" Property="Background" Value="#15965B" />
+                                                                    <Setter TargetName="tabBorder" Property="BorderThickness" Value="0" />
+                                                                    <Setter TargetName="tabText" Property="Foreground" Value="White" />
+                                                                    <Setter TargetName="tabText" Property="FontWeight" Value="Bold" />
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Grid>
+
+                                <TextBlock FontSize="24" FontWeight="Bold" Foreground="#183F39" HorizontalAlignment="Center" Margin="0,0,0,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Chào mừng trở lại!" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRegisterTab}" Value="True">
+                                                    <Setter Property="Text" Value="Tạo tài khoản mới!" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="Đăng nhập để tiếp tục hành trình học tiếng Trung của bạn."
+                                           FontSize="13" Foreground="#71858C" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,18" />
+
+                                <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,12" Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#991B1B" FontSize="12.5" TextWrapping="Wrap" />
+                                </Border>
+
+                                <StackPanel Visibility="{Binding IsLoginTab, Converter={StaticResource BoolToVisibility}}">
+                                    <Border Style="{StaticResource LoginInputContainerStyle}" Height="50" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="17" Height="17" Margin="0,0,10,0">
+                                                <Path Data="{StaticResource IconMail}" Stroke="#159B62" StrokeThickness="1.8" />
+                                            </Viewbox>
+                                            <TextBox Grid.Column="1" Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Style="{StaticResource LoginInputContainerStyle}" Height="50" Margin="0,0,0,14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Viewbox Width="17" Height="17" Margin="0,0,10,0">
+                                                <Path Data="{StaticResource IconLock}" Stroke="#159B62" StrokeThickness="1.8" />
+                                            </Viewbox>
+                                            <PasswordBox x:Name="MobileLoginPasswordBox" Grid.Column="1" PasswordChanged="LoginPasswordBox_PasswordChanged" KeyDown="LoginInput_KeyDown" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" Visibility="{Binding IsPasswordVisible, Converter={StaticResource InverseBoolToVisibility}}" />
+                                            <TextBox x:Name="MobileLoginPasswordTextBox" Grid.Column="1" Text="{Binding LoginPassword, UpdateSourceTrigger=PropertyChanged}" TextChanged="LoginPasswordTextBox_TextChanged" KeyDown="LoginInput_KeyDown" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" Visibility="{Binding IsPasswordVisible, Converter={StaticResource BoolToVisibility}}" />
+                                            <Button Grid.Column="2" Command="{Binding TogglePasswordVisibilityCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                                <Viewbox Width="17" Height="17">
+                                                    <Path Data="{StaticResource IconEyeOff}" Stroke="#91A0A7" StrokeThickness="1.8" />
+                                                </Viewbox>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+
+                                    <Button Command="{Binding LoginCommand}" Style="{StaticResource LoginSubmitPillStyle}" Height="50" Margin="0,4,0,10">
+                                        <TextBlock Text="Đăng nhập" FontSize="15" FontWeight="Bold" Foreground="White" />
+                                    </Button>
+
+                                    <Button Command="{Binding QuickDemoLoginCommand}" Cursor="Hand" Height="42" BorderThickness="0" Margin="0,0,0,14">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="demoBg" Background="#F1FAF5" BorderBrush="#CBE8D8" BorderThickness="1" CornerRadius="21">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                            <Path Data="{StaticResource IconArrowRight}" Stroke="#159B62" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                        </Viewbox>
+                                                        <TextBlock Text="Đăng nhập nhanh: Minh Đạt" FontSize="13.5" FontWeight="SemiBold" Foreground="#159B62" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="demoBg" Property="Background" Value="#E2F4EA" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <Button Command="{Binding SwitchToRegisterTabCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Center">
+                                        <TextBlock Text="Chưa có tài khoản? Đăng ký ngay →" FontSize="13.5" FontWeight="SemiBold" Foreground="#159B62" />
+                                    </Button>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding IsRegisterTab, Converter={StaticResource BoolToVisibility}}">
+                                    <Border Style="{StaticResource LoginInputContainerStyle}" Height="46" Margin="0,0,0,10">
+                                        <TextBox Text="{Binding RegisterFullName, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" />
+                                    </Border>
+                                    <Border Style="{StaticResource LoginInputContainerStyle}" Height="46" Margin="0,0,0,10">
+                                        <TextBox Text="{Binding RegisterUsername, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" />
+                                    </Border>
+                                    <Border Style="{StaticResource LoginInputContainerStyle}" Height="46" Margin="0,0,0,10">
+                                        <PasswordBox x:Name="MobileRegisterPasswordBox" PasswordChanged="RegisterPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" />
+                                    </Border>
+                                    <Border Style="{StaticResource LoginInputContainerStyle}" Height="46" Margin="0,0,0,14">
+                                        <PasswordBox x:Name="MobileRegisterConfirmPasswordBox" PasswordChanged="RegisterConfirmPasswordBox_PasswordChanged" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#183E38" VerticalContentAlignment="Center" />
+                                    </Border>
+                                    <Button Command="{Binding RegisterCommand}" Style="{StaticResource LoginSubmitPillStyle}" Height="50" Margin="0,0,0,16">
+                                        <TextBlock Text="Tạo tài khoản" FontSize="15" FontWeight="Bold" Foreground="White" />
+                                    </Button>
+                                    <Button Command="{Binding SwitchToLoginTabCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Center">
+                                        <TextBlock Text="Đã có tài khoản? Đăng nhập ngay →" FontSize="13.5" FontWeight="SemiBold" Foreground="#159B62" />
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

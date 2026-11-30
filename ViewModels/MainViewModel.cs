@@ -40,6 +40,7 @@ public class MainViewModel : ViewModelBase
             NavigateToDictionary(q);
         });
         NavigateToLearnedVocabCommand = new RelayCommand(() => NavigateToLearnedVocab("HSK 1"));
+        NavigateToStatisticsCommand = new RelayCommand(NavigateToStatistics);
         NavigateToProfileSettingsCommand = new RelayCommand(NavigateToProfileSettings);
 
         // Sub-skill commands
@@ -119,7 +120,13 @@ public class MainViewModel : ViewModelBase
     public string GlobalSearchQuery
     {
         get => _globalSearchQuery;
-        set => SetProperty(ref _globalSearchQuery, value);
+        set
+        {
+            if (SetProperty(ref _globalSearchQuery, value) && CurrentViewModel is PracticeCenterViewModel practiceVm)
+            {
+                practiceVm.SearchQuery = value;
+            }
+        }
     }
 
     public User? CurrentUser
@@ -189,6 +196,7 @@ public class MainViewModel : ViewModelBase
     public ICommand NavigateToVocabListCommand { get; }
     public ICommand NavigateToDictionaryCommand { get; }
     public ICommand NavigateToLearnedVocabCommand { get; }
+    public ICommand NavigateToStatisticsCommand { get; }
     public ICommand NavigateToProfileSettingsCommand { get; }
     public ICommand NavigateToSpeakingCommand { get; }
     public ICommand NavigateToVocabStudyCommand { get; }
@@ -270,16 +278,28 @@ public class MainViewModel : ViewModelBase
                     default: NavigateToDashboard(); break;
                 }
             },
-            onGoToCourses: NavigateToCourseSelection
+            onGoToCourses: NavigateToCourseSelection,
+            onGoToLeaderboard: NavigateToGameMap
         );
+        if (!string.IsNullOrWhiteSpace(GlobalSearchQuery))
+        {
+            vm.SearchQuery = GlobalSearchQuery;
+        }
         CurrentViewModel = vm;
         ActiveViewName = "PracticeCenter";
         CurrentTopicTitle = "Trung tâm luyện tập • Mộc Ngữ";
+        _ = vm.InitializeAsync();
     }
 
     public void NavigateToVocabStudy(string level = "HSK 1")
     {
-        var vm = new VocabStudyViewModel(_hskService, _databaseService, onBack: NavigateToDashboard, initialLevel: level);
+        var vm = new VocabStudyViewModel(
+            _hskService,
+            _databaseService,
+            onBack: NavigateToDashboard,
+            initialLevel: level,
+            onGoToCourses: NavigateToCourseSelection,
+            currentUser: CurrentUser);
         CurrentViewModel = vm;
         ActiveViewName = "VocabStudy";
         CurrentTopicTitle = $"Học từ vựng • {level}";
@@ -317,6 +337,20 @@ public class MainViewModel : ViewModelBase
         CurrentViewModel = vm;
         ActiveViewName = "LearnedVocab";
         CurrentTopicTitle = $"Tiến độ học tập • {level}";
+        _ = vm.InitializeAsync();
+    }
+
+    public void NavigateToStatistics()
+    {
+        var vm = new StatisticsViewModel(
+            _databaseService,
+            _hskService,
+            CurrentUser,
+            onOpenSkillDetails: () => NavigateToLearnedVocab("HSK 1")
+        );
+        CurrentViewModel = vm;
+        ActiveViewName = "Statistics";
+        CurrentTopicTitle = "Thống kê • Mộc Ngữ";
         _ = vm.InitializeAsync();
     }
 

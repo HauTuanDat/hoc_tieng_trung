@@ -3,686 +3,874 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:QuizApp.ViewModels"
              mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DictionaryViewModel}"
              d:DesignHeight="850" d:DesignWidth="1140"
-             Background="#F8FAFC">
+             Background="#F7F9FB"
+             PreviewKeyDown="UserControl_PreviewKeyDown">
+
+    <UserControl.Resources>
+        <!-- Lucide Vector Icons (24x24) -->
+        <Geometry x:Key="LucideBookOpen">M 2,3 H 8 A 4,4 0 0 1 12,7 V 21 A 3,3 0 0 0 9,18 H 2 Z M 22,3 H 16 A 4,4 0 0 0 12,7 V 21 A 3,3 0 0 1 15,18 H 22 Z</Geometry>
+        <Geometry x:Key="LucidePlus">M 12,5 V 19 M 5,12 H 19</Geometry>
+        <Geometry x:Key="LucideSearch">M 11,3 A 8,8 0 1,0 11,19 A 8,8 0 1,0 11,3 Z M 21,21 L 16.65,16.65</Geometry>
+        <Geometry x:Key="LucideVolume2">M 11,5 L 6,9 H 2 V 15 H 6 L 11,19 Z M 15.54,8.46 A 5,5 0 0 1 15.54,15.54 M 19.07,4.93 A 10,10 0 0 1 19.07,19.07</Geometry>
+        <Geometry x:Key="LucideCopy">M 9,9 H 20 A 2,2 0 0 1 22,11 V 20 A 2,2 0 0 1 20,22 H 9 A 2,2 0 0 1 7,20 V 11 A 2,2 0 0 1 9,9 Z M 5,15 H 4 A 2,2 0 0 1 2,13 V 4 A 2,2 0 0 1 4,2 H 13 A 2,2 0 0 1 15,4 V 5</Geometry>
+        <Geometry x:Key="LucideCheck">M 20,6 L 9,17 L 4,12</Geometry>
+        <Geometry x:Key="LucideMessageCircle">M 7.9,20 A 9,9 0 1,0 4,16.1 L 2,22 Z</Geometry>
+        <Geometry x:Key="LucideLightbulb">M 15,14 C 15.2,13 15.7,12.3 16.5,11.5 C 17.5,10.6 18,9.3 18,8 A 6,6 0 0,0 6,8 C 6,9 6.2,10.2 7.5,11.5 C 8.2,12.2 8.8,13 9,14 M 9,18 H 15 M 10,22 H 14</Geometry>
+        <Geometry x:Key="LucideX">M 18,6 L 6,18 M 6,6 L 18,18</Geometry>
+
+        <DropShadowEffect x:Key="DictCardShadow"
+                          BlurRadius="16"
+                          ShadowDepth="3"
+                          Direction="270"
+                          Color="#243B34"
+                          Opacity="0.04" />
+
+        <DropShadowEffect x:Key="DictModalShadow"
+                          BlurRadius="36"
+                          ShadowDepth="10"
+                          Direction="270"
+                          Color="#192820"
+                          Opacity="0.18" />
+
+        <!-- Primary Action Button (+ Tra cứu từ mới) -->
+        <Style x:Key="DictPrimaryBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#168B58" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="20,11" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="22"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBg" Property="Background" Value="#107349" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBg" Property="Background" Value="#0D5E3B" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Result ListBoxItem Card Style -->
+        <Style x:Key="DictResultItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#FAFBFD" />
+            <Setter Property="BorderBrush" Value="#E6EBF0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="itemCard"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="14"
+                                Padding="14">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="itemCard" Property="Background" Value="#F4FAF6" />
+                                <Setter TargetName="itemCard" Property="BorderBrush" Value="#A7D5BB" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="itemCard" Property="Background" Value="#EDF7F0" />
+                                <Setter TargetName="itemCard" Property="BorderBrush" Value="#9BCBB0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modal Text Input -->
+        <Style x:Key="DictModalInputStyle" TargetType="TextBox">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#253B35" />
+            <Setter Property="CaretBrush" Value="#168B58" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E4E9ED" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,11" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="inputBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="inputBorder" Property="BorderBrush" Value="#168B58" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <!-- 0: Search Header & Chips -->
-            <RowDefinition Height="Auto" />
-            <!-- 1: Main Content (Results & Detail) -->
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        <!-- Main Content -->
+        <Grid Margin="34,28,34,28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <!-- ======================================================== -->
-        <!-- ROW 0: SEARCH BAR & QUICK SUGGESTION CHIPS               -->
-        <!-- ======================================================== -->
-        <Border Grid.Row="0"
-                Background="{DynamicResource CardBackgroundBrush}"
-                BorderBrush="#E2E8F0"
-                BorderThickness="0,0,0,1"
-                Padding="28,16">
-            <StackPanel MaxWidth="1080" HorizontalAlignment="Stretch">
-                <!-- Top Row: Back Button & Search Box -->
-                <Grid Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Back Button -->
-                    <Button Grid.Column="0"
-                            Command="{Binding BackCommand}"
-                            ToolTip="Trở về Trang chủ"
-                            Cursor="Hand"
-                            Width="42" Height="42"
-                            Background="#F1F5F9"
-                            BorderThickness="0"
-                            Margin="0,0,14,0">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="12">
-                                    <TextBlock Text="←" FontSize="18" FontWeight="Bold" Foreground="#475569" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="b" Property="Background" Value="#E2E8F0" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-
-                    <!-- Main Search Input Box -->
-                    <Border Grid.Column="1"
-                            Background="#F8FAFC"
-                            BorderBrush="#CBD5E1"
-                            BorderThickness="1.5"
-                            CornerRadius="16"
-                            Padding="14,4"
-                            Height="48">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Grid.Column="0" Text="🔍" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0" />
-
-                            <TextBox Grid.Column="1"
-                                     Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                                     FontSize="15"
-                                     FontWeight="SemiBold"
-                                     Foreground="#0F172A"
-                                     Background="Transparent"
-                                     BorderThickness="0"
-                                     VerticalAlignment="Center"
-                                     KeyDown="SearchTextBox_KeyDown"
-                                     CaretBrush="#2563EB" />
-
-                            <!-- Watermark / Placeholder -->
-                            <TextBlock Grid.Column="1"
-                                       Text="Nhập chữ Hán (你好), Pinyin (nihao, xuexi) hoặc tiếng Việt (kế toán, học tập)..."
-                                       FontSize="13.5"
-                                       Foreground="#94A3B8"
-                                       VerticalAlignment="Center"
-                                       IsHitTestVisible="False">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SearchQuery}" Value="">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-
-                            <!-- Clear Button -->
-                            <Button Grid.Column="2"
-                                    Command="{Binding ClearSearchCommand}"
-                                    Cursor="Hand"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Width="28" Height="28"
-                                    Margin="4,0,0,0">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SearchQuery}" Value="">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border CornerRadius="14" Background="#E2E8F0">
-                                            <TextBlock Text="✕" FontSize="13" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <!-- Search Action Button -->
-                    <Button Grid.Column="2"
-                            Content="🔍 Tra từ"
-                            Command="{Binding SearchCommand}"
-                            Cursor="Hand"
-                            Height="48"
-                            Padding="22,0"
-                            Margin="10,0,0,0"
-                            FontSize="14"
-                            FontWeight="Bold"
-                            Foreground="White"
-                            Background="#2563EB"
-                            BorderThickness="0">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="14">
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="b" Property="Background" Value="#1D4ED8" />
-                                    </Trigger>
-                                    <Trigger Property="IsPressed" Value="True">
-                                        <Setter TargetName="b" Property="Background" Value="#1E40AF" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-                </Grid>
-
-                <!-- Bottom Row: Quick Suggestions & Auto-play Option -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Quick Suggestions Chips -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="💡 Gợi ý nhanh:" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <ItemsControl ItemsSource="{Binding QuickSuggestions}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Content="{Binding}"
-                                            Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.QuickSearchCommand}"
-                                            CommandParameter="{Binding}"
-                                            Cursor="Hand"
-                                            Background="#F1F5F9"
-                                            BorderBrush="#E2E8F0"
-                                            BorderThickness="1"
-                                            Padding="10,4"
-                                            Margin="0,0,6,0"
-                                            FontSize="12"
-                                            FontWeight="Bold"
-                                            Foreground="#334155">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="b" Property="Background" Value="#DBEAFE" />
-                                                        <Setter TargetName="b" Property="BorderBrush" Value="#93C5FD" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-
-                    <!-- Auto-Play Audio Checkbox -->
-                    <CheckBox Grid.Column="1"
-                              IsChecked="{Binding IsAutoPlayAudio, Mode=TwoWay}"
-                              Content="🔊 Tự động phát âm"
-                              FontSize="12"
-                              FontWeight="SemiBold"
-                              Foreground="#475569"
-                              VerticalAlignment="Center"
-                              Cursor="Hand" />
-                </Grid>
-            </StackPanel>
-        </Border>
-
-        <!-- ======================================================== -->
-        <!-- ROW 1: CONTENT AREA (SPLIT OR HERO + EXAMPLES)           -->
-        <!-- ======================================================== -->
-        <Grid Grid.Row="1" Margin="28,20">
-            <!-- State 1: Loading Spinner -->
-            <Border Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="🔄" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,12" />
-                    <TextBlock Text="Đang tra từ qua API &amp; nạp câu ví dụ thực tế..." FontSize="15" FontWeight="Bold" Foreground="#334155" HorizontalAlignment="Center" />
-                    <TextBlock Text="Đồng bộ nghĩa tiếng Việt, Hán Việt và phát âm chuẩn" FontSize="12.5" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,4,0,0" />
+            <!-- Row 0: Heading + Quick Lookup Button -->
+            <Grid Grid.Row="0" Margin="0,0,0,22">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Viewbox Width="30" Height="30" Margin="0,0,14,0" VerticalAlignment="Center">
+                        <Path Data="{StaticResource LucideBookOpen}"
+                              Stroke="#168B58"
+                              StrokeThickness="2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+                    <TextBlock Text="Từ điển"
+                               FontSize="27"
+                               FontWeight="Bold"
+                               Foreground="#243B34"
+                               VerticalAlignment="Center" />
                 </StackPanel>
-            </Border>
 
-            <!-- State 2: No Results Found -->
-            <Border Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="20" Padding="36,32" BorderBrush="#E2E8F0" BorderThickness="1" MaxWidth="480">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="🔎" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,12" />
-                        <TextBlock Text="Không tìm thấy từ phù hợp" FontSize="18" FontWeight="Bold" Foreground="#1E293B" HorizontalAlignment="Center" />
-                        <TextBlock Text="Hãy thử tìm bằng chữ Hán giản thể, pinyin không dấu hoặc nghĩa tiếng Việt khác."
-                                   FontSize="13" Foreground="#64748B" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,16" TextWrapping="Wrap" />
-                        <Button Content="Tra lại từ '你好'"
-                                Command="{Binding QuickSearchCommand}"
-                                CommandParameter="你好"
-                                Cursor="Hand"
-                                Style="{DynamicResource PrimaryButton}"
-                                HorizontalAlignment="Center"
-                                Padding="16,8" />
+                <Button Command="{Binding OpenQuickLookupCommand}"
+                        Style="{StaticResource DictPrimaryBtnStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Path Data="{StaticResource LucidePlus}"
+                                  Stroke="White"
+                                  StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Viewbox>
+                        <TextBlock Text="Tra cứu từ mới" VerticalAlignment="Center" />
                     </StackPanel>
-                </Border>
-            </Border>
+                </Button>
+            </Grid>
 
-            <!-- State 3: Search Results & Detailed Word View -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Visible" />
+            <!-- Row 1: Search Bar -->
+            <Border Grid.Row="1"
+                    Height="52"
+                    Background="White"
+                    BorderThickness="1"
+                    CornerRadius="26"
+                    Padding="18,0"
+                    Margin="0,0,0,22">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="#E4E9ED" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasResults}" Value="False">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding IsLoading}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter Property="BorderBrush" Value="#8AC5A5" />
+                            </Trigger>
                         </Style.Triggers>
                     </Style>
-                </Grid.Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
+                    <Viewbox Grid.Column="0" Width="21" Height="21" Margin="0,0,13,0" VerticalAlignment="Center">
+                        <Path Data="{StaticResource LucideSearch}"
+                              Stroke="#77848E"
+                              StrokeThickness="2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+
+                    <TextBlock Grid.Column="1"
+                               Text="Nhập từ cần tra..."
+                               FontSize="16"
+                               Foreground="#9AA3AB"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding SearchQuery, Converter={StaticResource InverseStringToVisibility}}" />
+
+                    <TextBox x:Name="MainSearchBox"
+                             Grid.Column="1"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="16"
+                             Foreground="#253B35"
+                             CaretBrush="#168B58"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             VerticalAlignment="Center"
+                             KeyDown="SearchTextBox_KeyDown" />
+
+                    <Button Grid.Column="2"
+                            Command="{Binding ClearSearchCommand}"
+                            Visibility="{Binding SearchQuery, Converter={StaticResource StringToVisibility}}"
+                            Cursor="Hand"
+                            BorderThickness="0"
+                            Width="28" Height="28"
+                            ToolTip="Xóa tìm kiếm">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="clearBg" Background="#EDF1F5" CornerRadius="14">
+                                    <Viewbox Width="13" Height="13">
+                                        <Path Data="{StaticResource LucideX}"
+                                              Stroke="#71808C"
+                                              StrokeThickness="2.2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" />
+                                    </Viewbox>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="clearBg" Property="Background" Value="#E0E7EE" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Row 2: Two-Column Split (Left Results Card + Right Word Detail Card) -->
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <!-- Left: Match List Column -->
-                    <ColumnDefinition Width="300" />
-                    <!-- Right: Full Detail & Example Sentences -->
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- ================= LEFT: MATCHED WORDS LIST ================= -->
+                <!-- LEFT CARD: Kết quả tìm kiếm -->
                 <Border Grid.Column="0"
-                        Background="{DynamicResource CardBackgroundBrush}"
-                        BorderBrush="#E2E8F0"
+                        Background="White"
+                        BorderBrush="#E5EAF0"
                         BorderThickness="1"
-                        CornerRadius="18"
-                        Padding="12,14"
-                        Margin="0,0,16,0">
+                        CornerRadius="20"
+                        Padding="18,22"
+                        Effect="{StaticResource DictCardShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Margin="6,2,6,10">
-                            <TextBlock Text="KẾT QUẢ TÌM KIẾM" FontSize="13" FontWeight="Bold" Foreground="#64748B" />
-                            <TextBlock Text="{Binding SearchResults.Count, StringFormat='{}{0} từ vựng phù hợp'}" FontSize="14" FontWeight="Bold" Foreground="#1E293B" Margin="0,2,0,0" />
+                        <TextBlock Grid.Row="0"
+                                   Text="Kết quả tìm kiếm"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Foreground="#34445A"
+                                   Margin="6,2,6,18" />
+
+                        <!-- State 1: Empty Search Keyword Placeholder -->
+                        <StackPanel Grid.Row="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="12,0"
+                                    Visibility="{Binding ShowInitialPlaceholder, Converter={StaticResource BoolToVisibility}}">
+                            <Grid Width="106" Height="92" HorizontalAlignment="Center" Margin="0,0,0,16">
+                                <Border Width="88"
+                                        Height="88"
+                                        CornerRadius="44"
+                                        Background="#EAF6EE"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom">
+                                    <Viewbox Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource LucideBookOpen}"
+                                              Stroke="#8BC5A4"
+                                              StrokeThickness="1.5"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round" />
+                                    </Viewbox>
+                                </Border>
+
+                                <Canvas Width="26" Height="22" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,4,0">
+                                    <Line X1="5" Y1="12" X2="8" Y2="4" Stroke="#E5B94E" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Line X1="12" Y1="15" X2="19" Y2="8" Stroke="#E5B94E" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Line X1="16" Y1="20" X2="24" Y2="18" Stroke="#E5B94E" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                </Canvas>
+                            </Grid>
+
+                            <TextBlock Text="Nhập từ khóa để tra cứu nghĩa tiếng Trung"
+                                       FontSize="15"
+                                       Foreground="#77818C"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="220"
+                                       LineHeight="23" />
                         </StackPanel>
 
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding SearchResults}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.SelectWordCommand}"
-                                                CommandParameter="{Binding}"
-                                                Cursor="Hand"
-                                                Background="Transparent"
-                                                BorderThickness="0"
-                                                Margin="0,2"
-                                                Padding="0">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="cardBorder"
-                                                            Background="#F8FAFC"
-                                                            BorderBrush="#E2E8F0"
-                                                            BorderThickness="1"
-                                                            CornerRadius="12"
-                                                            Padding="12,10">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
+                        <!-- State 2: Loading -->
+                        <StackPanel Grid.Row="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+                            <Viewbox Width="34" Height="34" Margin="0,0,0,12" HorizontalAlignment="Center">
+                                <Path Data="{StaticResource LucideSearch}"
+                                      Stroke="#168B58"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Viewbox>
+                            <TextBlock Text="Đang tra cứu từ điển..."
+                                       FontSize="14.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#52645D"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
 
-                                                            <StackPanel Grid.Column="0">
-                                                                <!-- Word & Pinyin -->
-                                                                <StackPanel Orientation="Horizontal">
-                                                                    <TextBlock Text="{Binding Simplified}" FontSize="17" FontWeight="Bold" Foreground="#0F172A" />
-                                                                    <TextBlock Text="{Binding Pinyin, StringFormat='  {0}'}" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB" VerticalAlignment="Center" />
-                                                                </StackPanel>
-                                                                <!-- Han Viet & Meaning -->
-                                                                <TextBlock Text="{Binding HanViet, StringFormat='Hán Việt: {0}'}" FontSize="13" FontWeight="SemiBold" Foreground="#D97706" Margin="0,2,0,0" />
-                                                                <TextBlock Text="{Binding PrimaryMeaning}" FontSize="13.5" Foreground="#475569" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                                                            </StackPanel>
+                        <!-- State 3: No Results Found -->
+                        <StackPanel Grid.Row="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="12,0"
+                                    Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibility}}">
+                            <Viewbox Width="38" Height="38" Margin="0,0,0,14" HorizontalAlignment="Center">
+                                <Path Data="{StaticResource LucideSearch}"
+                                      Stroke="#8BC5A4"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Viewbox>
+                            <TextBlock Text="Không tìm thấy từ phù hợp"
+                                       FontSize="15.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#34445A"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,6" />
+                            <TextBlock Text="Hãy thử từ khóa khác."
+                                       FontSize="13.5"
+                                       Foreground="#A0A8AF"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
 
-                                                            <!-- HSK Badge -->
-                                                            <Border Grid.Column="1"
-                                                                    Background="#EFF6FF"
-                                                                    CornerRadius="8"
-                                                                    Padding="6,3"
-                                                                    VerticalAlignment="Top">
-                                                                <TextBlock Text="{Binding HskBadgeText}" FontSize="10.5" FontWeight="Bold" Foreground="#2563EB" />
-                                                            </Border>
-                                                        </Grid>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="cardBorder" Property="Background" Value="#EFF6FF" />
-                                                            <Setter TargetName="cardBorder" Property="BorderBrush" Value="#93C5FD" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
+                        <!-- State 4: Results List -->
+                        <ListBox Grid.Row="1"
+                                 ItemsSource="{Binding SearchResults}"
+                                 SelectedItem="{Binding SelectedWord, Mode=TwoWay}"
+                                 ItemContainerStyle="{StaticResource DictResultItemStyle}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.Style>
+                                <Style TargetType="ListBox">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding HasResults}" Value="True" />
+                                                <Condition Binding="{Binding IsLoading}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.Style>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Simplified}"
+                                                       FontFamily="{StaticResource ChineseFontFamily}"
+                                                       FontSize="22"
+                                                       FontWeight="Bold"
+                                                       Foreground="#243B34"
+                                                       Margin="0,0,10,0"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Pinyin}"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#1679CF"
+                                                       VerticalAlignment="Center" />
+                                        </WrapPanel>
+
+                                        <TextBlock Text="{Binding PrimaryMeaning}"
+                                                   FontSize="14"
+                                                   Foreground="#D17A19"
+                                                   Margin="0,6,0,8"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <Border Background="#EAF2FF"
+                                                CornerRadius="8"
+                                                Padding="9,4"
+                                                HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding HskBadgeText}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#3978C6" />
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </Grid>
                 </Border>
 
-                <!-- ================= RIGHT: HERO DETAIL & MULTIPLE EXAMPLES ================= -->
-                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,8,0">
-                        <!-- 1. Hero Word Banner Card -->
-                        <Border Background="{DynamicResource CardBackgroundBrush}"
-                                BorderBrush="#E2E8F0"
-                                BorderThickness="1"
-                                CornerRadius="20"
-                                Padding="26,22"
-                                Margin="0,0,0,16">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Color="#0F172A" Opacity="0.05" />
-                            </Border.Effect>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                <!-- RIGHT CARD: Chi tiết từ vựng -->
+                <Border Grid.Column="2"
+                        Background="White"
+                        BorderBrush="#E5EAF0"
+                        BorderThickness="1"
+                        CornerRadius="20"
+                        Padding="30,28"
+                        Effect="{StaticResource DictCardShadow}">
+                    <Grid>
+                        <!-- Empty State (no word selected) -->
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding HasSelectedWord, Converter={StaticResource InverseBoolToVisibility}}">
+                            <Border Width="96"
+                                    Height="96"
+                                    CornerRadius="48"
+                                    Background="#EAF6EE"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,18">
+                                <Viewbox Width="50" Height="50" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource LucideBookOpen}"
+                                          Stroke="#83B99A"
+                                          StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Viewbox>
+                            </Border>
 
-                                <!-- Top Row: Word, Pinyin, Hán Việt, Audio Buttons -->
-                                <Grid Grid.Row="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                            <TextBlock Text="Tra cứu từ điển"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       Foreground="#34483E"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,8" />
 
-                                    <!-- Left: Typography -->
-                                    <StackPanel Grid.Column="0">
-                                        <!-- Main Hanzi Word -->
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Nhập từ tiếng Trung để xem phiên âm, nghĩa và ví dụ sử dụng."
+                                       FontSize="15"
+                                       Foreground="#87918D"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="350"
+                                       LineHeight="23" />
+                        </StackPanel>
+
+                        <!-- Word Detail Content -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding HasSelectedWord, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <!-- Section 1: Word Header (Hanzi, Pronounce, HSK Level, Pinyin, Copy) -->
+                                <Border BorderBrush="#E9EDF0"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="0,0,0,24">
+                                    <StackPanel>
+                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <!-- Big Chinese Characters -->
                                             <TextBlock Text="{Binding SelectedWord.Simplified}"
+                                                       FontFamily="{StaticResource ChineseFontFamily}"
                                                        FontSize="48"
-                                                       FontWeight="ExtraBold"
-                                                       Foreground="#0F172A"
-                                                       Margin="0,0,16,0" />
+                                                       FontWeight="Bold"
+                                                       Foreground="#182638"
+                                                       Margin="0,0,18,0"
+                                                       VerticalAlignment="Center" />
 
-                                            <!-- Badges Stack -->
-                                            <StackPanel VerticalAlignment="Center">
-                                                <!-- Pinyin & Level Row -->
-                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                    <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="10" Padding="10,4" Margin="0,0,8,0">
-                                                        <TextBlock Text="{Binding SelectedWord.Pinyin}" FontSize="16" FontWeight="Bold" Foreground="#1D4ED8" />
-                                                    </Border>
-                                                    <Border Background="#FEF3C7" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="10" Padding="10,4">
-                                                        <TextBlock Text="{Binding SelectedWord.HskBadgeText}" FontSize="12.5" FontWeight="ExtraBold" Foreground="#B45309" />
-                                                    </Border>
-                                                </StackPanel>
-
-                                                <!-- Han Viet & Traditional Row -->
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Border Background="#FFF7ED" CornerRadius="8" Padding="8,3" Margin="0,0,8,0">
-                                                        <TextBlock Text="{Binding SelectedWord.HanVietDisplay}" FontSize="12" FontWeight="Bold" Foreground="#C2410C" />
-                                                    </Border>
-                                                    <TextBlock Text="{Binding SelectedWord.Traditional, StringFormat='Phồn thể: {0}'}" FontSize="12" Foreground="#64748B" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!-- Right: Pronunciation Audio Buttons -->
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <!-- Normal Speed Audio Button -->
-                                        <Button Command="{Binding PlayWordNormalAudioCommand}"
-                                                ToolTip="Nghe phát âm chuẩn (Tốc độ tự nhiên)"
-                                                Cursor="Hand"
-                                                Background="#E0F2FE"
-                                                BorderBrush="#BAE6FD"
-                                                BorderThickness="1.5,1.5,1.5,3.5"
-                                                Padding="14,10"
-                                                Height="48"
-                                                Margin="0,0,8,0">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
-                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <TextBlock Text="🔊" FontSize="18" Margin="0,0,6,0" />
-                                                            <TextBlock Text="Nghe chuẩn" FontSize="13" FontWeight="Bold" Foreground="#0284C7" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="b" Property="Background" Value="#BAE6FD" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-
-                                        <!-- Slow Speed Audio Button -->
-                                        <Button Command="{Binding PlayWordSlowAudioCommand}"
-                                                ToolTip="Nghe phát âm chậm (-35% tốc độ) để luyện ngữ điệu"
-                                                Cursor="Hand"
-                                                Background="#E0F7FA"
-                                                BorderBrush="#B2EBF2"
-                                                BorderThickness="1.5,1.5,1.5,3.5"
-                                                Padding="14,10"
-                                                Height="48">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
-                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <TextBlock Text="🐢" FontSize="18" Margin="0,0,6,0" />
-                                                            <TextBlock Text="Nghe chậm" FontSize="13" FontWeight="Bold" Foreground="#0891B2" />
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="b" Property="Background" Value="#B2EBF2" />
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Bottom Row: Radical & Stroke Info -->
-                                <Border Grid.Row="1" Background="#F8FAFC" CornerRadius="10" Padding="12,8" Margin="0,14,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Bộ thủ: " FontSize="12" FontWeight="Bold" Foreground="#64748B" />
-                                        <TextBlock Text="{Binding SelectedWord.Radical}" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,16,0" />
-
-                                        <TextBlock Text="Số nét: " FontSize="12" FontWeight="Bold" Foreground="#64748B" />
-                                        <TextBlock Text="{Binding SelectedWord.StrokeCount, StringFormat='{}{0} nét'}" FontSize="12.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,16,0" />
-
-                                        <TextBlock Text="Nguồn dữ liệu: " FontSize="12" FontWeight="Bold" Foreground="#64748B" />
-                                        <TextBlock Text="API Từ điển Toàn diện &amp; SQL Server" FontSize="12" FontWeight="Bold" Foreground="#10B981" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Border>
-
-                        <!-- 2. Meanings & Mnemonic Card -->
-                        <Border Background="{DynamicResource CardBackgroundBrush}"
-                                BorderBrush="#E2E8F0"
-                                BorderThickness="1"
-                                CornerRadius="20"
-                                Padding="24,20"
-                                Margin="0,0,0,16">
-                            <StackPanel>
-                                <TextBlock Text="📚 CÁC NGHĨA TIẾNG VIỆT CHI TIẾT" FontSize="12" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,12" />
-
-                                <!-- Meanings List -->
-                                <ItemsControl ItemsSource="{Binding SelectedWord.Meanings}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="14,10" Margin="0,0,0,8">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <!-- Part of speech pill -->
-                                                    <Border Grid.Column="0" Background="#DBEAFE" CornerRadius="8" Padding="8,3" Margin="0,0,12,0" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding PartOfSpeech}" FontSize="13" FontWeight="Bold" Foreground="#1D4ED8" />
-                                                    </Border>
-
-                                                    <!-- Vietnamese definition -->
-                                                    <TextBlock Grid.Column="1" Text="{Binding Vietnamese}" FontSize="15" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <!-- Mnemonic Tip (Mẹo nhớ chữ Hán chiết tự) -->
-                                <Border Background="#FEFCE8"
-                                        BorderBrush="#FEF08A"
-                                        BorderThickness="1"
-                                        CornerRadius="14"
-                                        Padding="16,12"
-                                        Margin="0,8,0,0"
-                                        Visibility="{Binding SelectedWord.Mnemonic, Converter={StaticResource StringToVisibility}}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="💡" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Top" />
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="Mẹo ghi nhớ chữ Hán (Chiết tự):" FontSize="13.5" FontWeight="Bold" Foreground="#A16207" />
-                                            <TextBlock Text="{Binding SelectedWord.Mnemonic}" FontSize="14" Foreground="#713F12" TextWrapping="Wrap" Margin="0,3,0,0" LineHeight="20" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- 3. Multiple Example Sentences Card (KÈM NHIỀU VÍ DỤ THỰC TẾ) -->
-                        <Border Background="{DynamicResource CardBackgroundBrush}"
-                                BorderBrush="#E2E8F0"
-                                BorderThickness="1"
-                                CornerRadius="20"
-                                Padding="24,20"
-                                Margin="0,0,0,24">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="📖 CÂU VÍ DỤ THỰC TẾ &amp; ỨNG DỤNG" FontSize="13" FontWeight="Bold" Foreground="#64748B" />
-                                        <TextBlock Text="{Binding ExamplesCount, StringFormat='{}Có {0} câu ví dụ kèm phiên âm và phát âm chuẩn'}"
-                                                   FontSize="14.5" FontWeight="Bold" Foreground="#0F172A" Margin="0,2,0,0" />
-                                    </StackPanel>
-                                    <Border Grid.Column="1" Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
-                                        <TextBlock Text="✨ Nghe phát âm từng câu" FontSize="13" FontWeight="Bold" Foreground="#059669" />
-                                    </Border>
-                                </Grid>
-
-                                <!-- List of Example Cards -->
-                                <ItemsControl ItemsSource="{Binding SelectedWord.Examples}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Background="#F8FAFC"
-                                                    BorderBrush="#E2E8F0"
-                                                    BorderThickness="1"
-                                                    CornerRadius="14"
-                                                    Padding="16,14"
-                                                    Margin="0,0,0,10">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <!-- Left: Hanzi, Pinyin & Meaning -->
-                                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                                        <!-- Chinese Sentence -->
-                                                        <TextBlock Text="{Binding Hanzi}"
-                                                                   FontSize="18"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="#0F172A"
-                                                                   TextWrapping="Wrap" />
-
-                                                        <!-- Pinyin -->
-                                                        <TextBlock Text="{Binding Pinyin}"
-                                                                   FontSize="13.5"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="#2563EB"
-                                                                   Margin="0,3,0,0"
-                                                                   TextWrapping="Wrap" />
-
-                                                        <!-- Vietnamese Translation -->
-                                                        <TextBlock Text="{Binding Meaning}"
-                                                                   FontSize="14"
-                                                                   Foreground="#475569"
-                                                                   Margin="0,4,0,0"
-                                                                   TextWrapping="Wrap" />
-                                                    </StackPanel>
-
-                                                    <!-- Right: Audio Buttons & Level Tag -->
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                        <!-- Source Badge -->
-                                                        <Border Background="#F1F5F9" CornerRadius="6" Padding="6,2" Margin="0,0,0,8" HorizontalAlignment="Right">
-                                                            <TextBlock Text="{Binding Source}" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
+                                            <!-- Pronounce Pill Button -->
+                                            <Button Command="{Binding PlayWordNormalAudioCommand}"
+                                                    Cursor="Hand"
+                                                    Margin="0,0,12,0"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="Nghe phát âm tiếng Trung">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="pronBg"
+                                                                Background="#E9F7EF"
+                                                                BorderBrush="#CCEBD8"
+                                                                BorderThickness="1"
+                                                                CornerRadius="22"
+                                                                Padding="16,9">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Viewbox Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                                    <Path Data="{StaticResource LucideVolume2}"
+                                                                          Stroke="#168B58"
+                                                                          StrokeThickness="2"
+                                                                          StrokeStartLineCap="Round"
+                                                                          StrokeEndLineCap="Round"
+                                                                          StrokeLineJoin="Round" />
+                                                                </Viewbox>
+                                                                <TextBlock Text="Nghe phát âm"
+                                                                           FontSize="14"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="#168B58"
+                                                                           VerticalAlignment="Center" />
+                                                            </StackPanel>
                                                         </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="pronBg" Property="Background" Value="#D9F0E2" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsPressed" Value="True">
+                                                                <Setter TargetName="pronBg" Property="Background" Value="#C7E7D4" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
 
-                                                        <!-- Pronounce Sentence Button -->
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <Button Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.PlayExampleAudioCommand}"
-                                                                    CommandParameter="{Binding}"
-                                                                    ToolTip="Nghe câu tốc độ chuẩn"
-                                                                    Cursor="Hand"
-                                                                    Background="#E0F2FE"
-                                                                    BorderBrush="#BAE6FD"
-                                                                    BorderThickness="1"
-                                                                    Width="38" Height="36"
-                                                                    Margin="0,0,6,0">
-                                                                <Button.Template>
-                                                                    <ControlTemplate TargetType="Button">
-                                                                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
-                                                                            <TextBlock Text="🔊" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                                        </Border>
-                                                                        <ControlTemplate.Triggers>
-                                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                                <Setter TargetName="b" Property="Background" Value="#BAE6FD" />
-                                                                            </Trigger>
-                                                                        </ControlTemplate.Triggers>
-                                                                    </ControlTemplate>
-                                                                </Button.Template>
-                                                            </Button>
-
-                                                            <!-- Slow Pronounce Sentence Button -->
-                                                            <Button Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.PlayExampleSlowAudioCommand}"
-                                                                    CommandParameter="{Binding}"
-                                                                    ToolTip="Nghe câu tốc độ chậm (-35%)"
-                                                                    Cursor="Hand"
-                                                                    Background="#E0F7FA"
-                                                                    BorderBrush="#B2EBF2"
-                                                                    BorderThickness="1"
-                                                                    Width="38" Height="36">
-                                                                <Button.Template>
-                                                                    <ControlTemplate TargetType="Button">
-                                                                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
-                                                                            <TextBlock Text="🐢" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                                        </Border>
-                                                                        <ControlTemplate.Triggers>
-                                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                                <Setter TargetName="b" Property="Background" Value="#B2EBF2" />
-                                                                            </Trigger>
-                                                                        </ControlTemplate.Triggers>
-                                                                    </ControlTemplate>
-                                                                </Button.Template>
-                                                            </Button>
-                                                        </StackPanel>
-                                                    </StackPanel>
-                                                </Grid>
+                                            <!-- Level Pill Badge -->
+                                            <Border Background="#FFF4DF"
+                                                    CornerRadius="18"
+                                                    Padding="15,8"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SelectedWord.HskBadgeText}"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#B8791C" />
                                             </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                        </WrapPanel>
+
+                                        <!-- Pinyin & Copy Button -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SelectedWord.Pinyin}"
+                                                       FontSize="23"
+                                                       Foreground="#293442"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,12,0" />
+
+                                            <Button Command="{Binding CopyWordCommand}"
+                                                    Cursor="Hand"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="Sao chép từ vựng">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="copyBg"
+                                                                Background="Transparent"
+                                                                CornerRadius="8"
+                                                                Padding="6">
+                                                            <Viewbox Width="18" Height="18">
+                                                                <Path x:Name="copyIcon"
+                                                                      Data="{StaticResource LucideCopy}"
+                                                                      Stroke="#98A2AA"
+                                                                      StrokeThickness="2"
+                                                                      StrokeStartLineCap="Round"
+                                                                      StrokeEndLineCap="Round"
+                                                                      StrokeLineJoin="Round" />
+                                                            </Viewbox>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="copyBg" Property="Background" Value="#E9F7EF" />
+                                                                <Setter TargetName="copyIcon" Property="Stroke" Value="#168B58" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+
+                                            <!-- Copied feedback -->
+                                            <Border Background="#E9F7EF"
+                                                    CornerRadius="10"
+                                                    Padding="8,3"
+                                                    Margin="6,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding IsCopied, Converter={StaticResource BoolToVisibility}}">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Viewbox Width="12" Height="12" Margin="0,0,4,0">
+                                                        <Path Data="{StaticResource LucideCheck}"
+                                                              Stroke="#168B58"
+                                                              StrokeThickness="2.4"
+                                                              StrokeStartLineCap="Round"
+                                                              StrokeEndLineCap="Round" />
+                                                    </Viewbox>
+                                                    <TextBlock Text="Đã sao chép" FontSize="12" FontWeight="SemiBold" Foreground="#168B58" />
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Section 2: Nghĩa tiếng Việt -->
+                                <Border BorderBrush="#E9EDF0"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="0,24">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16" VerticalAlignment="Center">
+                                            <Viewbox Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource LucideMessageCircle}"
+                                                      Stroke="#168B58"
+                                                      StrokeThickness="2"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round" />
+                                            </Viewbox>
+                                            <TextBlock Text="Nghĩa tiếng Việt"
+                                                       FontSize="17"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#168B58"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+
+                                        <TextBlock Text="{Binding SelectedWord.PrimaryMeaning}"
+                                                   FontSize="22"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#243B34"
+                                                   TextWrapping="Wrap" />
+
+                                        <ItemsControl ItemsSource="{Binding SelectedWord.Meanings}" Margin="0,10,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                        <Border Background="#F0F5F2"
+                                                                CornerRadius="6"
+                                                                Padding="7,2"
+                                                                Margin="0,0,8,0"
+                                                                VerticalAlignment="Center"
+                                                                Visibility="{Binding PartOfSpeech, Converter={StaticResource StringToVisibility}}">
+                                                            <TextBlock Text="{Binding PartOfSpeech}"
+                                                                       FontSize="12"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#4B665A" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Vietnamese}"
+                                                                   FontSize="15"
+                                                                   Foreground="#455A52"
+                                                                   TextWrapping="Wrap"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Section 3: Ví dụ -->
+                                <StackPanel Margin="0,24,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16" VerticalAlignment="Center">
+                                        <Viewbox Width="21" Height="21" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource LucideLightbulb}"
+                                                  Stroke="#168B58"
+                                                  StrokeThickness="2"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                        <TextBlock Text="Ví dụ"
+                                                   FontSize="17"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#168B58"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="Chưa có câu ví dụ cho từ này."
+                                               FontSize="14.5"
+                                               Foreground="#87918D"
+                                               Visibility="{Binding HasNoExamples, Converter={StaticResource BoolToVisibility}}" />
+
+                                    <ItemsControl ItemsSource="{Binding SelectedWord.Examples}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,18">
+                                                    <TextBlock Text="{Binding Hanzi}"
+                                                               FontFamily="{StaticResource ChineseFontFamily}"
+                                                               FontSize="23"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#263442"
+                                                               TextWrapping="Wrap"
+                                                               Margin="0,0,0,6" />
+
+                                                    <TextBlock FontSize="15" TextWrapping="Wrap" LineHeight="24">
+                                                        <Run Text="{Binding Pinyin, Mode=OneWay}" Foreground="#7A8792" />
+                                                        <Run Text=" – " Foreground="#7A8792" />
+                                                        <Run Text="{Binding Meaning, Mode=OneWay}" Foreground="#263B35" />
+                                                    </TextBlock>
+
+                                                    <Button Command="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=DataContext.PlayExampleAudioCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            HorizontalAlignment="Left"
+                                                            Cursor="Hand"
+                                                            Margin="0,12,0,0">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="exBg"
+                                                                        Background="#F0F8F2"
+                                                                        BorderBrush="#D3EADC"
+                                                                        BorderThickness="1"
+                                                                        CornerRadius="9"
+                                                                        Padding="12,7">
+                                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <Viewbox Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                                            <Path Data="{StaticResource LucideVolume2}"
+                                                                                  Stroke="#168B58"
+                                                                                  StrokeThickness="2"
+                                                                                  StrokeStartLineCap="Round"
+                                                                                  StrokeEndLineCap="Round"
+                                                                                  StrokeLineJoin="Round" />
+                                                                        </Viewbox>
+                                                                        <TextBlock Text="Nghe ví dụ"
+                                                                                   FontSize="13"
+                                                                                   FontWeight="SemiBold"
+                                                                                   Foreground="#168B58"
+                                                                                   VerticalAlignment="Center" />
+                                                                    </StackPanel>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="exBg" Property="Background" Value="#E0F2E6" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
                             </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
             </Grid>
+        </Grid>
+
+        <!-- Quick Lookup Modal Overlay (+ Tra cứu từ mới) -->
+        <Grid Background="#59192820"
+              Visibility="{Binding IsQuickLookupModalOpen, Converter={StaticResource BoolToVisibility}}"
+              MouseLeftButtonDown="QuickModalBackdrop_MouseLeftButtonDown"
+              IsVisibleChanged="QuickModalOverlay_IsVisibleChanged">
+            <Border Background="White"
+                    Width="430"
+                    MaxWidth="430"
+                    CornerRadius="18"
+                    Padding="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Effect="{StaticResource DictModalShadow}"
+                    MouseLeftButtonDown="QuickModalCard_MouseLeftButtonDown">
+                <StackPanel>
+                    <Grid Margin="0,0,0,18">
+                        <TextBlock Text="Tra cứu từ mới"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   Foreground="#243B34"
+                                   VerticalAlignment="Center" />
+
+                        <Button Command="{Binding CloseQuickLookupCommand}"
+                                Cursor="Hand"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Width="30" Height="30"
+                                HorizontalAlignment="Right">
+                            <Viewbox Width="17" Height="17">
+                                <Path Data="{StaticResource LucideX}"
+                                      Stroke="#758078"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Text="Nhập chữ Hán, Pinyin hoặc nghĩa tiếng Việt"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="#52645D"
+                               Margin="0,0,0,8" />
+
+                    <Grid Margin="0,0,0,18">
+                        <TextBox x:Name="QuickLookupInputBox"
+                                 Text="{Binding QuickLookupInput, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource DictModalInputStyle}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SubmitQuickLookupCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="Ví dụ: 你好, xuexi, cảm ơn..."
+                                   FontSize="15"
+                                   Foreground="#9AA3AB"
+                                   Margin="13,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding QuickLookupInput, Converter={StaticResource InverseStringToVisibility}}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Hủy"
+                                Command="{Binding CloseQuickLookupCommand}"
+                                Cursor="Hand"
+                                Margin="0,0,10,0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="cancelBg"
+                                            Background="White"
+                                            BorderBrush="#DDE3E8"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="18,10">
+                                        <TextBlock Text="{TemplateBinding Content}"
+                                                   FontSize="14"
+                                                   FontWeight="Medium"
+                                                   Foreground="#52645D" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="cancelBg" Property="Background" Value="#F5F7F9" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Content="Tra cứu"
+                                Command="{Binding SubmitQuickLookupCommand}"
+                                Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="submitBg"
+                                            Background="#168B58"
+                                            BorderBrush="#168B58"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="18,10">
+                                        <TextBlock Text="{TemplateBinding Content}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="White" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="submitBg" Property="Background" Value="#107349" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>
