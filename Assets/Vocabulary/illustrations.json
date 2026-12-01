@@ -1,0 +1,4526 @@
+[
+  {
+    "Level": "HSK1",
+    "Word": "爱",
+    "Meanings": [
+      "yêu",
+      "yêu thương",
+      "thích"
+    ],
+    "File": "HSK1/illustrations/love.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cha mẹ ôm con đầy yêu thương",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "八",
+    "Meanings": [
+      "tám",
+      "số tám",
+      "8"
+    ],
+    "File": "HSK1/illustrations/eight.jpg",
+    "DefaultForWord": true,
+    "Alt": "Tám quả cam xếp thành hai hàng",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "爸爸",
+    "Meanings": [
+      "bố",
+      "ba",
+      "cha",
+      "bố ba"
+    ],
+    "File": "HSK1/illustrations/father.jpg",
+    "DefaultForWord": true,
+    "Alt": "Bố dắt tay con",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "杯子",
+    "Meanings": [
+      "cốc",
+      "ly",
+      "cái cốc",
+      "cái ly"
+    ],
+    "File": "HSK1/illustrations/cup.jpg",
+    "DefaultForWord": true,
+    "Alt": "Chiếc cốc sứ hoa xanh",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "北京",
+    "Meanings": [
+      "Bắc Kinh",
+      "thành phố Bắc Kinh"
+    ],
+    "File": "HSK1/illustrations/beijing.jpg",
+    "DefaultForWord": true,
+    "Alt": "Thiên Đàn tại Bắc Kinh",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "本",
+    "Meanings": [
+      "quyển",
+      "cuốn",
+      "lượng từ cho sách",
+      "lượng từ chỉ sách",
+      "lượng từ dùng cho sách"
+    ],
+    "File": "HSK1/illustrations/book-classifier.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bàn tay cầm một quyển sách",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "不客气",
+    "Meanings": [
+      "không có gì",
+      "đừng khách sáo",
+      "không cần khách sáo",
+      "không có chi"
+    ],
+    "File": "HSK1/illustrations/you-are-welcome.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người đáp lời cảm ơn bằng nụ cười",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "不",
+    "Meanings": [
+      "không",
+      "phủ định"
+    ],
+    "File": "HSK1/illustrations/negation.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người khoanh tay ra hiệu không",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "菜",
+    "Meanings": [
+      "món ăn",
+      "rau",
+      "rau củ",
+      "rau xanh",
+      "thức ăn"
+    ],
+    "File": "HSK1/illustrations/dish.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một đĩa rau đã nấu",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "茶",
+    "Meanings": [
+      "trà",
+      "chè",
+      "nước trà"
+    ],
+    "File": "HSK1/illustrations/tea.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một ly trà xanh",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "吃",
+    "Meanings": [
+      "ăn",
+      "ăn uống"
+    ],
+    "File": "HSK1/illustrations/eat.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người đang ăn bằng đũa",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "出租车",
+    "Meanings": [
+      "taxi",
+      "xe taxi"
+    ],
+    "File": "HSK1/illustrations/taxi.jpg",
+    "DefaultForWord": true,
+    "Alt": "Xe taxi màu vàng",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "打电话",
+    "Meanings": [
+      "gọi điện",
+      "gọi điện thoại",
+      "điện thoại"
+    ],
+    "File": "HSK1/illustrations/phone-call.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người đang gọi điện thoại",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "大",
+    "Meanings": [
+      "lớn",
+      "to",
+      "to lớn"
+    ],
+    "File": "HSK1/illustrations/large.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một con voi lớn đứng cạnh một con thỏ nhỏ",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "的",
+    "Meanings": [
+      "trợ từ sở hữu",
+      "biểu thị sở hữu",
+      "trợ từ kết cấu chỉ sở hữu",
+      "trợ từ kết cấu",
+      "chỉ sự sở hữu",
+      "của"
+    ],
+    "File": "HSK1/illustrations/possessive.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn nhỏ chỉ chiếc ba lô của mình",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "苹果",
+    "Meanings": [
+      "táo",
+      "quả táo",
+      "trái táo"
+    ],
+    "File": "HSK1/illustrations/apple.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một quả táo đỏ có lá",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "爱",
+    "Meanings": [
+      "yêu",
+      "yêu thương",
+      "thích",
+      "to love",
+      "to be fond of",
+      "to like"
+    ],
+    "File": "HSK1/illustrations/love.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cha mẹ ôm con đầy yêu thương",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "八",
+    "Meanings": [
+      "tám",
+      "số tám",
+      "8"
+    ],
+    "File": "HSK1/illustrations/eight.jpg",
+    "DefaultForWord": true,
+    "Alt": "Tám quả cam xếp thành hai hàng",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "爸爸",
+    "Meanings": [
+      "bố",
+      "ba",
+      "cha",
+      "bố ba"
+    ],
+    "File": "HSK1/illustrations/father.jpg",
+    "DefaultForWord": true,
+    "Alt": "Bố dắt tay con",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "杯子",
+    "Meanings": [
+      "cốc",
+      "ly",
+      "cái cốc",
+      "cái ly"
+    ],
+    "File": "HSK1/illustrations/cup.jpg",
+    "DefaultForWord": true,
+    "Alt": "Chiếc cốc sứ hoa xanh",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "不客气",
+    "Meanings": [
+      "không có gì",
+      "đừng khách sáo",
+      "không cần khách sáo",
+      "không có chi",
+      "you're welcome",
+      "don't mention it"
+    ],
+    "File": "HSK1/illustrations/you-are-welcome.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người đáp lời cảm ơn bằng nụ cười",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "不",
+    "Meanings": [
+      "không",
+      "phủ định"
+    ],
+    "File": "HSK1/illustrations/negation.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người khoanh tay ra hiệu không",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "菜",
+    "Meanings": [
+      "món ăn",
+      "rau",
+      "rau củ",
+      "rau xanh",
+      "thức ăn",
+      "vegetable",
+      "greens",
+      "dish"
+    ],
+    "File": "HSK1/illustrations/dish.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một đĩa rau đã nấu",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "茶",
+    "Meanings": [
+      "trà",
+      "chè",
+      "nước trà"
+    ],
+    "File": "HSK1/illustrations/tea.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một ly trà xanh",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "吃",
+    "Meanings": [
+      "ăn",
+      "ăn uống"
+    ],
+    "File": "HSK1/illustrations/eat.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người đang ăn bằng đũa",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "出租车",
+    "Meanings": [
+      "taxi",
+      "xe taxi"
+    ],
+    "File": "HSK1/illustrations/taxi.jpg",
+    "DefaultForWord": true,
+    "Alt": "Xe taxi màu vàng",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "打电话",
+    "Meanings": [
+      "gọi điện",
+      "gọi điện thoại",
+      "điện thoại"
+    ],
+    "File": "HSK1/illustrations/phone-call.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một người đang gọi điện thoại",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "大",
+    "Meanings": [
+      "lớn",
+      "to",
+      "to lớn",
+      "big",
+      "large"
+    ],
+    "File": "HSK1/illustrations/large.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một con voi lớn đứng cạnh một con thỏ nhỏ",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "的",
+    "Meanings": [
+      "trợ từ sở hữu",
+      "biểu thị sở hữu",
+      "trợ từ kết cấu chỉ sở hữu",
+      "trợ từ kết cấu",
+      "chỉ sự sở hữu",
+      "của",
+      "of"
+    ],
+    "File": "HSK1/illustrations/possessive.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn nhỏ chỉ chiếc ba lô của mình",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "苹果",
+    "Meanings": [
+      "táo",
+      "quả táo",
+      "trái táo",
+      "apple"
+    ],
+    "File": "HSK1/illustrations/apple.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một quả táo đỏ có lá",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "电脑",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-computer.jpg",
+    "DefaultForWord": true,
+    "Alt": "Máy tính xách tay mở trên bàn",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "桌上有一台电脑。",
+    "ExampleMeaning": "Trên bàn có một chiếc máy tính."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "狗",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-dog.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một chú chó ngồi ở sân",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这是一只狗。",
+    "ExampleMeaning": "Đây là một con chó."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "猫",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-cat.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một con mèo ngồi bên cửa sổ",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "猫在窗边。",
+    "ExampleMeaning": "Con mèo ở bên cửa sổ."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "书",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-book.jpg",
+    "DefaultForWord": true,
+    "Alt": "Một quyển sách đang mở trên bàn",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "桌上有一本书。",
+    "ExampleMeaning": "Trên bàn có một quyển sách."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "下雨",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-raining.jpg",
+    "DefaultForWord": true,
+    "Alt": "Mưa rơi trên vỉa hè, có người che ô",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "外面下雨了。",
+    "ExampleMeaning": "Ngoài trời đang mưa."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "学校",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-school.jpg",
+    "DefaultForWord": true,
+    "Alt": "Học sinh đeo ba lô đi vào cổng trường",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这是我的学校。",
+    "ExampleMeaning": "Đây là trường của tôi."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "衣服",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-clothes.jpg",
+    "DefaultForWord": true,
+    "Alt": "Áo quần trên giá treo trong phòng",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这些是我的衣服。",
+    "ExampleMeaning": "Đây là quần áo của tôi."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "医生",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-doctor.jpg",
+    "DefaultForWord": true,
+    "Alt": "Bác sĩ mặc áo blouse và đeo ống nghe",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她是医生。",
+    "ExampleMeaning": "Cô ấy là bác sĩ."
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "医院",
+    "Meanings": [],
+    "File": "HSK1/illustrations/photo-hospital.jpg",
+    "DefaultForWord": true,
+    "Alt": "Lối vào bệnh viện có xe cấp cứu",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这是医院。",
+    "ExampleMeaning": "Đây là bệnh viện."
+  },
+  {
+    "Level": "HSK3.0-2",
+    "Word": "咖啡",
+    "Meanings": [],
+    "File": "HSK2/720ec669f15b87b1ac631c4b59db9d8f655a4ebdc0e1a595a4f3d9ad51faf5de.png",
+    "DefaultForWord": true,
+    "Alt": "咖啡",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-2",
+    "Word": "手表",
+    "Meanings": [],
+    "File": "HSK2/b727ee62fc58ed43723661f6cc5f3d490ef5432ad1f336d76939c0d4e5bf7ae9.png",
+    "DefaultForWord": true,
+    "Alt": "手表",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-2",
+    "Word": "鱼",
+    "Meanings": [],
+    "File": "HSK2/ac3069de682490aca2ec37da510a284281ac3f741456b22ef5432f3e988c3083.png",
+    "DefaultForWord": true,
+    "Alt": "鱼",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-2",
+    "Word": "鸟",
+    "Meanings": [],
+    "File": "HSK3/02d9cb10ca808b8abbfc789ea84d6ba6f79025a5429017fa669711412124dc41.png",
+    "DefaultForWord": true,
+    "Alt": "鸟",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "铅笔",
+    "Meanings": [],
+    "File": "HSK2/f77e30ee1aed88192e4c7cad4cb24391c8c4ccbd46f81f536f8f0bec27494f7e.png",
+    "DefaultForWord": true,
+    "Alt": "铅笔",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "西瓜",
+    "Meanings": [],
+    "File": "HSK2/3e3f03caa0435a00763118b0872c62e8519b2cad30db89c6de092794e23a269a.png",
+    "DefaultForWord": true,
+    "Alt": "西瓜",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "衬衫",
+    "Meanings": [],
+    "File": "HSK3/66f892caca60d9f52445c18bd309ec090d0a4acba3bf680c325badd303377a9e.png",
+    "DefaultForWord": true,
+    "Alt": "衬衫",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "马",
+    "Meanings": [],
+    "File": "HSK3/a25ee73c98d1617217882f301cd0f3f1c690e1c5470706f5933525df6b2c97b5.png",
+    "DefaultForWord": true,
+    "Alt": "马",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "伞",
+    "Meanings": [],
+    "File": "HSK3/99b0fd962a831543bbba914a979a13551e15a987dc2bd726f9c42df2ba0e395d.png",
+    "DefaultForWord": true,
+    "Alt": "伞",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "太阳",
+    "Meanings": [],
+    "File": "HSK3/5c313602f7beb4858f1623f57938bb804faaafb935a72e12c0f2959f4cfc4bfc.png",
+    "DefaultForWord": true,
+    "Alt": "太阳",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "香蕉",
+    "Meanings": [],
+    "File": "HSK3/dbf9f9c94fc90b7cd675f33ffa464f3a69f0b74671295fdff342ed68cbfcd3eb.png",
+    "DefaultForWord": true,
+    "Alt": "香蕉",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "月亮",
+    "Meanings": [],
+    "File": "HSK3/917705b6ba5e02dd551c971f5833d9fc440dbf323c2df8adc05cca91da4490b7.png",
+    "DefaultForWord": true,
+    "Alt": "月亮",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "照片",
+    "Meanings": [],
+    "File": "HSK3/7b50017ae47eca327bf1f92c1afb647811242711589b51de5c6009817d042310.png",
+    "DefaultForWord": true,
+    "Alt": "照片",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-3",
+    "Word": "自行车",
+    "Meanings": [],
+    "File": "HSK3/4851e1ac595a3f731960e817d8373695f7661a6b0522c609944e9a7bfdd1547b.png",
+    "DefaultForWord": true,
+    "Alt": "自行车",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-4",
+    "Word": "皮鞋",
+    "Meanings": [],
+    "File": "HSK3/dfc75dfa4f7eab19c535be12a742e49e10b22604393b2adab17792edf6007e1e.png",
+    "DefaultForWord": true,
+    "Alt": "皮鞋",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-4",
+    "Word": "葡萄",
+    "Meanings": [],
+    "File": "HSK4/ae86f9a1daef052f893872151a137ce5d59088a491992aa5e24f6341e7af141e.png",
+    "DefaultForWord": true,
+    "Alt": "葡萄",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-4",
+    "Word": "森林",
+    "Meanings": [],
+    "File": "HSK4/3bfbf21e2f002bc2dcafb5e9df5fcbb1f16ea95587716d7794fa0e5c8547bbc8.png",
+    "DefaultForWord": true,
+    "Alt": "森林",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-4",
+    "Word": "钥匙",
+    "Meanings": [],
+    "File": "HSK4/6d132744a95cf3949f3ce1bef02a521aa4cee217e4e18033f96014e9f3e4ac00.png",
+    "DefaultForWord": true,
+    "Alt": "钥匙",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-5",
+    "Word": "翅膀",
+    "Meanings": [],
+    "File": "HSK5/aca4c85ba79a2ef70d756d49fddbd43260dc08a459a0cd20a2f67ed8884d9056.png",
+    "DefaultForWord": true,
+    "Alt": "翅膀",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-5",
+    "Word": "大象",
+    "Meanings": [],
+    "File": "HSK5/9da4b5a81abc151ec55e9de5856160135ba25ec7b95c118f245288943853b1b2.png",
+    "DefaultForWord": true,
+    "Alt": "大象",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-5",
+    "Word": "梨",
+    "Meanings": [],
+    "File": "HSK5/a5a79a17f934dde78e8e993faebafe6f3a01814467421ce526f5ca4e1e5b51b2.png",
+    "DefaultForWord": true,
+    "Alt": "梨",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-5",
+    "Word": "列车",
+    "Meanings": [],
+    "File": "HSK5/47bb9ddf3cf9a5c13fef576ccccaf3a287b69116a5ced7ce345cd0ecdd1095eb.png",
+    "DefaultForWord": true,
+    "Alt": "列车",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-5",
+    "Word": "猪",
+    "Meanings": [],
+    "File": "HSK5/55f6243d986f5ab24e0350f1a18226e854648a00f0b47925c921f9672af10f7a.png",
+    "DefaultForWord": true,
+    "Alt": "猪",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-6",
+    "Word": "粥",
+    "Meanings": [],
+    "File": "HSK6/8f89b12a0cc0e4bfba854717121a3083ae6f860387cedd71e724cf00d3eb5f1d.png",
+    "DefaultForWord": true,
+    "Alt": "粥",
+    "Source": "Thẻ biểu tượng Mộc Ngữ"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "妈妈",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/mother.jpg",
+    "DefaultForWord": true,
+    "Alt": "妈妈",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "哥哥",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/older-brother.jpg",
+    "DefaultForWord": true,
+    "Alt": "哥哥",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "弟弟",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/younger-brother.jpg",
+    "DefaultForWord": true,
+    "Alt": "弟弟",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "姐姐",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/older-sister.jpg",
+    "DefaultForWord": true,
+    "Alt": "姐姐",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "妹妹",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/younger-sister.jpg",
+    "DefaultForWord": true,
+    "Alt": "妹妹",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "儿子",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/son.jpg",
+    "DefaultForWord": true,
+    "Alt": "儿子",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "女儿",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/daughter.jpg",
+    "DefaultForWord": true,
+    "Alt": "女儿",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "家人",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/family.jpg",
+    "DefaultForWord": true,
+    "Alt": "家人",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "包子",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/steamed-buns.jpg",
+    "DefaultForWord": true,
+    "Alt": "包子",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "饺子",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/dumplings.jpg",
+    "DefaultForWord": true,
+    "Alt": "饺子",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "鸡蛋",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/eggs.jpg",
+    "DefaultForWord": true,
+    "Alt": "鸡蛋",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "米饭",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/rice.jpg",
+    "DefaultForWord": true,
+    "Alt": "米饭",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "面包",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/bread.jpg",
+    "DefaultForWord": true,
+    "Alt": "面包",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "面条儿",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/noodles.jpg",
+    "DefaultForWord": true,
+    "Alt": "面条儿",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "牛奶",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/milk.jpg",
+    "DefaultForWord": true,
+    "Alt": "牛奶",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "水",
+    "Meanings": [],
+    "File": "HSK30-1/illustrations/water.jpg",
+    "DefaultForWord": true,
+    "Alt": "水",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK3.0-1",
+    "Word": "本1",
+    "Meanings": [
+      "quyển",
+      "cuốn",
+      "lượng từ cho sách",
+      "lượng từ chỉ sách",
+      "lượng từ dùng cho sách",
+      "quyển",
+      "cuốn"
+    ],
+    "File": "HSK1/illustrations/book-classifier.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bàn tay cầm một quyển sách",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "孩子",
+    "Meanings": [
+      "trẻ em",
+      "con cái"
+    ],
+    "File": "HSK1/illustrations/study-child.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một đứa trẻ chơi xếp hình",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "家",
+    "Meanings": [
+      "gia đình",
+      "nhà"
+    ],
+    "File": "HSK1/illustrations/study-home-family.jpg",
+    "DefaultForWord": false,
+    "Alt": "Gia đình quây quần trong nhà",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "小朋友",
+    "Meanings": [
+      "bạn nhỏ"
+    ],
+    "File": "HSK1/illustrations/study-young-child.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn nhỏ vui vẻ vẫy tay",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "水果",
+    "Meanings": [
+      "trái cây"
+    ],
+    "File": "HSK1/illustrations/study-fruit.jpg",
+    "DefaultForWord": false,
+    "Alt": "Giỏ trái cây với táo, cam và nho",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "喝",
+    "Meanings": [
+      "uống"
+    ],
+    "File": "HSK1/illustrations/study-to-drink.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn đang uống nước bằng cốc",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "好吃",
+    "Meanings": [
+      "ngon",
+      "ngon (đồ ăn)"
+    ],
+    "File": "HSK1/illustrations/study-delicious.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn mỉm cười khi ăn món ngon",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "饭",
+    "Meanings": [
+      "cooked rice",
+      "cơm trắng"
+    ],
+    "File": "HSK1/illustrations/study-cooked-rice.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bát cơm trắng đã nấu",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "晚饭",
+    "Meanings": [
+      "evening meal",
+      "dinner",
+      "supper",
+      "bữa tối",
+      "cơm tối"
+    ],
+    "File": "HSK1/illustrations/study-dinner.jpg",
+    "DefaultForWord": false,
+    "Alt": "Gia đình ăn bữa tối bên cửa sổ",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "午饭",
+    "Meanings": [
+      "lunch",
+      "bữa trưa",
+      "cơm trưa"
+    ],
+    "File": "HSK1/illustrations/study-lunch.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bữa trưa dưới ánh nắng",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "早饭",
+    "Meanings": [
+      "breakfast",
+      "bữa sáng",
+      "cơm sáng"
+    ],
+    "File": "HSK1/illustrations/study-breakfast.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bữa sáng với trứng, bánh mì và sữa",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "做饭",
+    "Meanings": [
+      "to prepare a meal",
+      "to cook",
+      "nấu ăn",
+      "nấu cơm"
+    ],
+    "File": "HSK1/illustrations/study-to-cook.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang nấu ăn trên bếp",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "生病",
+    "Meanings": [
+      "bị bệnh"
+    ],
+    "File": "HSK1/illustrations/photo-fall-ill.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người bị ốm ho vào khuỷu tay",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她生病了。",
+    "ExampleMeaning": "Cô ấy bị ốm rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "看病",
+    "Meanings": [
+      "to visit a doctor",
+      "to see a patient",
+      "đi khám bệnh",
+      "khám bệnh"
+    ],
+    "File": "HSK1/illustrations/photo-see-doctor.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bệnh nhân nói chuyện với bác sĩ ở phòng khám",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她去看病。",
+    "ExampleMeaning": "Cô ấy đi khám bệnh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "大学",
+    "Meanings": [
+      "university",
+      "college",
+      "đại học",
+      "trường đại học"
+    ],
+    "File": "HSK1/illustrations/study-university.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cổng trường đại học và sân trường",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "大学生",
+    "Meanings": [
+      "university student",
+      "college student",
+      "sinh viên"
+    ],
+    "File": "HSK1/illustrations/study-university-student.jpg",
+    "DefaultForWord": false,
+    "Alt": "Sinh viên mang sách và ba lô trong sân trường",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "读书",
+    "Meanings": [
+      "to read a book",
+      "đọc sách"
+    ],
+    "File": "HSK1/illustrations/study-read-a-book.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn đang đọc sách",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "老师",
+    "Meanings": [
+      "giáo viên",
+      "thầy giáo",
+      "cô giáo"
+    ],
+    "File": "HSK1/illustrations/study-teacher.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cô giáo giảng bài trước lớp",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "上学",
+    "Meanings": [
+      "to go to school",
+      "to attend school",
+      "đi học",
+      "đến trường"
+    ],
+    "File": "HSK1/illustrations/study-go-to-school.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn nhỏ đeo ba lô đi tới trường",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "小学",
+    "Meanings": [
+      "elementary school",
+      "primary school",
+      "trường tiểu học"
+    ],
+    "File": "HSK1/illustrations/study-primary-school.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trường tiểu học với các em nhỏ ở sân",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "小学生",
+    "Meanings": [
+      "primary school student",
+      "schoolchild",
+      "học sinh tiểu học"
+    ],
+    "File": "HSK1/illustrations/study-primary-school-pupil.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một học sinh tiểu học mang ba lô và vở",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "学生",
+    "Meanings": [
+      "học sinh"
+    ],
+    "File": "HSK1/illustrations/study-student.jpg",
+    "DefaultForWord": false,
+    "Alt": "Học sinh ngồi làm bài tại bàn học",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "学习",
+    "Meanings": [
+      "học tập"
+    ],
+    "File": "HSK1/illustrations/study-to-study.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bạn tập trung học và ghi chép",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "火车",
+    "Meanings": [
+      "train",
+      "tàu hỏa",
+      "xe lửa"
+    ],
+    "File": "HSK1/illustrations/study-train.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đoàn tàu chạy trên đường ray",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "开车",
+    "Meanings": [
+      "to drive a car",
+      "lái xe",
+      "lái ô tô"
+    ],
+    "File": "HSK1/illustrations/study-to-drive-a-car.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang lái ô tô",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "天气",
+    "Meanings": [
+      "thời tiết"
+    ],
+    "File": "HSK1/illustrations/study-weather.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bầu trời có nắng, mây và một cơn mưa nhỏ",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "雨",
+    "Meanings": [
+      "rain",
+      "mưa",
+      "cơn mưa"
+    ],
+    "File": "HSK1/illustrations/study-rain.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hạt mưa rơi làm gợn mặt nước",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "电话",
+    "Meanings": [
+      "telephone",
+      "điện thoại",
+      "điện thoại bàn"
+    ],
+    "File": "HSK1/illustrations/study-telephone.jpg",
+    "DefaultForWord": false,
+    "Alt": "Điện thoại bàn có ống nghe và dây xoắn",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "手机",
+    "Meanings": [
+      "điện thoại di động",
+      "điện thoại cầm tay"
+    ],
+    "File": "HSK1/illustrations/study-mobile-phone.jpg",
+    "DefaultForWord": false,
+    "Alt": "Điện thoại di động cầm tay",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "电影院",
+    "Meanings": [
+      "cinema",
+      "movie theater",
+      "rạp chiếu phim"
+    ],
+    "File": "HSK1/illustrations/study-movie-theater.jpg",
+    "DefaultForWord": false,
+    "Alt": "Rạp chiếu phim với màn hình lớn và ghế đỏ",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "超市",
+    "Meanings": [
+      "siêu thị"
+    ],
+    "File": "HSK1/illustrations/study-supermarket.jpg",
+    "DefaultForWord": false,
+    "Alt": "Lối đi trong siêu thị có xe đẩy và kệ hàng",
+    "Source": "OpenAI ImageGen"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "你",
+    "Meanings": [
+      "bạn; bạn, cậu"
+    ],
+    "File": "HSK1/illustrations/photo-you.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người quay về phía bạn mình khi hỏi thăm.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "你好吗？",
+    "ExampleMeaning": "Bạn có khỏe không?"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "我",
+    "Meanings": [
+      "tôi; tôi, mình"
+    ],
+    "File": "HSK1/illustrations/photo-i.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một học sinh đặt tay lên ngực khi tự giới thiệu.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我是学生。",
+    "ExampleMeaning": "Tôi là học sinh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "您",
+    "Meanings": [
+      "ông, bà, quý vị (cách xưng hô lịch sự)"
+    ],
+    "File": "HSK1/illustrations/photo-respectful-you.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người trẻ chào một phụ nữ lớn tuổi",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "您好！",
+    "ExampleMeaning": "Cháu chào bà ạ!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "女",
+    "Meanings": [
+      "female; woman; daughter; old variant of 汝[ru3]"
+    ],
+    "File": "HSK1/illustrations/photo-female-student.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nữ sinh đang học trong lớp.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她是女学生。",
+    "ExampleMeaning": "Cô ấy là nữ sinh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "先生",
+    "Meanings": [
+      "teacher; gentleman; sir; mister (Mr.); husband; (dialect) doctor; CL:位[wei4]"
+    ],
+    "File": "HSK1/illustrations/photo-mr-wang.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người chào người đàn ông tại cửa văn phòng.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "王先生，您好！",
+    "ExampleMeaning": "Chào ông Vương ạ!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "病",
+    "Meanings": [
+      "illness; CL:場|场[chang2]; disease; to fall ill; defect"
+    ],
+    "File": "HSK1/illustrations/photo-illness.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang ốm và nghỉ ngơi trong chăn",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她有病。",
+    "ExampleMeaning": "Cô ấy đang bị bệnh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "白天",
+    "Meanings": [
+      "daytime; during the day; day; CL:個|个[ge4]"
+    ],
+    "File": "HSK1/illustrations/photo-daytime.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ánh nắng chiếu trên phố vào ban ngày.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "现在是白天。",
+    "ExampleMeaning": "Bây giờ là ban ngày."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "点",
+    "Meanings": [
+      "giờ (trong thời gian); giờ; điểm"
+    ],
+    "File": "HSK1/illustrations/context-008.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ba giờ đúng",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "三点",
+    "ExampleMeaning": "Ba giờ đúng",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "个",
+    "Meanings": [
+      "cái (đơn vị lượng từ)"
+    ],
+    "File": "HSK1/illustrations/photo-one-apple.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một quả táo nguyên vẹn trên bàn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "一个苹果",
+    "ExampleMeaning": "Một quả táo"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "今天",
+    "Meanings": [
+      "hôm nay"
+    ],
+    "File": "HSK1/illustrations/context-010.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hôm nay là thứ Hai",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "今天是星期一。",
+    "ExampleMeaning": "Hôm nay là thứ Hai",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "两",
+    "Meanings": [
+      "hai (dùng trước lượng từ)"
+    ],
+    "File": "HSK1/illustrations/photo-two-apples.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai quả táo đặt cạnh nhau.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "两个苹果",
+    "ExampleMeaning": "Hai quả táo"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "明天",
+    "Meanings": [
+      "ngày mai"
+    ],
+    "File": "HSK1/illustrations/context-012.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hẹn gặp ngày mai",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "明天见！",
+    "ExampleMeaning": "Hẹn gặp ngày mai",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "哪",
+    "Meanings": [
+      "how; which; (emphatic sentence-final particle, used instead of 啊[a5] after a word ending in \"n\"); used in 哪吒[Ne2 zha1]; Taiwan pr. [nuo2]; which? (interrogative, followed by classifier or numeral-classifier)"
+    ],
+    "File": "HSK1/illustrations/context-013.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn muốn chọn quả nào?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你要哪一个？",
+    "ExampleMeaning": "Bạn muốn chọn quả nào?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "上午",
+    "Meanings": [
+      "buổi sáng"
+    ],
+    "File": "HSK1/illustrations/context-014.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chín giờ sáng",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "上午九点",
+    "ExampleMeaning": "Chín giờ sáng",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "时间",
+    "Meanings": [
+      "thời gian"
+    ],
+    "File": "HSK1/illustrations/context-015.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn có thời gian không?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你有时间吗？",
+    "ExampleMeaning": "Bạn có thời gian không?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "天",
+    "Meanings": [
+      "day; sky; heaven"
+    ],
+    "File": "HSK1/illustrations/photo-sky.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người nhìn lên bầu trời rộng phía trên.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "抬头看天。",
+    "ExampleMeaning": "Ngẩng đầu nhìn trời."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "下午",
+    "Meanings": [
+      "buổi chiều"
+    ],
+    "File": "HSK1/illustrations/context-017.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ba giờ chiều",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "下午三点",
+    "ExampleMeaning": "Ba giờ chiều",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "只",
+    "Meanings": [
+      "variant of 隻|只[zhi1]; grain that has begun to ripen; classifier for birds and certain animals, one of a pair, some utensils, vessels etc; only; merely; just; variant of 只[zhi3]"
+    ],
+    "File": "HSK1/illustrations/photo-one-cat.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một con mèo tam thể đang ngồi trên đệm.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "一只猫",
+    "ExampleMeaning": "Một con mèo"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "昨天",
+    "Meanings": [
+      "hôm qua"
+    ],
+    "File": "HSK1/illustrations/context-019.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hôm qua tôi ở nhà",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "昨天我在家。",
+    "ExampleMeaning": "Hôm qua tôi ở nhà",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "多少",
+    "Meanings": [
+      "number; amount; somewhat; how much?; how many?; (phone number, student ID etc) what number?"
+    ],
+    "File": "HSK1/illustrations/context-020.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trong lớp có bao nhiêu học sinh?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "班里有多少个学生？",
+    "ExampleMeaning": "Trong lớp có bao nhiêu học sinh?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "中文",
+    "Meanings": [
+      "Chinese language"
+    ],
+    "File": "HSK1/illustrations/context-021.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi học tiếng Trung",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我学中文。",
+    "ExampleMeaning": "Tôi học tiếng Trung",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "中学",
+    "Meanings": [
+      "middle school"
+    ],
+    "File": "HSK1/illustrations/photo-middle-school.jpg",
+    "DefaultForWord": false,
+    "Alt": "Học sinh đi qua sân trường trung học.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他上中学。",
+    "ExampleMeaning": "Anh ấy học trung học."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "中学生",
+    "Meanings": [
+      "middle-school student; high school student"
+    ],
+    "File": "HSK1/illustrations/photo-middle-school-student.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nữ sinh trung học đang làm bài trong lớp.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她是中学生。",
+    "ExampleMeaning": "Cô ấy là học sinh trung học."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "国",
+    "Meanings": [
+      "surname Guo; country; nation; state; (bound form) national"
+    ],
+    "File": "HSK1/illustrations/context-024.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trung Quốc là một quốc gia",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "中国是一个国家。",
+    "ExampleMeaning": "Trung Quốc là một quốc gia",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "下班",
+    "Meanings": [
+      "to finish work; to get off work; next service (train, bus etc)"
+    ],
+    "File": "HSK1/illustrations/photo-finish-work.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nhân viên xách túi rời văn phòng cuối ngày.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "下班回家。",
+    "ExampleMeaning": "Tan làm rồi về nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "它",
+    "Meanings": [
+      "nó (cho vật, động vật)"
+    ],
+    "File": "HSK1/illustrations/photo-it-cat.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một con mèo đang nhìn nghiêng trên bậu cửa sổ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "它是一只猫。",
+    "ExampleMeaning": "Nó là một con mèo."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "元",
+    "Meanings": [
+      "Đồng (đơn vị tiền tệ)"
+    ],
+    "File": "HSK1/illustrations/context-027.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mười nhân dân tệ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "十元",
+    "ExampleMeaning": "Mười nhân dân tệ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "工作",
+    "Meanings": [
+      "công việc"
+    ],
+    "File": "HSK1/illustrations/photo-work.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang làm việc trên máy tính ở văn phòng.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我在工作。",
+    "ExampleMeaning": "Tôi đang làm việc."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "公司",
+    "Meanings": [
+      "công ty"
+    ],
+    "File": "HSK1/illustrations/photo-company.jpg",
+    "DefaultForWord": false,
+    "Alt": "Sảnh làm việc của một công ty nhỏ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这是一家公司。",
+    "ExampleMeaning": "Đây là một công ty."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "号",
+    "Meanings": [
+      "số (như số điện thoại, số nhà)"
+    ],
+    "File": "HSK1/illustrations/context-030.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hỏi số điện thoại",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你的电话号码是多少？",
+    "ExampleMeaning": "Hỏi số điện thoại",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "喂",
+    "Meanings": [
+      "alo; a lô (khi nghe hoặc gọi điện thoại)"
+    ],
+    "File": "HSK1/illustrations/photo-hello-phone.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người áp điện thoại vào tai và lên tiếng.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "喂，你好！",
+    "ExampleMeaning": "A lô, xin chào!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "好看",
+    "Meanings": [
+      "good-looking; nice-looking; (of a movie, book, TV show etc) good; in an embarrassing situation"
+    ],
+    "File": "HSK1/illustrations/photo-nice-looking.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người ngắm chiếc áo vừa thử trước gương.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这件衣服很好看。",
+    "ExampleMeaning": "Chiếc áo này trông đẹp."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "对不起",
+    "Meanings": [
+      "xin lỗi"
+    ],
+    "File": "HSK1/illustrations/photo-sorry.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người xin lỗi sau khi vô ý va vào vai người khác.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "对不起！",
+    "ExampleMeaning": "Xin lỗi!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "见",
+    "Meanings": [
+      "to see; to meet; to appear (to be sth); to interview; opinion; view; to appear; also written 現|现[xian4]"
+    ],
+    "File": "HSK1/illustrations/photo-meet.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người mỉm cười khi gặp nhau ở sân.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "很高兴见到你。",
+    "ExampleMeaning": "Rất vui được gặp bạn."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "谢谢",
+    "Meanings": [
+      "cảm ơn"
+    ],
+    "File": "HSK1/illustrations/photo-thank-you.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người nhận mỉm cười cảm ơn bạn vừa tặng quà.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "谢谢你的礼物！",
+    "ExampleMeaning": "Cảm ơn bạn vì món quà!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "吧",
+    "Meanings": [
+      "đi, nhé, nhỉ (đứng cuối câu)"
+    ],
+    "File": "HSK1/illustrations/context-036.jpg",
+    "DefaultForWord": false,
+    "Alt": "Gợi ý đi xem phim",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我们去看电影吧。",
+    "ExampleMeaning": "Gợi ý đi xem phim",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "百",
+    "Meanings": [
+      "trăm"
+    ],
+    "File": "HSK1/illustrations/context-037.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một trăm",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一百",
+    "ExampleMeaning": "Một trăm",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "半",
+    "Meanings": [
+      "một nửa"
+    ],
+    "File": "HSK1/illustrations/photo-half-apple.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nửa quả táo trên đĩa trắng.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "半个苹果",
+    "ExampleMeaning": "Nửa quả táo"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "边",
+    "Meanings": [
+      "side; edge; margin; border; boundary; CL:個|个[ge4]; simultaneously; suffix of a noun of locality"
+    ],
+    "File": "HSK1/illustrations/context-039.jpg",
+    "DefaultForWord": false,
+    "Alt": "Viết ở mép giấy",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "写在纸边。",
+    "ExampleMeaning": "Viết ở mép giấy",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "不要",
+    "Meanings": [
+      "don't!; must not"
+    ],
+    "File": "HSK1/illustrations/context-040.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đừng chạy!",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "不要跑！",
+    "ExampleMeaning": "Đừng chạy!",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "唱",
+    "Meanings": [
+      "to sing; to call loudly; to chant"
+    ],
+    "File": "HSK1/illustrations/photo-sing.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang hát trước micro.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她在唱歌。",
+    "ExampleMeaning": "Cô ấy đang hát."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "车",
+    "Meanings": [
+      "surname Che; car; vehicle; CL:輛|辆[liang4]; machine; to shape with a lathe; Kangxi radical 159; war chariot (archaic); rook (in Chinese chess); rook (in chess)"
+    ],
+    "File": "HSK1/illustrations/photo-car.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một chiếc ô tô đỗ bên đường.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "一辆车",
+    "ExampleMeaning": "Một chiếc xe"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "穿",
+    "Meanings": [
+      "mặc"
+    ],
+    "File": "HSK1/illustrations/photo-wear-clothes.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang luồn tay vào tay áo khoác.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他穿上衣服。",
+    "ExampleMeaning": "Anh ấy mặc áo vào."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "大家",
+    "Meanings": [
+      "mọi người"
+    ],
+    "File": "HSK1/illustrations/context-044.jpg",
+    "DefaultForWord": false,
+    "Alt": "Xin chào mọi người!",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "大家好！",
+    "ExampleMeaning": "Xin chào mọi người!",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "到",
+    "Meanings": [
+      "đến"
+    ],
+    "File": "HSK1/illustrations/photo-arrive.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tàu dừng cạnh sân ga có người chờ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "火车到站了。",
+    "ExampleMeaning": "Tàu đã đến ga."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "第",
+    "Meanings": [
+      "(prefix indicating ordinal number, as in 第六[di4 liu4] \"sixth\"); (literary) grades in which successful candidates in the imperial examinations were placed; (old) residence of a high official; (literary) but; however; (literary) only; just"
+    ],
+    "File": "HSK1/illustrations/context-046.jpg",
+    "DefaultForWord": false,
+    "Alt": "Thứ hai trong thứ tự",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "第二",
+    "ExampleMeaning": "Thứ hai trong thứ tự",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "电视",
+    "Meanings": [
+      "ti vi"
+    ],
+    "File": "HSK1/illustrations/photo-television.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người ngồi trên ghế và nhìn màn hình tivi.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她在看电视。",
+    "ExampleMeaning": "Cô ấy đang xem tivi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "电影",
+    "Meanings": [
+      "phim"
+    ],
+    "File": "HSK1/illustrations/photo-movie.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người xem ngồi trước màn hình trong rạp chiếu phim.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们去看电影。",
+    "ExampleMeaning": "Chúng tôi đi xem phim."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "店",
+    "Meanings": [
+      "inn; old-style hotel (CL:家[jia1]); (bound form) shop; store"
+    ],
+    "File": "HSK1/illustrations/photo-shop.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mặt tiền một cửa tiệm nhỏ bày hàng.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这是一家店。",
+    "ExampleMeaning": "Đây là một cửa hàng."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "东西",
+    "Meanings": [
+      "east and west; thing; stuff; person; CL:個|个[ge4],件[jian4]"
+    ],
+    "File": "HSK1/illustrations/photo-belongings.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người xếp vở, hộp bút và vật dụng vào ba lô.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "收好你的东西。",
+    "ExampleMeaning": "Cất đồ của bạn đi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "都",
+    "Meanings": [
+      "đều"
+    ],
+    "File": "HSK1/illustrations/context-051.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cả hai người đều đến",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "他们都来了。",
+    "ExampleMeaning": "Cả hai người đều đến",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "读",
+    "Meanings": [
+      "đọc"
+    ],
+    "File": "HSK1/illustrations/photo-read-text.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một học sinh đang đọc bài trong sách trên bàn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他在读课文。",
+    "ExampleMeaning": "Anh ấy đang đọc bài khóa."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "对",
+    "Meanings": [
+      "đúng, đối với"
+    ],
+    "File": "HSK1/illustrations/context-053.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn nói đúng",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你说得对。",
+    "ExampleMeaning": "Bạn nói đúng",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "多",
+    "Meanings": [
+      "nhiều"
+    ],
+    "File": "HSK1/illustrations/photo-many-apples.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một giỏ lớn đựng đầy táo.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这里有很多苹果。",
+    "ExampleMeaning": "Ở đây có nhiều táo."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "二",
+    "Meanings": [
+      "hai"
+    ],
+    "File": "HSK1/illustrations/context-055.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "二",
+    "ExampleMeaning": "Hai",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "饭店",
+    "Meanings": [
+      "restaurant; hotel; CL:家[jia1]"
+    ],
+    "File": "HSK1/illustrations/photo-restaurant.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nhóm bạn dùng bữa trong nhà hàng.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们去饭店吃饭。",
+    "ExampleMeaning": "Chúng tôi đến nhà hàng ăn cơm."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "房间",
+    "Meanings": [
+      "phòng"
+    ],
+    "File": "HSK1/illustrations/photo-room.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một phòng ngủ có giường, bàn học và cửa sổ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我的房间",
+    "ExampleMeaning": "Phòng của tôi"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "飞机",
+    "Meanings": [
+      "máy bay"
+    ],
+    "File": "HSK1/illustrations/photo-airplane.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một chiếc máy bay chở khách đang cất cánh.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "坐飞机",
+    "ExampleMeaning": "Đi máy bay"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "非常",
+    "Meanings": [
+      "rất, cực kỳ"
+    ],
+    "File": "HSK1/illustrations/context-059.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi rất thích",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我非常喜欢。",
+    "ExampleMeaning": "Tôi rất thích",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "分",
+    "Meanings": [
+      "phút, phân"
+    ],
+    "File": "HSK1/illustrations/context-060.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ba giờ mười phút",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "三点十分",
+    "ExampleMeaning": "Ba giờ mười phút",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "分钟",
+    "Meanings": [
+      "phút"
+    ],
+    "File": "HSK1/illustrations/context-061.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chờ năm phút",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "等五分钟。",
+    "ExampleMeaning": "Chờ năm phút",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "高兴",
+    "Meanings": [
+      "vui"
+    ],
+    "File": "HSK1/illustrations/photo-happy.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người mỉm cười rạng rỡ khi gặp bạn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我很高兴。",
+    "ExampleMeaning": "Tôi rất vui."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "歌",
+    "Meanings": [
+      "song (CL:首[shou3],支[zhi1]); (bound form) to sing; variant of 歌[ge1]"
+    ],
+    "File": "HSK1/illustrations/photo-song.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người vừa hát vừa đệm đàn guitar.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这首歌很好听。",
+    "ExampleMeaning": "Bài hát này rất hay."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "给",
+    "Meanings": [
+      "đưa cho, cho"
+    ],
+    "File": "HSK1/illustrations/photo-give.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đưa sách sang tay người đối diện.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她给我一本书。",
+    "ExampleMeaning": "Cô ấy đưa tôi một quyển sách."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "贵",
+    "Meanings": [
+      "đắt, quý"
+    ],
+    "File": "HSK1/illustrations/context-065.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chiếc túi này đắt",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这只包很贵。",
+    "ExampleMeaning": "Chiếc túi này đắt",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "还",
+    "Meanings": [
+      "vẫn, còn"
+    ],
+    "File": "HSK1/illustrations/context-066.jpg",
+    "DefaultForWord": false,
+    "Alt": "Anh ấy vẫn đang đọc sách",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "他还在看书。",
+    "ExampleMeaning": "Anh ấy vẫn đang đọc sách",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "汉语",
+    "Meanings": [
+      "tiếng Hán"
+    ],
+    "File": "HSK1/illustrations/context-067.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi học tiếng Hán",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我学汉语。",
+    "ExampleMeaning": "Tôi học tiếng Hán",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "汉字",
+    "Meanings": [
+      "Chinese character(s)"
+    ],
+    "File": "HSK1/illustrations/photo-chinese-character.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bàn tay viết chữ Hán trên giấy.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "写汉字",
+    "ExampleMeaning": "Viết chữ Hán"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "好",
+    "Meanings": [
+      "tốt, khỏe"
+    ],
+    "File": "HSK1/illustrations/context-069.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cách này rất tốt",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这个办法很好。",
+    "ExampleMeaning": "Cách này rất tốt",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "好听",
+    "Meanings": [
+      "pleasant to hear"
+    ],
+    "File": "HSK1/illustrations/context-070.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bài hát này nghe rất hay",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这首歌很好听。",
+    "ExampleMeaning": "Bài hát này nghe rất hay",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "好玩儿",
+    "Meanings": [
+      "erhua variant of 好玩[hao3 wan2]"
+    ],
+    "File": "HSK1/illustrations/photo-fun-game.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người bạn cười khi chơi trò xếp khối.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这个游戏很好玩儿。",
+    "ExampleMeaning": "Trò chơi này rất vui."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "和",
+    "Meanings": [
+      "và; và, với"
+    ],
+    "File": "HSK1/illustrations/context-072.jpg",
+    "DefaultForWord": false,
+    "Alt": "Táo và lê",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "苹果和梨",
+    "ExampleMeaning": "Táo và lê",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "很",
+    "Meanings": [
+      "rất"
+    ],
+    "File": "HSK1/illustrations/context-073.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi rất vui",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我很高兴。",
+    "ExampleMeaning": "Tôi rất vui",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "后",
+    "Meanings": [
+      "surname Hou; empress; queen; (archaic) monarch; ruler; back; behind; rear; afterwards; after; later; post-"
+    ],
+    "File": "HSK1/illustrations/photo-behind-house.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một cây cao ở phía sau mái nhà.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "树在房子后边。",
+    "ExampleMeaning": "Cái cây ở phía sau nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "回",
+    "Meanings": [
+      "quay lại, về"
+    ],
+    "File": "HSK1/illustrations/photo-return-home.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người trở về và mở cổng nhà.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她回家了。",
+    "ExampleMeaning": "Cô ấy về nhà rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "会",
+    "Meanings": [
+      "sẽ, biết (kỹ năng); biết làm, có thể"
+    ],
+    "File": "HSK1/illustrations/photo-can-swim.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang bơi trong làn hồ bơi.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我会游泳。",
+    "ExampleMeaning": "Tôi biết bơi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "几",
+    "Meanings": [
+      "mấy"
+    ],
+    "File": "HSK1/illustrations/context-077.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn mấy tuổi?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你几岁？",
+    "ExampleMeaning": "Bạn mấy tuổi?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "件",
+    "Meanings": [
+      "cái (dùng cho sự việc, quần áo)"
+    ],
+    "File": "HSK1/illustrations/context-078.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một chiếc áo",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一件衣服",
+    "ExampleMeaning": "Một chiếc áo",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "叫",
+    "Meanings": [
+      "gọi, tên gọi"
+    ],
+    "File": "HSK1/illustrations/context-079.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi tên là Tiểu Minh",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我叫小明。",
+    "ExampleMeaning": "Tôi tên là Tiểu Minh",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "今年",
+    "Meanings": [
+      "this year"
+    ],
+    "File": "HSK1/illustrations/context-080.jpg",
+    "DefaultForWord": false,
+    "Alt": "Năm nay tôi học tiếng Trung",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "今年我学中文。",
+    "ExampleMeaning": "Năm nay tôi học tiếng Trung",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "九",
+    "Meanings": [
+      "chín"
+    ],
+    "File": "HSK1/illustrations/context-081.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chín",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "九",
+    "ExampleMeaning": "Chín",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "觉得",
+    "Meanings": [
+      "cảm thấy"
+    ],
+    "File": "HSK1/illustrations/context-082.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi cảm thấy hơi lạnh",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我觉得有点儿冷。",
+    "ExampleMeaning": "Tôi cảm thấy hơi lạnh",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "开",
+    "Meanings": [
+      "mở, khởi động"
+    ],
+    "File": "HSK1/illustrations/photo-open-door.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bàn tay kéo mở cánh cửa gỗ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他开门。",
+    "ExampleMeaning": "Anh ấy mở cửa."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "看",
+    "Meanings": [
+      "xem"
+    ],
+    "File": "HSK1/illustrations/context-084.jpg",
+    "DefaultForWord": false,
+    "Alt": "Xem ti vi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "看电视",
+    "ExampleMeaning": "Xem ti vi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "看见",
+    "Meanings": [
+      "nhìn thấy"
+    ],
+    "File": "HSK1/illustrations/photo-catch-sight.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người nhìn lên chiếc máy bay đang bay qua.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我看见飞机了。",
+    "ExampleMeaning": "Tôi nhìn thấy máy bay rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "可以",
+    "Meanings": [
+      "có thể"
+    ],
+    "File": "HSK1/illustrations/context-086.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn có thể vào",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你可以进来。",
+    "ExampleMeaning": "Bạn có thể vào",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "课",
+    "Meanings": [
+      "bài học"
+    ],
+    "File": "HSK1/illustrations/photo-lesson.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cô giáo hướng dẫn lớp học tiếng Trung.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们在上汉语课。",
+    "ExampleMeaning": "Chúng tôi đang học một tiết tiếng Trung."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "口",
+    "Meanings": [
+      "miệng, khẩu"
+    ],
+    "File": "HSK1/illustrations/context-088.jpg",
+    "DefaultForWord": false,
+    "Alt": "Há miệng",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "张开口。",
+    "ExampleMeaning": "Há miệng",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "块",
+    "Meanings": [
+      "miếng, đồng (tiền)"
+    ],
+    "File": "HSK1/illustrations/context-089.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một miếng phô mai",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一块奶酪",
+    "ExampleMeaning": "Một miếng phô mai",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "来",
+    "Meanings": [
+      "đến"
+    ],
+    "File": "HSK1/illustrations/context-090.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đến nhà tôi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "来我家。",
+    "ExampleMeaning": "Đến nhà tôi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "了",
+    "Meanings": [
+      "đã (dùng để chỉ sự thay đổi)"
+    ],
+    "File": "HSK1/illustrations/photo-completed-meal.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đã đặt đũa xuống cạnh bát cơm ăn xong.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我吃饭了。",
+    "ExampleMeaning": "Tôi ăn cơm rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "冷",
+    "Meanings": [
+      "lạnh"
+    ],
+    "File": "HSK1/illustrations/photo-cold-weather.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người quấn khăn, xoa tay trong trời lạnh.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "今天很冷。",
+    "ExampleMeaning": "Hôm nay trời lạnh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "里",
+    "Meanings": [
+      "trong"
+    ],
+    "File": "HSK1/illustrations/photo-inside-box.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một quả táo đỏ nằm trong chiếc hộp mở nắp.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "苹果在盒子里。",
+    "ExampleMeaning": "Quả táo ở trong hộp."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "零",
+    "Meanings": [
+      "không (số 0)"
+    ],
+    "File": "HSK1/illustrations/context-094.jpg",
+    "DefaultForWord": false,
+    "Alt": "Số không",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "零",
+    "ExampleMeaning": "Số không",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "六",
+    "Meanings": [
+      "sáu"
+    ],
+    "File": "HSK1/illustrations/context-095.jpg",
+    "DefaultForWord": false,
+    "Alt": "Sáu",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "六",
+    "ExampleMeaning": "Sáu",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "吗",
+    "Meanings": [
+      "không (dùng trong câu hỏi)"
+    ],
+    "File": "HSK1/illustrations/context-096.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn uống trà không?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你喝茶吗？",
+    "ExampleMeaning": "Bạn uống trà không?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "买",
+    "Meanings": [
+      "mua"
+    ],
+    "File": "HSK1/illustrations/photo-buy.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người mua đưa món hàng cho thu ngân.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我去买东西。",
+    "ExampleMeaning": "Tôi đi mua đồ."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "卖",
+    "Meanings": [
+      "bán"
+    ],
+    "File": "HSK1/illustrations/photo-sell.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người bán đưa túi trái cây cho khách.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他卖水果。",
+    "ExampleMeaning": "Anh ấy bán trái cây."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "忙",
+    "Meanings": [
+      "bận"
+    ],
+    "File": "HSK1/illustrations/photo-busy.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người vừa nghe điện thoại vừa làm việc ở bàn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我今天很忙。",
+    "ExampleMeaning": "Hôm nay tôi rất bận."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "没关系",
+    "Meanings": [
+      "không sao, không có gì"
+    ],
+    "File": "HSK1/illustrations/context-100.jpg",
+    "DefaultForWord": false,
+    "Alt": "Không sao đâu",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "没关系。",
+    "ExampleMeaning": "Không sao đâu",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "没事",
+    "Meanings": [
+      "it's not important; it's nothing; never mind; to have nothing to do; to be free; to be all right (out of danger or trouble)"
+    ],
+    "File": "HSK1/illustrations/context-101.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi không sao",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我没事。",
+    "ExampleMeaning": "Tôi không sao",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "没有",
+    "Meanings": [
+      "haven't; hasn't; doesn't exist; to not have; to not be"
+    ],
+    "File": "HSK1/illustrations/context-102.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trong hộp không có táo",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "盒子里没有苹果。",
+    "ExampleMeaning": "Trong hộp không có táo",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "们",
+    "Meanings": [
+      "plural marker for pronouns, and nouns referring to individuals"
+    ],
+    "File": "HSK1/illustrations/context-103.jpg",
+    "DefaultForWord": false,
+    "Alt": "Thêm 们 để chỉ số nhiều",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我们、你们、他们",
+    "ExampleMeaning": "Thêm 们 để chỉ số nhiều",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "名字",
+    "Meanings": [
+      "tên"
+    ],
+    "File": "HSK1/illustrations/context-104.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tên bạn là gì?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你的名字是什么？",
+    "ExampleMeaning": "Tên bạn là gì?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "明年",
+    "Meanings": [
+      "next year"
+    ],
+    "File": "HSK1/illustrations/context-105.jpg",
+    "DefaultForWord": false,
+    "Alt": "Năm sau tôi đi Trung Quốc",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "明年我去中国。",
+    "ExampleMeaning": "Năm sau tôi đi Trung Quốc",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "哪个",
+    "Meanings": [
+      "which; who"
+    ],
+    "File": "HSK1/illustrations/context-106.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn muốn cái nào?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你要哪个？",
+    "ExampleMeaning": "Bạn muốn cái nào?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "哪里",
+    "Meanings": [
+      "where?; somewhere; anywhere; wherever; nowhere (negative answer to question); humble expression denying compliment; also written 哪裡|哪里"
+    ],
+    "File": "HSK1/illustrations/context-107.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trường học ở đâu?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "学校在哪里？",
+    "ExampleMeaning": "Trường học ở đâu?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "哪儿",
+    "Meanings": [
+      "where?; wherever; anywhere; somewhere; (used in rhetorical questions) how can ...?; how could ...?"
+    ],
+    "File": "HSK1/illustrations/context-108.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn đi đâu?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你去哪儿？",
+    "ExampleMeaning": "Bạn đi đâu?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "哪些",
+    "Meanings": [
+      "which ones?; who?; what?"
+    ],
+    "File": "HSK1/illustrations/context-109.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn muốn những món nào?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你要哪些东西？",
+    "ExampleMeaning": "Bạn muốn những món nào?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "那",
+    "Meanings": [
+      "đó, kia"
+    ],
+    "File": "HSK1/illustrations/context-110.jpg",
+    "DefaultForWord": false,
+    "Alt": "Kia là nhà của tôi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "那是我的家。",
+    "ExampleMeaning": "Kia là nhà của tôi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "那边",
+    "Meanings": [
+      "over there; yonder"
+    ],
+    "File": "HSK1/illustrations/context-111.jpg",
+    "DefaultForWord": false,
+    "Alt": "Nhà ga ở phía bên kia",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "车站在那边。",
+    "ExampleMeaning": "Nhà ga ở phía bên kia",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "那个",
+    "Meanings": [
+      "that one; that thing; that (as opposed to this); (used before a verb or adjective for emphasis); (used to humorously or indirectly refer to sth embarrassing, funny etc, or when one can't think of the right word); (used in speech as a filler, similar to \"umm\", \"you know\" etc); (euph.) menstruation; sex; also pr. [nei4 ge5]"
+    ],
+    "File": "HSK1/illustrations/context-112.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi muốn cái cốc kia",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我要那个杯子。",
+    "ExampleMeaning": "Tôi muốn cái cốc kia",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "那里",
+    "Meanings": [
+      "there; that place"
+    ],
+    "File": "HSK1/illustrations/context-113.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi học ở chỗ đó",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我在那里上学。",
+    "ExampleMeaning": "Tôi học ở chỗ đó",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "那儿",
+    "Meanings": [
+      "there"
+    ],
+    "File": "HSK1/illustrations/context-114.jpg",
+    "DefaultForWord": false,
+    "Alt": "Anh ấy sống ở đó",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "他住在那儿。",
+    "ExampleMeaning": "Anh ấy sống ở đó",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "那些",
+    "Meanings": [
+      "those"
+    ],
+    "File": "HSK1/illustrations/context-115.jpg",
+    "DefaultForWord": false,
+    "Alt": "Những quyển sách kia là của anh ấy",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "那些书是他的。",
+    "ExampleMeaning": "Những quyển sách kia là của anh ấy",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "男",
+    "Meanings": [
+      "(bound form) male; baron, the lowest of the five ranks of nobility 五等爵位[wu3 deng3 jue2 wei4]"
+    ],
+    "File": "HSK1/illustrations/photo-male-student.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nam sinh ngồi học trước quyển vở mở.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他是男学生。",
+    "ExampleMeaning": "Anh ấy là nam sinh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "男朋友",
+    "Meanings": [
+      "boyfriend"
+    ],
+    "File": "HSK1/illustrations/context-117.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn trai của cô ấy",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "她的男朋友",
+    "ExampleMeaning": "Bạn trai của cô ấy",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "呢",
+    "Meanings": [
+      "thì sao? (dùng để hỏi thêm)"
+    ],
+    "File": "HSK1/illustrations/context-118.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi khỏe, còn bạn thì sao?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我很好，你呢？",
+    "ExampleMeaning": "Tôi khỏe, còn bạn thì sao?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "能",
+    "Meanings": [
+      "có thể"
+    ],
+    "File": "HSK1/illustrations/context-119.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi có thể đi bộ qua đó",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我能走过去。",
+    "ExampleMeaning": "Tôi có thể đi bộ qua đó",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "你好",
+    "Meanings": [
+      "hello; hi"
+    ],
+    "File": "HSK1/illustrations/photo-hello.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người vẫy tay chào khi gặp nhau.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "你好！",
+    "ExampleMeaning": "Xin chào!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "你们",
+    "Meanings": [
+      "you (plural)"
+    ],
+    "File": "HSK1/illustrations/photo-you-plural.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người chào nhóm bạn đang đứng trước mình.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "你们好！",
+    "ExampleMeaning": "Chào các bạn!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "年",
+    "Meanings": [
+      "năm"
+    ],
+    "File": "HSK1/illustrations/context-122.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một năm có mười hai tháng",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一年有十二个月。",
+    "ExampleMeaning": "Một năm có mười hai tháng",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "女朋友",
+    "Meanings": [
+      "girlfriend"
+    ],
+    "File": "HSK1/illustrations/context-123.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn gái của anh ấy",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "他的女朋友",
+    "ExampleMeaning": "Bạn gái của anh ấy",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "女士",
+    "Meanings": [
+      "quý cô, quý bà"
+    ],
+    "File": "HSK1/illustrations/context-124.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bà Lý",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "李女士",
+    "ExampleMeaning": "Bà Lý",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "朋友",
+    "Meanings": [
+      "bạn"
+    ],
+    "File": "HSK1/illustrations/photo-friends.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người bạn trò chuyện trên ghế công viên.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们是朋友。",
+    "ExampleMeaning": "Chúng tôi là bạn."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "便宜",
+    "Meanings": [
+      "rẻ"
+    ],
+    "File": "HSK1/illustrations/context-126.jpg",
+    "DefaultForWord": false,
+    "Alt": "Món này rẻ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这个很便宜。",
+    "ExampleMeaning": "Món này rẻ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "漂亮",
+    "Meanings": [
+      "đẹp"
+    ],
+    "File": "HSK1/illustrations/photo-beautiful.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một bó hoa tươi nhiều màu trên bàn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "这束花很漂亮。",
+    "ExampleMeaning": "Bó hoa này rất đẹp."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "七",
+    "Meanings": [
+      "bảy"
+    ],
+    "File": "HSK1/illustrations/context-128.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bảy",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "七",
+    "ExampleMeaning": "Bảy",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "起床",
+    "Meanings": [
+      "dậy (rời khỏi giường)"
+    ],
+    "File": "HSK1/illustrations/photo-get-up.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đặt chân xuống sàn để ra khỏi giường.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他起床了。",
+    "ExampleMeaning": "Anh ấy dậy rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "千",
+    "Meanings": [
+      "nghìn"
+    ],
+    "File": "HSK1/illustrations/context-130.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nghìn",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一千",
+    "ExampleMeaning": "Một nghìn",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "前",
+    "Meanings": [
+      "front; forward; ahead; first; top (followed by a number); future; ago; before; BC (e.g. 前293年); former; formerly"
+    ],
+    "File": "HSK1/illustrations/photo-in-front-car.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ô tô đỗ ngay trước hiên nhà.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "车在房子前边。",
+    "ExampleMeaning": "Chiếc xe ở phía trước nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "钱",
+    "Meanings": [
+      "tiền"
+    ],
+    "File": "HSK1/illustrations/context-132.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi có tiền",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我有钱。",
+    "ExampleMeaning": "Tôi có tiền",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "请",
+    "Meanings": [
+      "xin vui lòng, mời"
+    ],
+    "File": "HSK1/illustrations/context-133.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mời ngồi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "请坐。",
+    "ExampleMeaning": "Mời ngồi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "请问",
+    "Meanings": [
+      "Excuse me, may I ask...?"
+    ],
+    "File": "HSK1/illustrations/context-134.jpg",
+    "DefaultForWord": false,
+    "Alt": "Xin hỏi nhà ga ở đâu?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "请问，车站在哪儿？",
+    "ExampleMeaning": "Xin hỏi nhà ga ở đâu?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "去",
+    "Meanings": [
+      "đi"
+    ],
+    "File": "HSK1/illustrations/photo-go-to-school.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một học sinh đeo ba lô đi về phía cổng trường.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她去学校。",
+    "ExampleMeaning": "Cô ấy đi đến trường."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "去年",
+    "Meanings": [
+      "năm ngoái"
+    ],
+    "File": "HSK1/illustrations/context-136.jpg",
+    "DefaultForWord": false,
+    "Alt": "Năm ngoái tôi ở Trung Quốc",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我去年在中国。",
+    "ExampleMeaning": "Năm ngoái tôi ở Trung Quốc",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "热",
+    "Meanings": [
+      "nóng"
+    ],
+    "File": "HSK1/illustrations/photo-hot-weather.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người lau mồ hôi dưới nắng hè.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "今天很热。",
+    "ExampleMeaning": "Hôm nay trời nóng."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "人",
+    "Meanings": [
+      "người"
+    ],
+    "File": "HSK1/illustrations/context-138.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一个人",
+    "ExampleMeaning": "Một người",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "认识",
+    "Meanings": [
+      "quen biết"
+    ],
+    "File": "HSK1/illustrations/context-139.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi quen cô ấy",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我认识她。",
+    "ExampleMeaning": "Tôi quen cô ấy",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "日",
+    "Meanings": [
+      "ngày"
+    ],
+    "File": "HSK1/illustrations/context-140.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ngày 1 tháng 10",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "十月一日",
+    "ExampleMeaning": "Ngày 1 tháng 10",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "三",
+    "Meanings": [
+      "ba"
+    ],
+    "File": "HSK1/illustrations/context-141.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ba",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "三",
+    "ExampleMeaning": "Ba",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "商店",
+    "Meanings": [
+      "cửa hàng"
+    ],
+    "File": "HSK1/illustrations/photo-store.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người chọn đồ trong một cửa hàng nhỏ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们去商店买东西。",
+    "ExampleMeaning": "Chúng tôi đi cửa hàng mua đồ."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "上",
+    "Meanings": [
+      "lên"
+    ],
+    "File": "HSK1/illustrations/photo-upstairs.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang bước lên cầu thang.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他上楼。",
+    "ExampleMeaning": "Anh ấy lên tầng trên."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "上班",
+    "Meanings": [
+      "đi làm"
+    ],
+    "File": "HSK1/illustrations/context-144.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đi làm",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "去上班。",
+    "ExampleMeaning": "Đi làm",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "上课",
+    "Meanings": [
+      "to go to class; to attend class; to go to teach a class"
+    ],
+    "File": "HSK1/illustrations/context-145.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bây giờ vào học",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "现在上课。",
+    "ExampleMeaning": "Bây giờ vào học",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "少",
+    "Meanings": [
+      "ít"
+    ],
+    "File": "HSK1/illustrations/context-146.jpg",
+    "DefaultForWord": false,
+    "Alt": "Có ít táo",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "苹果很少。",
+    "ExampleMeaning": "Có ít táo",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "谁",
+    "Meanings": [
+      "ai"
+    ],
+    "File": "HSK1/illustrations/context-147.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ai đến rồi?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "谁来了？",
+    "ExampleMeaning": "Ai đến rồi?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "什么",
+    "Meanings": [
+      "cái gì"
+    ],
+    "File": "HSK1/illustrations/context-148.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trong hộp có gì?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "盒子里有什么？",
+    "ExampleMeaning": "Trong hộp có gì?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "十",
+    "Meanings": [
+      "mười"
+    ],
+    "File": "HSK1/illustrations/context-149.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mười",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "十",
+    "ExampleMeaning": "Mười",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "时候",
+    "Meanings": [
+      "lúc, khi"
+    ],
+    "File": "HSK1/illustrations/context-150.jpg",
+    "DefaultForWord": false,
+    "Alt": "Vào lúc tám giờ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "八点的时候",
+    "ExampleMeaning": "Vào lúc tám giờ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "事",
+    "Meanings": [
+      "matter; thing; item; work; affair; CL:件[jian4],樁|桩[zhuang1],回[hui2]"
+    ],
+    "File": "HSK1/illustrations/context-151.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi có một việc",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我有一件事。",
+    "ExampleMeaning": "Tôi có một việc",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "是",
+    "Meanings": [
+      "là, thì"
+    ],
+    "File": "HSK1/illustrations/context-152.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cô ấy là học sinh",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "她是学生。",
+    "ExampleMeaning": "Cô ấy là học sinh",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "书店",
+    "Meanings": [
+      "bookstore; CL:家[jia1]"
+    ],
+    "File": "HSK1/illustrations/photo-bookstore.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người chọn sách trước kệ ở hiệu sách.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我去书店买书。",
+    "ExampleMeaning": "Tôi đến hiệu sách mua sách."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "睡",
+    "Meanings": [
+      "to sleep; to lie down"
+    ],
+    "File": "HSK1/illustrations/photo-sleep.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người nằm ngủ, mắt nhắm và đắp chăn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他睡了。",
+    "ExampleMeaning": "Anh ấy ngủ rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "睡觉",
+    "Meanings": [
+      "ngủ"
+    ],
+    "File": "HSK1/illustrations/photo-go-to-bed.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người tắt đèn bàn cạnh giường vào buổi tối.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我晚上睡觉。",
+    "ExampleMeaning": "Tôi đi ngủ vào buổi tối."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "说",
+    "Meanings": [
+      "to persuade; to speak; to talk; to say; to explain; to comment; to scold; to tell off; (bound form) theory; doctrine; variant of 說|说[shuo1]"
+    ],
+    "File": "HSK1/illustrations/context-156.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hãy nói chậm một chút",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "请说慢一点。",
+    "ExampleMeaning": "Hãy nói chậm một chút",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "说话",
+    "Meanings": [
+      "nói chuyện"
+    ],
+    "File": "HSK1/illustrations/photo-talk.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người ngồi đối diện nhau và trò chuyện.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他们在说话。",
+    "ExampleMeaning": "Họ đang nói chuyện."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "四",
+    "Meanings": [
+      "bốn"
+    ],
+    "File": "HSK1/illustrations/context-158.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bốn",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "四",
+    "ExampleMeaning": "Bốn",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "岁",
+    "Meanings": [
+      "tuổi"
+    ],
+    "File": "HSK1/illustrations/context-159.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cô bé tám tuổi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "她八岁。",
+    "ExampleMeaning": "Cô bé tám tuổi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "他",
+    "Meanings": [
+      "anh ấy, ông ấy"
+    ],
+    "File": "HSK1/illustrations/photo-he.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người nghiêng đầu giới thiệu người anh trai đang đứng gần đó.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他是我哥哥。",
+    "ExampleMeaning": "Anh ấy là anh trai tôi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "他们",
+    "Meanings": [
+      "they; them"
+    ],
+    "File": "HSK1/illustrations/photo-they-students.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nhóm học sinh đeo ba lô cùng đi qua sân trường.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他们是学生。",
+    "ExampleMeaning": "Họ là học sinh."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "它们",
+    "Meanings": [
+      "they; them"
+    ],
+    "File": "HSK1/illustrations/photo-they-animals.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một con chó và một con mèo nằm cạnh nhau.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "它们是动物。",
+    "ExampleMeaning": "Chúng là động vật."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "她",
+    "Meanings": [
+      "cô ấy, bà ấy"
+    ],
+    "File": "HSK1/illustrations/photo-she.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người nói giới thiệu chị gái đang đứng bên kia sân.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她是我姐姐。",
+    "ExampleMeaning": "Cô ấy là chị gái tôi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "她们",
+    "Meanings": [
+      "they; them (females)"
+    ],
+    "File": "HSK1/illustrations/photo-they-women.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ba người bạn nữ đang trò chuyện trong công viên.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她们是朋友。",
+    "ExampleMeaning": "Họ là bạn bè."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "太",
+    "Meanings": [
+      "quá"
+    ],
+    "File": "HSK1/illustrations/photo-too-hot.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người che nắng và quạt tay giữa trưa.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "太热了！",
+    "ExampleMeaning": "Nóng quá!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "听",
+    "Meanings": [
+      "nghe"
+    ],
+    "File": "HSK1/illustrations/photo-listen.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đeo tai nghe để nghe nhạc.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她在听音乐。",
+    "ExampleMeaning": "Cô ấy đang nghe nhạc."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "听见",
+    "Meanings": [
+      "to hear"
+    ],
+    "File": "HSK1/illustrations/photo-hear.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang đọc sách quay đầu về phía chiếc chuông vừa reo.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我听见铃声了。",
+    "ExampleMeaning": "Tôi nghe thấy tiếng chuông rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "同学",
+    "Meanings": [
+      "bạn học"
+    ],
+    "File": "HSK1/illustrations/photo-classmate.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai bạn cùng lớp ngồi ở hai bàn liền nhau.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他是我同学。",
+    "ExampleMeaning": "Cậu ấy là bạn cùng lớp của tôi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "外",
+    "Meanings": [
+      "ngoài"
+    ],
+    "File": "HSK1/illustrations/photo-outside-box.jpg",
+    "DefaultForWord": false,
+    "Alt": "Quả táo đỏ nằm cạnh một chiếc hộp đang mở.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "苹果在盒子外。",
+    "ExampleMeaning": "Quả táo ở ngoài hộp."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "外边",
+    "Meanings": [
+      "outside; outer surface; abroad; place other than one's home"
+    ],
+    "File": "HSK1/illustrations/photo-outside.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đứng trong sân ngay bên ngoài cửa nhà.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我在外边。",
+    "ExampleMeaning": "Tôi đang ở bên ngoài."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "玩",
+    "Meanings": [
+      "chơi"
+    ],
+    "File": "HSK1/illustrations/photo-play-together.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai bạn chơi chuyền bóng ở công viên.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他们一起玩。",
+    "ExampleMeaning": "Họ chơi cùng nhau."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "晚",
+    "Meanings": [
+      "evening; night; late"
+    ],
+    "File": "HSK1/illustrations/photo-late-night.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người dọn bàn dưới đèn khuya, cửa sổ bên cạnh đã tối.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "现在很晚了。",
+    "ExampleMeaning": "Bây giờ đã muộn rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "晚上",
+    "Meanings": [
+      "evening; night; CL:個|个[ge4]; in the evening"
+    ],
+    "File": "HSK1/illustrations/photo-evening.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đèn phòng khách sáng khi trời vừa tối.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "晚上我在家。",
+    "ExampleMeaning": "Buổi tối tôi ở nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "问",
+    "Meanings": [
+      "hỏi"
+    ],
+    "File": "HSK1/illustrations/photo-ask.jpg",
+    "DefaultForWord": false,
+    "Alt": "Học sinh chỉ vào bài tập và hỏi thầy giáo.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我问老师。",
+    "ExampleMeaning": "Tôi hỏi thầy giáo."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "问题",
+    "Meanings": [
+      "vấn đề"
+    ],
+    "File": "HSK1/illustrations/context-175.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trả lời câu hỏi này",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "回答这个问题。",
+    "ExampleMeaning": "Trả lời câu hỏi này",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "我们",
+    "Meanings": [
+      "chúng tôi"
+    ],
+    "File": "HSK1/illustrations/photo-we.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nhóm bạn cùng đi ra khỏi sân trường.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们一起去。",
+    "ExampleMeaning": "Chúng tôi cùng đi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "五",
+    "Meanings": [
+      "năm"
+    ],
+    "File": "HSK1/illustrations/context-177.jpg",
+    "DefaultForWord": false,
+    "Alt": "Năm",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "五",
+    "ExampleMeaning": "Năm",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "喜欢",
+    "Meanings": [
+      "thích"
+    ],
+    "File": "HSK1/illustrations/context-178.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi thích đọc sách",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我喜欢看书。",
+    "ExampleMeaning": "Tôi thích đọc sách",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "下",
+    "Meanings": [
+      "xuống"
+    ],
+    "File": "HSK1/illustrations/context-179.jpg",
+    "DefaultForWord": false,
+    "Alt": "Xuống tầng dưới",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "下楼",
+    "ExampleMeaning": "Xuống tầng dưới",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "下课",
+    "Meanings": [
+      "to finish class; to get out of class; (fig.) (esp. of a sports coach) to be dismissed; to be fired"
+    ],
+    "File": "HSK1/illustrations/photo-finish-class.jpg",
+    "DefaultForWord": false,
+    "Alt": "Học sinh cất sách rồi rời lớp cuối tiết.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我们下课了。",
+    "ExampleMeaning": "Chúng tôi tan học rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "现在",
+    "Meanings": [
+      "bây giờ"
+    ],
+    "File": "HSK1/illustrations/context-181.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bây giờ là mười hai giờ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "现在十二点。",
+    "ExampleMeaning": "Bây giờ là mười hai giờ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "想",
+    "Meanings": [
+      "nghĩ, muốn"
+    ],
+    "File": "HSK1/illustrations/context-182.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi muốn uống trà",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我想喝茶。",
+    "ExampleMeaning": "Tôi muốn uống trà",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "小",
+    "Meanings": [
+      "nhỏ"
+    ],
+    "File": "HSK1/illustrations/photo-small-backpack.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một ba lô nhỏ cạnh một ba lô cỡ thường.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "一个小书包",
+    "ExampleMeaning": "Một chiếc ba lô nhỏ"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "小时",
+    "Meanings": [
+      "tiếng đồng hồ"
+    ],
+    "File": "HSK1/illustrations/context-184.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một tiếng đồng hồ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一个小时",
+    "ExampleMeaning": "Một tiếng đồng hồ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "些",
+    "Meanings": [
+      "vài"
+    ],
+    "File": "HSK1/illustrations/context-185.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mua vài quả táo",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "买些苹果。",
+    "ExampleMeaning": "Mua vài quả táo",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "写",
+    "Meanings": [
+      "viết"
+    ],
+    "File": "HSK1/illustrations/photo-write.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bàn tay cầm bút đang viết lên giấy.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她在写名字。",
+    "ExampleMeaning": "Cô ấy đang viết tên."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "新",
+    "Meanings": [
+      "mới"
+    ],
+    "File": "HSK1/illustrations/photo-new-clothes.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một chiếc áo mới gấp gọn trong hộp.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "一件新衣服",
+    "ExampleMeaning": "Một chiếc áo mới"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "星期",
+    "Meanings": [
+      "tuần"
+    ],
+    "File": "HSK1/illustrations/context-188.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một tuần có bảy ngày",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一个星期有七天。",
+    "ExampleMeaning": "Một tuần có bảy ngày",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "星期日",
+    "Meanings": [
+      "Sunday"
+    ],
+    "File": "HSK1/illustrations/context-189.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chủ nhật nghỉ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "星期日休息。",
+    "ExampleMeaning": "Chủ nhật nghỉ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "星期天",
+    "Meanings": [
+      "Sunday"
+    ],
+    "File": "HSK1/illustrations/context-190.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hẹn gặp Chủ nhật!",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "星期天见！",
+    "ExampleMeaning": "Hẹn gặp Chủ nhật!",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "休息",
+    "Meanings": [
+      "nghỉ ngơi"
+    ],
+    "File": "HSK1/illustrations/photo-rest.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người ngồi nghỉ dưới bóng cây.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "休息一下。",
+    "ExampleMeaning": "Nghỉ một lát."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "学",
+    "Meanings": [
+      "to learn; to study; to imitate; science; -ology"
+    ],
+    "File": "HSK1/illustrations/context-192.jpg",
+    "DefaultForWord": false,
+    "Alt": "Học tiếng Hán",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "学汉语",
+    "ExampleMeaning": "Học tiếng Hán",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "雪",
+    "Meanings": [
+      "tuyết"
+    ],
+    "File": "HSK1/illustrations/photo-snow.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tuyết đang rơi trên một con phố yên tĩnh.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "下雪了。",
+    "ExampleMeaning": "Tuyết rơi rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "要",
+    "Meanings": [
+      "muốn, cần"
+    ],
+    "File": "HSK1/illustrations/context-194.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi muốn một cốc trà",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我要一杯茶。",
+    "ExampleMeaning": "Tôi muốn một cốc trà",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "也",
+    "Meanings": [
+      "cũng"
+    ],
+    "File": "HSK1/illustrations/context-195.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi cũng thích",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我也喜欢。",
+    "ExampleMeaning": "Tôi cũng thích",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "一",
+    "Meanings": [
+      "một"
+    ],
+    "File": "HSK1/illustrations/context-196.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一",
+    "ExampleMeaning": "Một",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "一半",
+    "Meanings": [
+      "half"
+    ],
+    "File": "HSK1/illustrations/photo-eat-half.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một nửa chiếc bánh còn lại trên đĩa.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我吃了一半。",
+    "ExampleMeaning": "Tôi ăn một nửa rồi."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "一点儿",
+    "Meanings": [
+      "erhua variant of 一點|一点[yi1 dian3]"
+    ],
+    "File": "HSK1/illustrations/context-198.jpg",
+    "DefaultForWord": false,
+    "Alt": "Uống một chút sữa",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "喝一点儿牛奶。",
+    "ExampleMeaning": "Uống một chút sữa",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "一下",
+    "Meanings": [
+      "(after a verb) a bit; a little (indicating brief duration, or softening the tone, or suggesting giving sth a try); all at once; suddenly"
+    ],
+    "File": "HSK1/illustrations/context-199.jpg",
+    "DefaultForWord": false,
+    "Alt": "Xem qua một chút",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "看一下。",
+    "ExampleMeaning": "Xem qua một chút",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "一些",
+    "Meanings": [
+      "some; a few; a little; (following an adjective) slightly ...er"
+    ],
+    "File": "HSK1/illustrations/context-200.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một vài quyển sách",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一些书",
+    "ExampleMeaning": "Một vài quyển sách",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "椅子",
+    "Meanings": [
+      "ghế"
+    ],
+    "File": "HSK1/illustrations/photo-chair.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một chiếc ghế gỗ đặt bên cửa sổ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "一把椅子",
+    "ExampleMeaning": "Một chiếc ghế"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "有",
+    "Meanings": [
+      "to have; there is; (bound form) having; with; -ful; -ed; -al (as in 有意[you3 yi4] intentional)"
+    ],
+    "File": "HSK1/illustrations/context-202.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trong hộp có táo",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "盒子里有苹果。",
+    "ExampleMeaning": "Trong hộp có táo",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "有的",
+    "Meanings": [
+      "(there are) some (who are...); some (exist)"
+    ],
+    "File": "HSK1/illustrations/context-203.jpg",
+    "DefaultForWord": false,
+    "Alt": "Có một số người thích uống trà",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "有的人喜欢喝茶。",
+    "ExampleMeaning": "Có một số người thích uống trà",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "有点儿",
+    "Meanings": [
+      "slightly; a little; somewhat"
+    ],
+    "File": "HSK1/illustrations/context-204.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi hơi lạnh",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我有点儿冷。",
+    "ExampleMeaning": "Tôi hơi lạnh",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "有些",
+    "Meanings": [
+      "some; somewhat; rather; a bit"
+    ],
+    "File": "HSK1/illustrations/context-205.jpg",
+    "DefaultForWord": false,
+    "Alt": "Trên bàn có vài quả lê",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "桌上有些梨。",
+    "ExampleMeaning": "Trên bàn có vài quả lê",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "月",
+    "Meanings": [
+      "tháng, mặt trăng"
+    ],
+    "File": "HSK1/illustrations/context-206.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một tháng",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "一个月",
+    "ExampleMeaning": "Một tháng",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "再",
+    "Meanings": [
+      "lại"
+    ],
+    "File": "HSK1/illustrations/context-207.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hãy nói lại một lần",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "请再说一次。",
+    "ExampleMeaning": "Hãy nói lại một lần",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "再见",
+    "Meanings": [
+      "tạm biệt"
+    ],
+    "File": "HSK1/illustrations/photo-goodbye.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hai người vẫy tay chào khi một người sắp rời đi.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "再见！",
+    "ExampleMeaning": "Tạm biệt!"
+  },
+  {
+    "Level": "HSK1",
+    "Word": "在",
+    "Meanings": [
+      "ở, tại"
+    ],
+    "File": "HSK1/illustrations/photo-be-at-home.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang ngồi trong phòng khách của mình.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "他在家。",
+    "ExampleMeaning": "Anh ấy ở nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "早",
+    "Meanings": [
+      "early; morning; Good morning!; long ago; prematurely"
+    ],
+    "File": "HSK1/illustrations/context-210.jpg",
+    "DefaultForWord": false,
+    "Alt": "Hôm nay anh ấy đến sớm",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "他今天来得很早。",
+    "ExampleMeaning": "Hôm nay anh ấy đến sớm",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "早上",
+    "Meanings": [
+      "early morning; CL:個|个[ge4]"
+    ],
+    "File": "HSK1/illustrations/context-211.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chào buổi sáng!",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "早上好！",
+    "ExampleMeaning": "Chào buổi sáng!",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "怎么",
+    "Meanings": [
+      "làm sao"
+    ],
+    "File": "HSK1/illustrations/context-212.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chữ này viết thế nào?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这个字怎么写？",
+    "ExampleMeaning": "Chữ này viết thế nào?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "怎么样",
+    "Meanings": [
+      "như thế nào"
+    ],
+    "File": "HSK1/illustrations/context-213.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bộ phim này thế nào?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这部电影怎么样？",
+    "ExampleMeaning": "Bộ phim này thế nào?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "找",
+    "Meanings": [
+      "tìm"
+    ],
+    "File": "HSK1/illustrations/photo-look-for.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người lật đệm ghế để tìm chìa khóa.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我在找钥匙。",
+    "ExampleMeaning": "Tôi đang tìm chìa khóa."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "这",
+    "Meanings": [
+      "Đây, này"
+    ],
+    "File": "HSK1/illustrations/context-215.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đây là nhà tôi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这是我家。",
+    "ExampleMeaning": "Đây là nhà tôi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "这边",
+    "Meanings": [
+      "this side; here"
+    ],
+    "File": "HSK1/illustrations/context-216.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mời sang bên này",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "请到这边来。",
+    "ExampleMeaning": "Mời sang bên này",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "这个",
+    "Meanings": [
+      "(pronoun) this; (adjective) this"
+    ],
+    "File": "HSK1/illustrations/context-217.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi muốn cái này",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我要这个。",
+    "ExampleMeaning": "Tôi muốn cái này",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "这里",
+    "Meanings": [
+      "variant of 這裡|这里[zhe4 li3]; here"
+    ],
+    "File": "HSK1/illustrations/context-218.jpg",
+    "DefaultForWord": false,
+    "Alt": "Ở đây là trường học",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这里是学校。",
+    "ExampleMeaning": "Ở đây là trường học",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "这儿",
+    "Meanings": [
+      "here"
+    ],
+    "File": "HSK1/illustrations/context-219.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mời ngồi ở đây",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "请坐这儿。",
+    "ExampleMeaning": "Mời ngồi ở đây",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "这些",
+    "Meanings": [
+      "these"
+    ],
+    "File": "HSK1/illustrations/context-220.jpg",
+    "DefaultForWord": false,
+    "Alt": "Những quyển sách này là của tôi",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这些书是我的。",
+    "ExampleMeaning": "Những quyển sách này là của tôi",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "真",
+    "Meanings": [
+      "thật"
+    ],
+    "File": "HSK1/illustrations/context-221.jpg",
+    "DefaultForWord": false,
+    "Alt": "Điều này là thật",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这是真的。",
+    "ExampleMeaning": "Điều này là thật",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "正在",
+    "Meanings": [
+      "đang"
+    ],
+    "File": "HSK1/illustrations/photo-in-progress-reading.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người đang chăm chú đọc quyển sách mở.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她正在看书。",
+    "ExampleMeaning": "Cô ấy đang đọc sách."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "知道",
+    "Meanings": [
+      "biết"
+    ],
+    "File": "HSK1/illustrations/context-223.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi biết câu trả lời",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我知道答案。",
+    "ExampleMeaning": "Tôi biết câu trả lời",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "中国",
+    "Meanings": [
+      "Trung Quốc"
+    ],
+    "File": "HSK1/illustrations/context-224.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi đến từ Trung Quốc",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我来自中国。",
+    "ExampleMeaning": "Tôi đến từ Trung Quốc",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "中午",
+    "Meanings": [
+      "buổi trưa"
+    ],
+    "File": "HSK1/illustrations/context-225.jpg",
+    "DefaultForWord": false,
+    "Alt": "Mười hai giờ trưa",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "中午十二点",
+    "ExampleMeaning": "Mười hai giờ trưa",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "住",
+    "Meanings": [
+      "sống, cư trú"
+    ],
+    "File": "HSK1/illustrations/context-226.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi sống ở đây",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我住在这里。",
+    "ExampleMeaning": "Tôi sống ở đây",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "桌子",
+    "Meanings": [
+      "bàn"
+    ],
+    "File": "HSK1/illustrations/photo-table.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một quyển sách đặt trên mặt bàn gỗ.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "桌子上有书。",
+    "ExampleMeaning": "Trên bàn có một quyển sách."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "字",
+    "Meanings": [
+      "chữ"
+    ],
+    "File": "HSK1/illustrations/context-228.jpg",
+    "DefaultForWord": false,
+    "Alt": "Viết một chữ",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "写一个字。",
+    "ExampleMeaning": "Viết một chữ",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "坐",
+    "Meanings": [
+      "ngồi"
+    ],
+    "File": "HSK1/illustrations/photo-sit.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một người mở bàn tay mời khách ngồi ghế.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "请坐下。",
+    "ExampleMeaning": "Mời ngồi xuống."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "做",
+    "Meanings": [
+      "làm"
+    ],
+    "File": "HSK1/illustrations/photo-do-homework.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một học sinh làm bài tập ở bàn học.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "她在做作业。",
+    "ExampleMeaning": "Cô ấy đang làm bài tập."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "东西",
+    "Meanings": [
+      "đồ vật, thứ"
+    ],
+    "File": "HSK1/illustrations/context-231.jpg",
+    "DefaultForWord": false,
+    "Alt": "Đây là đồ gì?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "这是什么东西？",
+    "ExampleMeaning": "Đây là đồ gì?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "多少",
+    "Meanings": [
+      "bao nhiêu"
+    ],
+    "File": "HSK1/illustrations/context-232.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bao nhiêu tiền?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "多少钱？",
+    "ExampleMeaning": "Bao nhiêu tiền?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "饭馆",
+    "Meanings": [
+      "nhà hàng"
+    ],
+    "File": "HSK1/illustrations/photo-eatery.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một quán ăn nhỏ với thực khách và các món ăn.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "去饭馆吃饭。",
+    "ExampleMeaning": "Đến quán ăn dùng bữa."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "后面",
+    "Meanings": [
+      "phía sau"
+    ],
+    "File": "HSK1/illustrations/photo-behind-car.jpg",
+    "DefaultForWord": false,
+    "Alt": "Xe đỗ phía sau ngôi nhà, chỉ lộ một phần.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "车在房子后面。",
+    "ExampleMeaning": "Chiếc xe ở phía sau nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "火车站",
+    "Meanings": [
+      "ga tàu"
+    ],
+    "File": "HSK1/illustrations/photo-railway-station.jpg",
+    "DefaultForWord": false,
+    "Alt": "Người có va li đi vào sảnh ga tàu.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "我去火车站。",
+    "ExampleMeaning": "Tôi đi đến ga tàu hỏa."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "没",
+    "Meanings": [
+      "không có, chưa"
+    ],
+    "File": "HSK1/illustrations/context-236.jpg",
+    "DefaultForWord": false,
+    "Alt": "Tôi không mang sách",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "我没带书。",
+    "ExampleMeaning": "Tôi không mang sách",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "哪里 (哪儿)",
+    "Meanings": [
+      "đâu, chỗ nào"
+    ],
+    "File": "HSK1/illustrations/context-237.jpg",
+    "DefaultForWord": false,
+    "Alt": "Bạn ở đâu?",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "你在哪里？",
+    "ExampleMeaning": "Bạn ở đâu?",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "前面",
+    "Meanings": [
+      "phía trước"
+    ],
+    "File": "HSK1/illustrations/photo-in-front-tree.jpg",
+    "DefaultForWord": false,
+    "Alt": "Một cái cây mọc ở sân trước nhà.",
+    "Source": "OpenAI ImageGen",
+    "ExampleHanzi": "树在房子前面。",
+    "ExampleMeaning": "Cái cây ở phía trước nhà."
+  },
+  {
+    "Level": "HSK1",
+    "Word": "先生",
+    "Meanings": [
+      "ông, ngài"
+    ],
+    "File": "HSK1/illustrations/context-239.jpg",
+    "DefaultForWord": false,
+    "Alt": "Chào ông Vương!",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "王先生您好！",
+    "ExampleMeaning": "Chào ông Vương!",
+    "HasEmbeddedCaption": true
+  },
+  {
+    "Level": "HSK1",
+    "Word": "小姐",
+    "Meanings": [
+      "cô (trong cách gọi)"
+    ],
+    "File": "HSK1/illustrations/context-240.jpg",
+    "DefaultForWord": false,
+    "Alt": "Cô Lý",
+    "Source": "Microsoft Fluent Emoji (MIT) and Mộc Ngữ",
+    "ExampleHanzi": "李小姐",
+    "ExampleMeaning": "Cô Lý",
+    "HasEmbeddedCaption": true
+  }
+]

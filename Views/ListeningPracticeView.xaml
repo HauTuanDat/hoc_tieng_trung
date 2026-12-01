@@ -1,0 +1,45 @@
+<UserControl x:Class="QuizApp.Views.ListeningPracticeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Unloaded="OnUnloaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,24" MaxWidth="900">
+            <TextBlock x:Name="Heading" Text="Luyện nghe hội thoại" FontSize="30" FontWeight="Bold" Foreground="#124B39" />
+            <TextBlock x:Name="Instructions" Text="Nghe đoạn tiếng Trung, sau đó trả lời từng câu hỏi." Margin="0,8,0,18" />
+            <Button Content="← Bài học" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,10">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BackCommand}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <ComboBox x:Name="LessonPicker" DisplayMemberPath="Title" SelectionChanged="OnLessonChanged"
+                      MinHeight="34" Width="300" HorizontalAlignment="Left" AutomationProperties.Name="Chọn bài nghe" />
+            <WrapPanel Margin="0,14,0,0">
+                <Button x:Name="PlayButton" Content="Nghe hội thoại" Click="OnPlay" Padding="14,7" Margin="0,0,8,0" />
+                <Button Content="Dừng âm thanh" Click="OnStop" Padding="14,7" />
+            </WrapPanel>
+            <TextBlock x:Name="PlaybackStatus" Margin="0,8,0,12" TextWrapping="Wrap" />
+            <Border Background="White" CornerRadius="16" Padding="22" BorderBrush="#D3E7DD" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock x:Name="ProgressText" Foreground="#24644E" FontWeight="SemiBold" />
+                    <TextBlock x:Name="QuestionText" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8" />
+                    <ListBox x:Name="Answers" SelectionChanged="OnAnswerChanged" AutomationProperties.Name="Đáp án">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Padding="8,5" /></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="Feedback" TextWrapping="Wrap" Margin="0,10" AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="ActionButton" Content="Kiểm tra" Click="OnAction" Padding="14,7" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+            <Expander x:Name="TranscriptPanel" Header="Xem lời thoại và bản dịch" Margin="0,14,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="TranscriptText" TextWrapping="Wrap" FontSize="16" Margin="0,8" />
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

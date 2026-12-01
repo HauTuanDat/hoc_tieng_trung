@@ -1,0 +1,926 @@
+<UserControl x:Class="QuizApp.Views.StatisticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:QuizApp.ViewModels"
+             xmlns:views="clr-namespace:QuizApp.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:StatisticsViewModel}"
+             Background="#F8F7F2">
+
+    <UserControl.Resources>
+        <DropShadowEffect x:Key="StatPanelShadow"
+                          BlurRadius="18"
+                          ShadowDepth="4"
+                          Direction="270"
+                          Color="#253C30"
+                          Opacity="0.08" />
+
+        <DropShadowEffect x:Key="StatCardShadow"
+                          BlurRadius="14"
+                          ShadowDepth="3"
+                          Direction="270"
+                          Color="#253C30"
+                          Opacity="0.07" />
+
+        <DropShadowEffect x:Key="ActivePeriodShadow"
+                          BlurRadius="12"
+                          ShadowDepth="3"
+                          Direction="270"
+                          Color="#168654"
+                          Opacity="0.25" />
+
+        <!-- Lucide Vector Paths (24x24) -->
+        <Geometry x:Key="LucideBarChart">M 3,3 V 21 H 21 M 18,17 V 9 M 13,17 V 5 M 8,17 V 14</Geometry>
+        <Geometry x:Key="LucideClock">M 12,2 A 10,10 0 1,0 22,12 A 10,10 0 1,0 12,2 Z M 12,6 V 12 L 16,14</Geometry>
+        <Geometry x:Key="LucideTrophy">M 6,9 H 4.5 A 2.5,2.5 0 0 1 4.5,4 H 6 M 18,9 H 19.5 A 2.5,2.5 0 0 0 19.5,4 H 18 M 4,22 H 20 M 10,14.66 V 17 C 10,17.55 9.53,17.98 9.03,18.21 C 7.85,18.75 7,20.24 7,22 M 14,14.66 V 17 C 14,17.55 14.47,17.98 14.97,18.21 C 16.15,18.75 17,20.24 17,22 M 18,2 H 6 V 9 A 6,6 0 0 0 18,9 Z</Geometry>
+        <Geometry x:Key="LucideCrown">M 11.562,3.266 A 0.5,0.5 0 0 1 12.438,3.266 L 15.662,9.104 A 1,1 0 0 0 17.163,9.439 L 21.196,6.382 A 0.5,0.5 0 0 1 21.99,6.88 L 20.123,17.177 A 2,2 0 0 1 18.155,18.818 H 5.845 A 2,2 0 0 1 3.877,17.177 L 2.01,6.88 A 0.5,0.5 0 0 1 2.804,6.382 L 6.837,9.439 A 1,1 0 0 0 8.338,9.104 Z M 5,21 H 19</Geometry>
+        <Geometry x:Key="LucideArrowRight">M 5,12 H 19 M 12,5 L 19,12 L 12,19</Geometry>
+        <Geometry x:Key="LucideCheck">M 20,6 L 9,17 L 4,12</Geometry>
+        <Geometry x:Key="LucideShield">M 12,2 L 20,5 V 11 C 20,16.5 16.6,20.4 12,22 C 7.4,20.4 4,16.5 4,11 V 5 Z</Geometry>
+
+        <!-- Accessible Focus Visual -->
+        <Style x:Key="StatFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="#168654" BorderThickness="2" CornerRadius="16" Margin="-3" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Period Pill Tab Button -->
+        <Style x:Key="PeriodTabButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="15,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#617068" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource StatFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="tabPill"
+                                CornerRadius="18"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <TextBlock Text="{Binding}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontWeight="{TemplateBinding FontWeight}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource SidebarEqualityConverter}">
+                                        <Binding Path="DataContext.SelectedPeriod" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                        <Binding />
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <Setter TargetName="tabPill" Property="Background" Value="#168654" />
+                                <Setter TargetName="tabPill" Property="Effect" Value="{StaticResource ActivePeriodShadow}" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="tabPill" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="tabPill" Property="Opacity" Value="0.75" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Panel White Card Style -->
+        <Style x:Key="StatPanelStyle" TargetType="Border">
+            <Setter Property="Background" Value="#FFFEFA" />
+            <Setter Property="BorderBrush" Value="#EEE9DF" />
+            <Setter Property="BorderThickness" Value="1.2" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Padding" Value="20,18" />
+            <Setter Property="Effect" Value="{StaticResource StatPanelShadow}" />
+        </Style>
+
+        <!-- Panel Action Link ("Xem chi tiết ->", "Xem tất cả ->", "Xem thêm ->") -->
+        <Style x:Key="StatLinkButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#138454" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource StatFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <StackPanel x:Name="linkRow" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center" />
+                            <Viewbox Width="15" Height="15" Margin="5,1,0,0" VerticalAlignment="Center">
+                                <Path Data="{StaticResource LucideArrowRight}"
+                                      Stroke="{TemplateBinding Foreground}"
+                                      StrokeThickness="2.2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round" />
+                            </Viewbox>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#0A5C39" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="linkRow" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Overview Card Hover Lift -->
+        <Style x:Key="OverviewCardWrapperStyle" TargetType="Grid">
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <TranslateTransform Y="0" />
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                 To="-3" Duration="0:0:0.20">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                 To="0" Duration="0:0:0.14">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Bar Column Hover Style -->
+        <Style x:Key="ChartBarBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="7,7,0,0" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#29A46D" Offset="0" />
+                        <GradientStop Color="#168352" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#34BA7E" Offset="0" />
+                                <GradientStop Color="#1B975F" Offset="1" />
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Skill Horizontal ProgressBar -->
+        <Style x:Key="SkillBarProgressStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="7" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="#EEEEE9" />
+            <Setter Property="Foreground" Value="{Binding ColorBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}" CornerRadius="3.5" />
+                            <Border x:Name="PART_Track" CornerRadius="3.5" ClipToBounds="True">
+                                <Border x:Name="PART_Indicator"
+                                        HorizontalAlignment="Left"
+                                        Background="{TemplateBinding Foreground}"
+                                        CornerRadius="3.5" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border Padding="{Binding PagePadding, RelativeSource={RelativeSource AncestorType=UserControl}}">
+            <StackPanel MaxWidth="1480" HorizontalAlignment="Stretch">
+
+                <!-- ============================================================ -->
+                <!-- 1. CHINESE HEADER BANNER + PERIOD FILTER PILLS               -->
+                <!-- ============================================================ -->
+                <Grid Margin="0,0,0,18">
+                    <Border CornerRadius="22"
+                            MinHeight="132"
+                            views:StatisticsView.RoundedClipRadius="22"
+                            BorderBrush="#E8E3D6"
+                            BorderThickness="1"
+                            Effect="{StaticResource StatPanelShadow}">
+                        <Grid>
+                            <Image Source="pack://application:,,,/Assets/statistics_hero_bg.png"
+                                   Stretch="UniformToFill"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+
+                            <Grid Margin="26,22">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left Emblem + Title -->
+                                <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Grid Width="64" Height="64" Margin="0,0,18,0" VerticalAlignment="Center">
+                                        <Viewbox Width="64" Height="64">
+                                            <Path Data="{StaticResource LucideShield}"
+                                                  Stroke="#CBEAD7"
+                                                  StrokeThickness="1.4"
+                                                  Effect="{StaticResource ActivePeriodShadow}">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#2FA674" Offset="0" />
+                                                        <GradientStop Color="#0B764B" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+                                        </Viewbox>
+                                        <Viewbox Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource LucideBarChart}"
+                                                  Stroke="White"
+                                                  StrokeThickness="2.2"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                    </Grid>
+
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Thống kê"
+                                                   FontFamily="Georgia, Cambria, Times New Roman, serif"
+                                                   FontSize="33"
+                                                   FontWeight="Bold"
+                                                   Foreground="#193B34" />
+                                        <TextBlock Text="Theo dõi tiến trình học tập, khám phá thành quả của bạn!"
+                                                   FontSize="13.5"
+                                                   Foreground="#5E7167"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Right Period Selector Capsule -->
+                                <Border x:Name="BannerRightPanel"
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        Background="#F6FFFEFA"
+                                        BorderBrush="#EAE3D7"
+                                        BorderThickness="1"
+                                        CornerRadius="24"
+                                        Padding="5"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Right"
+                                        Margin="16,0,0,0">
+                                    <ItemsControl ItemsSource="{Binding Periods}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource PeriodTabButtonStyle}"
+                                                        Command="{Binding DataContext.SelectPeriodCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============================================================ -->
+                <!-- 2. 5 OVERVIEW METRIC CARDS                                   -->
+                <!-- ============================================================ -->
+                <ItemsControl ItemsSource="{Binding OverviewCards}" Margin="-6,0,-6,6">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding OverviewColumns, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Style="{StaticResource OverviewCardWrapperStyle}" Margin="6,0,6,12">
+                                <Border Background="{Binding CardBackgroundBrush}"
+                                        BorderBrush="{Binding CardBorderBrush}"
+                                        BorderThickness="1.2"
+                                        CornerRadius="19"
+                                        Padding="14,15"
+                                        MinHeight="118"
+                                        Effect="{StaticResource StatCardShadow}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Circular Colored Icon Badge -->
+                                        <Border Grid.Column="0"
+                                                Width="48"
+                                                Height="48"
+                                                CornerRadius="24"
+                                                Background="{Binding CircleBrush}"
+                                                Margin="0,0,12,0"
+                                                VerticalAlignment="Center">
+                                            <Viewbox Width="23" Height="23">
+                                                <Path Data="{Binding IconPathData}"
+                                                      Stroke="White"
+                                                      StrokeThickness="2"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round" />
+                                            </Viewbox>
+                                        </Border>
+
+                                        <!-- Metric Info -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#56685E"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,0,4" />
+
+                                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Value}"
+                                                           FontSize="20"
+                                                           FontWeight="ExtraBold"
+                                                           Foreground="#20372F"
+                                                           VerticalAlignment="Center" />
+
+                                                <TextBlock Text="{Binding ChangeText}"
+                                                           Visibility="{Binding HasChange, Converter={StaticResource BoolToVisibility}}"
+                                                           FontSize="11.5"
+                                                           FontWeight="Bold"
+                                                           Foreground="#159A5D"
+                                                           Margin="7,2,0,0"
+                                                           VerticalAlignment="Center" />
+
+                                                <!-- Gold Crown Vector Icon for Top 15% -->
+                                                <Viewbox Width="16"
+                                                         Height="16"
+                                                         Margin="6,0,0,0"
+                                                         VerticalAlignment="Center"
+                                                         Visibility="{Binding ShowCrown, Converter={StaticResource BoolToVisibility}}">
+                                                    <Path Data="{StaticResource LucideCrown}"
+                                                          Fill="#FBBF24"
+                                                          Stroke="#D97706"
+                                                          StrokeThickness="1.7"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </WrapPanel>
+
+                                            <TextBlock Text="{Binding Description}"
+                                                       FontSize="10.5"
+                                                       Foreground="#758078"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,5,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- ============================================================ -->
+                <!-- 3. ROW 2: LEARNING PROGRESS CHART + SKILL BREAKDOWN          -->
+                <!-- ============================================================ -->
+                <Grid x:Name="TopMainGrid" Margin="0,0,0,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.45*" />
+                        <ColumnDefinition x:Name="TopGridGap" Width="16" />
+                        <ColumnDefinition x:Name="TopRightColumn" Width="1.0*" MinWidth="340" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT: Bar + Smooth Curve Chart -->
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatPanelStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="20" Height="20" Margin="0,0,9,0">
+                                        <Path Data="{StaticResource LucideBarChart}"
+                                              Stroke="#168957"
+                                              StrokeThickness="2.2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" />
+                                    </Viewbox>
+                                    <TextBlock Text="Biểu đồ học tập (dữ liệu mẫu)"
+                                               FontSize="16.5"
+                                               FontWeight="ExtraBold"
+                                               Foreground="#263B33" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <Ellipse Width="9" Height="9" Fill="#299D6B" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Số bài hoàn thành" FontSize="11.5" Foreground="#617068" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="9" Height="9" Fill="#9DD3B4" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Thời gian học (giờ)" FontSize="11.5" Foreground="#617068" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Chart Area -->
+                            <Grid Height="215">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="180" />
+                                    <RowDefinition Height="28" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Y-Axis Tick Labels -->
+                                <Grid Grid.Row="0" Grid.Column="0" Margin="0,6,8,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="{Binding YTick4}" FontSize="11" Foreground="#7A867F" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+                                    <TextBlock Grid.Row="1" Text="{Binding YTick3}" FontSize="11" Foreground="#7A867F" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+                                    <TextBlock Grid.Row="2" Text="{Binding YTick2}" FontSize="11" Foreground="#7A867F" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+                                    <TextBlock Grid.Row="3" Text="{Binding YTick1}" FontSize="11" Foreground="#7A867F" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+                                </Grid>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="0" FontSize="11" Foreground="#7A867F" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,8,0" />
+
+                                <!-- Plot Gridlines + Bars + Smooth Curve Overlay -->
+                                <Grid Grid.Row="0" Grid.Column="1" Margin="0,6,0,0">
+                                    <!-- Horizontal Dashed Gridlines -->
+                                    <Grid IsHitTestVisible="False">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Top" Stroke="#EAE9E3" StrokeThickness="1" StrokeDashArray="4 3" />
+                                        <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Top" Stroke="#EAE9E3" StrokeThickness="1" StrokeDashArray="4 3" />
+                                        <Rectangle Grid.Row="2" Height="1" VerticalAlignment="Top" Stroke="#EAE9E3" StrokeThickness="1" StrokeDashArray="4 3" />
+                                        <Rectangle Grid.Row="3" Height="1" VerticalAlignment="Top" Stroke="#EAE9E3" StrokeThickness="1" StrokeDashArray="4 3" />
+                                        <Border Grid.Row="3" BorderBrush="#E3E2DC" BorderThickness="0,0,0,1" VerticalAlignment="Bottom" />
+                                    </Grid>
+
+                                    <!-- Smooth Hours Trend Curve Overlay -->
+                                    <Viewbox Stretch="Fill" IsHitTestVisible="False" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                                        <Canvas Width="700" Height="174">
+                                            <Path Data="{Binding HoursCurveGeometry}"
+                                                  Stroke="#A3D6B8"
+                                                  StrokeThickness="2.6"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+
+                                    <!-- Columns: Bars + Curve Dots + Value Labels -->
+                                    <ItemsControl ItemsSource="{Binding ChartPoints}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="{Binding ChartColumnsCount}" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ToolTip="{Binding TooltipText}" Background="Transparent">
+                                                    <!-- Green Bar anchored at bottom -->
+                                                    <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                                                        <TextBlock Text="{Binding Lessons}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="#263B33"
+                                                                   HorizontalAlignment="Center"
+                                                                   Margin="0,0,0,6" />
+                                                        <Border Style="{StaticResource ChartBarBorderStyle}"
+                                                                Height="{Binding BarHeight}" />
+                                                    </StackPanel>
+
+                                                    <!-- Circular Curve Node -->
+                                                    <Ellipse Width="10"
+                                                             Height="10"
+                                                             Fill="#FFFFFF"
+                                                             Stroke="#8AC8A5"
+                                                             StrokeThickness="2.2"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Top"
+                                                             Margin="0,0,0,0"
+                                                             IsHitTestVisible="False">
+                                                        <Ellipse.RenderTransform>
+                                                            <TranslateTransform Y="{Binding CurveDotTop}" />
+                                                        </Ellipse.RenderTransform>
+                                                    </Ellipse>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+
+                                <!-- X-Axis Labels -->
+                                <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ChartPoints}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="{Binding ChartColumnsCount}" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Label}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#5F6F66"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- RIGHT: Skill Donut & Breakdown -->
+                    <Border x:Name="TopRightPanel" Grid.Row="0" Grid.Column="2" Style="{StaticResource StatPanelStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="20" Height="20" Margin="0,0,9,0">
+                                        <Path Data="{StaticResource LucideBarChart}"
+                                              Stroke="#168957"
+                                              StrokeThickness="2.2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" />
+                                    </Viewbox>
+                                    <TextBlock Text="Kỹ năng (dữ liệu mẫu)"
+                                               FontSize="16.5"
+                                               FontWeight="ExtraBold"
+                                               Foreground="#263B33" />
+                                </StackPanel>
+
+                                <Button Content="Xem chi tiết"
+                                        Command="{Binding OpenSkillDetailsCommand}"
+                                        Style="{StaticResource StatLinkButtonStyle}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Grid VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Multi-Segment Donut Chart -->
+                                <Grid Grid.Column="0" Width="164" Height="164" VerticalAlignment="Center">
+                                    <Ellipse Width="120"
+                                             Height="120"
+                                             Stroke="#F1EFEA"
+                                             StrokeThickness="22"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center" />
+
+                                    <ItemsControl ItemsSource="{Binding SkillStats}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <Grid Width="164" Height="164" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Path Data="{Binding DonutArcGeometry}"
+                                                      Stroke="{Binding ColorBrush}"
+                                                      StrokeThickness="22"
+                                                      StrokeStartLineCap="Flat"
+                                                      StrokeEndLineCap="Flat" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- Center Donut Label -->
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OverallSkillText}"
+                                                   FontSize="27"
+                                                   FontWeight="ExtraBold"
+                                                   Foreground="#213D35"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Text="Tổng thể"
+                                                   FontSize="12"
+                                                   FontWeight="Medium"
+                                                   Foreground="#5E6E65"
+                                                   HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- 5 Skill Progress Rows -->
+                                <ItemsControl Grid.Column="2" ItemsSource="{Binding SkillStats}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,7">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="68" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="38" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Ellipse Grid.Column="0"
+                                                         Width="9"
+                                                         Height="9"
+                                                         Fill="{Binding ColorBrush}"
+                                                         Margin="0,0,8,0"
+                                                         VerticalAlignment="Center" />
+
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Name}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#3F5249"
+                                                           VerticalAlignment="Center" />
+
+                                                <ProgressBar Grid.Column="2"
+                                                             Value="{Binding Percent, Mode=OneWay}"
+                                                             Minimum="0"
+                                                             Maximum="100"
+                                                             Style="{StaticResource SkillBarProgressStyle}"
+                                                             Margin="6,0,8,0"
+                                                             VerticalAlignment="Center" />
+
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding PercentText}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           Foreground="#2E4239"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ============================================================ -->
+                <!-- 4. ROW 3: ACHIEVEMENTS + RECENT ACTIVITIES                   -->
+                <!-- ============================================================ -->
+                <Grid x:Name="BottomMainGrid">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.45*" />
+                        <ColumnDefinition x:Name="BottomGridGap" Width="16" />
+                        <ColumnDefinition x:Name="BottomRightColumn" Width="1.0*" MinWidth="340" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT: Achievements -->
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatPanelStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="20" Height="20" Margin="0,0,9,0">
+                                        <Path Data="{StaticResource LucideTrophy}"
+                                              Fill="#FBBF24"
+                                              Stroke="#B45309"
+                                              StrokeThickness="1.7"
+                                              StrokeLineJoin="Round" />
+                                    </Viewbox>
+                                    <TextBlock Text="Thành tích (dữ liệu mẫu)"
+                                               FontSize="16.5"
+                                               FontWeight="ExtraBold"
+                                               Foreground="#263B33" />
+                                </StackPanel>
+
+                                <Button Content="{Binding AchievementsToggleText}"
+                                        Command="{Binding ToggleAchievementsCommand}"
+                                        Style="{StaticResource StatLinkButtonStyle}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding VisibleAchievements}" Margin="-5,0,-5,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="{Binding AchievementColumns, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding CardBgBrush}"
+                                                CornerRadius="17"
+                                                Padding="8,14"
+                                                Margin="5,0,5,8"
+                                                Opacity="{Binding ItemOpacity}">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <!-- Hexagonal / Rounded Medal Emblem -->
+                                                <Grid Width="64" Height="64" Margin="0,0,0,10" HorizontalAlignment="Center">
+                                                    <Polygon Points="32,2 58,17 58,47 32,62 6,47 6,17"
+                                                             Fill="{Binding MedalOuterBrush}"
+                                                             Stroke="#FFFFFF"
+                                                             StrokeThickness="2" />
+                                                    <Border Width="44"
+                                                            Height="44"
+                                                            CornerRadius="22"
+                                                            Background="{Binding MedalInnerBrush}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center">
+                                                        <Grid>
+                                                            <!-- Standard Lucide Icon -->
+                                                            <Viewbox Width="22" Height="22">
+                                                                <Viewbox.Style>
+                                                                    <Style TargetType="Viewbox">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IconKind}" Value="Panda">
+                                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Viewbox.Style>
+                                                                <Path Data="{Binding IconPathData}"
+                                                                      Stroke="{Binding MedalIconBrush}"
+                                                                      StrokeThickness="2"
+                                                                      StrokeStartLineCap="Round"
+                                                                      StrokeEndLineCap="Round"
+                                                                      StrokeLineJoin="Round" />
+                                                            </Viewbox>
+
+                                                            <!-- Panda Emblem for Đấu trường HSK -->
+                                                            <Image Source="pack://application:,,,/Assets/panda_avatar_round.png"
+                                                                   Width="34"
+                                                                   Height="34"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                                                <Image.Style>
+                                                                    <Style TargetType="Image">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IconKind}" Value="Panda">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Image.Style>
+                                                            </Image>
+                                                        </Grid>
+                                                    </Border>
+                                                </Grid>
+
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           Foreground="#2C3E35"
+                                                           TextAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontSize="11.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#4B5D53"
+                                                           TextAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="Chưa mở khóa"
+                                                           Visibility="{Binding IsUnlocked, Converter={StaticResource InverseBoolToVisibility}}"
+                                                           FontSize="10"
+                                                           Foreground="#8A938D"
+                                                           TextAlignment="Center"
+                                                           Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- RIGHT: Recent Activities -->
+                    <Border x:Name="BottomRightPanel" Grid.Row="0" Grid.Column="2" Style="{StaticResource StatPanelStyle}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="20" Height="20" Margin="0,0,9,0">
+                                        <Path Data="{StaticResource LucideClock}"
+                                              Stroke="#168957"
+                                              StrokeThickness="2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" />
+                                    </Viewbox>
+                                    <TextBlock Text="Hoạt động gần đây"
+                                               FontSize="16.5"
+                                               FontWeight="ExtraBold"
+                                               Foreground="#263B33" />
+                                </StackPanel>
+
+                                <Button Content="{Binding ActivitiesToggleText}"
+                                        Command="{Binding ToggleActivitiesCommand}"
+                                        Style="{StaticResource StatLinkButtonStyle}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding VisibleActivities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#F0EEE8" BorderThickness="0,0,0,1" Padding="0,11">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Grid.Column="0"
+                                                        Width="22"
+                                                        Height="22"
+                                                        CornerRadius="11"
+                                                        Background="#249B6C"
+                                                        Margin="0,0,11,0"
+                                                        VerticalAlignment="Center">
+                                                    <Viewbox Width="12" Height="12">
+                                                        <Path Data="{StaticResource LucideCheck}"
+                                                              Stroke="White"
+                                                              StrokeThickness="2.6"
+                                                              StrokeStartLineCap="Round"
+                                                              StrokeEndLineCap="Round"
+                                                              StrokeLineJoin="Round" />
+                                                    </Viewbox>
+                                                </Border>
+
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Title}"
+                                                           FontSize="12.5"
+                                                           Foreground="#3D4F46"
+                                                           TextWrapping="Wrap"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,10,0" />
+
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding TimeText}"
+                                                           FontSize="11"
+                                                           Foreground="#8B9690"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

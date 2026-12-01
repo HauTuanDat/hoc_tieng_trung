@@ -1,0 +1,113 @@
+@model LessonScreen
+@{
+    var lesson = Model.Lesson;
+    var word = Model.Current;
+    ViewData["Title"] = $"Luyện từ vựng HSK {lesson.Level}";
+}
+<header class="study-head">
+    <div>
+        <a asp-action="Index">← Khóa học HSK</a>
+        <h1>Luyện từ vựng</h1>
+    </div>
+    <span class="study-pill">HSK @lesson.Level</span>
+</header>
+@if (word is null)
+{
+    <div class="paper">Cấp độ này chưa có từ vựng.</div>
+}
+else
+{
+    <div class="study-grid">
+        <nav class="paper study-words" aria-label="Từ trong bài">
+            <h2>Bài @lesson.Page / @lesson.LastPage</h2>
+            <p class="intro">Đã học @lesson.Words.Count(item => item.Learned)/@lesson.Words.Count từ</p>
+            @foreach (var item in lesson.Words)
+            {
+                <a asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@lesson.Page"
+                   asp-route-wordId="@item.Id" aria-current="@(item.Id == word.Id ? "page" : null)">
+                    <span lang="zh-Hans">@item.Hanzi</span>
+                    <span>@item.Pinyin</span>
+                    @if (item.Learned) { <span aria-label="Đã học">✓</span> }
+                </a>
+            }
+        </nav>
+        <section class="paper flashcard" aria-labelledby="active-word">
+            <div class="flashcard-word">
+                <h2 id="active-word" lang="zh-Hans">@word.Hanzi</h2>
+                <p class="pinyin">@word.Pinyin</p>
+                <button type="button" class="secondary" data-speak="@word.Hanzi">Nghe mẫu</button>
+                <p class="audio-status" role="status"></p>
+            </div>
+            @if (!Model.Quiz || Model.Correct is not null)
+            {
+                @if (Model.Correct is bool correct)
+                {
+                    <p class="answer-note" role="status">@(correct ? "Chính xác!" : "Chưa đúng. Xem nghĩa để ghi nhớ.")</p>
+                }
+                <div class="flashcard-meaning">
+                    <div class="meaning-label">Nghĩa tiếng Việt</div>
+                    <p class="meaning">@word.Meaning</p>
+                    @if (word.Hanzi.Trim() == "大")
+                    {
+                        <img src="~/images/da-large.png" alt="Một con voi lớn đứng cạnh một con thỏ nhỏ" width="2172" height="724" />
+                    }
+                    @if (!string.IsNullOrWhiteSpace(word.Example))
+                    {
+                        <p class="example"><strong lang="zh-Hans">@word.Example</strong><br />@word.Translation</p>
+                    }
+                </div>
+                <div class="study-actions">
+                    <form asp-action="Progress" method="post">
+                        <input type="hidden" name="wordId" value="@word.Id" />
+                        <input type="hidden" name="level" value="@lesson.Level" />
+                        <input type="hidden" name="page" value="@lesson.Page" />
+                        <button type="submit" class="secondary" name="learned" value="@(!word.Learned ? "true" : "false")">
+                            @(word.Learned ? "✓ Đã học · Bỏ đánh dấu" : "Đánh dấu đã học")
+                        </button>
+                    </form>
+                    @if (Model.Choices.Count > 1)
+                    {
+                        <a class="action-link" asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@lesson.Page"
+                           asp-route-wordId="@word.Id" asp-route-quiz="true">Kiểm tra nghĩa</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <form asp-action="CheckMeaning" method="post" class="meaning-quiz">
+                    <input type="hidden" name="wordId" value="@word.Id" />
+                    <input type="hidden" name="level" value="@lesson.Level" />
+                    <input type="hidden" name="page" value="@lesson.Page" />
+                    <fieldset>
+                        <legend>Chọn nghĩa đúng</legend>
+                        @foreach (var choice in Model.Choices)
+                        {
+                            <label><input type="radio" name="answerId" value="@choice.Id" required /> @choice.Meaning</label>
+                        }
+                    </fieldset>
+                    <button type="submit">Kiểm tra</button>
+                    <a asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@lesson.Page" asp-route-wordId="@word.Id">Về thẻ học</a>
+                </form>
+            }
+            <nav class="study-actions" aria-label="Chuyển từ">
+                @if (Model.PreviousId is int prev)
+                {
+                    <a asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@lesson.Page" asp-route-wordId="@prev">← Từ trước</a>
+                }
+                else if (lesson.Page > 1)
+                {
+                    <a asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@(lesson.Page - 1)">← Bài trước</a>
+                }
+                @if (Model.NextId is int next)
+                {
+                    <a asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@lesson.Page" asp-route-wordId="@next">Từ tiếp theo →</a>
+                }
+                else if (lesson.Page < lesson.LastPage)
+                {
+                    <a asp-action="Lesson" asp-route-level="@lesson.Level" asp-route-page="@(lesson.Page + 1)">Bài tiếp →</a>
+                }
+            </nav>
+        </section>
+    </div>
+    <script src="~/study-audio.js" asp-append-version="true" defer></script>
+}

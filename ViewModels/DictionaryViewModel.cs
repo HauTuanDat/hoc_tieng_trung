@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Input;
 using QuizApp.Models;
 using QuizApp.Services;
@@ -13,15 +14,22 @@ public class DictionaryViewModel : ViewModelBase
     private string _searchQuery = string.Empty;
     private bool _isLoading;
     private bool _hasSearched;
-    private bool _isAutoPlayAudio = true;
+    private bool _isAutoPlayAudio;
     private DictionaryWordEntry? _selectedWord;
+    private bool _isCopied;
+
+    private bool _isQuickLookupModalOpen;
+    private string _quickLookupInput = string.Empty;
+
+    private CancellationTokenSource? _searchCts;
+    private CancellationTokenSource? _copyFeedbackCts;
 
     public ObservableCollection<DictionaryWordEntry> SearchResults { get; } = new();
     public ObservableCollection<string> RecentSearches { get; } = new();
 
     public List<string> QuickSuggestions { get; } = new()
     {
-        "你好", "学习", "会计", "发票", "海运", "报关", "质量", "工作", "苹果", "谢谢", "朋友", "中国"
+        "你好", "学习", "谢谢", "朋友", "工作", "中国"
     };
 
     public DictionaryViewModel(IDictionaryApiService dictionaryService, Action onBack)
@@ -73,12 +81,38 @@ public class DictionaryViewModel : ViewModelBase
             }
         });
 
+        CopyWordCommand = new RelayCommand(async () => await CopySelectedWordAsync());
+
+        OpenQuickLookupCommand = new RelayCommand(() =>
+        {
+            QuickLookupInput = string.Empty;
+            IsQuickLookupModalOpen = true;
+        });
+
+        CloseQuickLookupCommand = new RelayCommand(() => IsQuickLookupModalOpen = false);
+
+        SubmitQuickLookupCommand = new RelayCommand(async () =>
+        {
+            string q = QuickLookupInput.Trim();
+            IsQuickLookupModalOpen = false;
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                SearchQuery = q;
+                await ExecuteSearchAsync();
+            }
+        });
+
         ClearSearchCommand = new RelayCommand(() =>
         {
+            _searchCts?.Cancel();
             SearchQuery = string.Empty;
             SearchResults.Clear();
             SelectedWord = null;
             HasSearched = false;
+            IsLoading = false;
+            OnPropertyChanged(nameof(HasResults));
+            OnPropertyChanged(nameof(HasNoResults));
+            OnPropertyChanged(nameof(ShowInitialPlaceholder));
         });
 
         BackCommand = new RelayCommand(_onBack);
@@ -87,7 +121,14 @@ public class DictionaryViewModel : ViewModelBase
     public string SearchQuery
     {
         get => _searchQuery;
-        set => SetProperty(ref _searchQuery, value);
+        set
+        {
+            if (SetProperty(ref _searchQuery, value))
+            {
+                OnPropertyChanged(nameof(ShowInitialPlaceholder));
+                TriggerDebouncedSearch(value);
+            }
+        }
     }
 
     public bool IsLoading
@@ -98,6 +139,7 @@ public class DictionaryViewModel : ViewModelBase
             if (SetProperty(ref _isLoading, value))
             {
                 OnPropertyChanged(nameof(HasNoResults));
+                OnPropertyChanged(nameof(ShowInitialPlaceholder));
             }
         }
     }
@@ -110,6 +152,7 @@ public class DictionaryViewModel : ViewModelBase
             if (SetProperty(ref _hasSearched, value))
             {
                 OnPropertyChanged(nameof(HasNoResults));
+                OnPropertyChanged(nameof(ShowInitialPlaceholder));
             }
         }
     }
@@ -127,16 +170,40 @@ public class DictionaryViewModel : ViewModelBase
         {
             if (SetProperty(ref _selectedWord, value))
             {
+                IsCopied = false;
                 OnPropertyChanged(nameof(HasSelectedWord));
                 OnPropertyChanged(nameof(ExamplesCount));
+                OnPropertyChanged(nameof(HasExamples));
+                OnPropertyChanged(nameof(HasNoExamples));
             }
         }
     }
 
+    public bool IsCopied
+    {
+        get => _isCopied;
+        set => SetProperty(ref _isCopied, value);
+    }
+
+    public bool IsQuickLookupModalOpen
+    {
+        get => _isQuickLookupModalOpen;
+        set => SetProperty(ref _isQuickLookupModalOpen, value);
+    }
+
+    public string QuickLookupInput
+    {
+        get => _quickLookupInput;
+        set => SetProperty(ref _quickLookupInput, value);
+    }
+
     public bool HasSelectedWord => SelectedWord != null;
     public bool HasResults => SearchResults.Count > 0;
-    public bool HasNoResults => HasSearched && !IsLoading && SearchResults.Count == 0;
+    public bool HasNoResults => HasSearched && !IsLoading && !string.IsNullOrWhiteSpace(SearchQuery) && SearchResults.Count == 0;
+    public bool ShowInitialPlaceholder => !IsLoading && !HasSearched && string.IsNullOrWhiteSpace(SearchQuery);
     public int ExamplesCount => SelectedWord?.Examples.Count ?? 0;
+    public bool HasExamples => ExamplesCount > 0;
+    public bool HasNoExamples => HasSelectedWord && ExamplesCount == 0;
 
     public ICommand SearchCommand { get; }
     public ICommand SelectWordCommand { get; }
@@ -145,25 +212,62 @@ public class DictionaryViewModel : ViewModelBase
     public ICommand PlayWordSlowAudioCommand { get; }
     public ICommand PlayExampleAudioCommand { get; }
     public ICommand PlayExampleSlowAudioCommand { get; }
+    public ICommand CopyWordCommand { get; }
+    public ICommand OpenQuickLookupCommand { get; }
+    public ICommand CloseQuickLookupCommand { get; }
+    public ICommand SubmitQuickLookupCommand { get; }
     public ICommand ClearSearchCommand { get; }
     public ICommand BackCommand { get; }
 
     public async Task InitializeWithQueryAsync(string? query = null)
     {
-        if (!string.IsNullOrWhiteSpace(query))
-        {
-            SearchQuery = query;
-            await ExecuteSearchAsync();
-        }
-        else
-        {
-            // Default initial lookup with a popular introductory word
-            SearchQuery = "你好";
-            await ExecuteSearchAsync();
-        }
+        _searchCts?.Cancel();
+        string initial = string.IsNullOrWhiteSpace(query) ? "你好" : query.Trim();
+        _searchQuery = initial;
+        OnPropertyChanged(nameof(SearchQuery));
+        OnPropertyChanged(nameof(ShowInitialPlaceholder));
+        await ExecuteSearchAsync();
     }
 
-    public async Task ExecuteSearchAsync()
+    private void TriggerDebouncedSearch(string query)
+    {
+        _searchCts?.Cancel();
+
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            SearchResults.Clear();
+            SelectedWord = null;
+            HasSearched = false;
+            IsLoading = false;
+            OnPropertyChanged(nameof(HasResults));
+            OnPropertyChanged(nameof(HasNoResults));
+            OnPropertyChanged(nameof(ShowInitialPlaceholder));
+            return;
+        }
+
+        _searchCts = new CancellationTokenSource();
+        var ct = _searchCts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(320, ct);
+                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                {
+                    if (!ct.IsCancellationRequested)
+                    {
+                        await ExecuteSearchAsync(ct);
+                    }
+                });
+            }
+            catch (TaskCanceledException)
+            {
+            }
+        }, ct);
+    }
+
+    public async Task ExecuteSearchAsync(CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(SearchQuery)) return;
 
@@ -173,7 +277,9 @@ public class DictionaryViewModel : ViewModelBase
 
         try
         {
-            var list = await _dictionaryService.LookupAsync(q);
+            var list = await _dictionaryService.LookupAsync(q, ct);
+            if (ct.IsCancellationRequested) return;
+
             SearchResults.Clear();
             foreach (var item in list)
             {
@@ -184,7 +290,6 @@ public class DictionaryViewModel : ViewModelBase
             {
                 SelectWord(SearchResults[0]);
 
-                // Record recent search
                 if (!RecentSearches.Contains(q))
                 {
                     RecentSearches.Insert(0, q);
@@ -196,11 +301,15 @@ public class DictionaryViewModel : ViewModelBase
                 SelectedWord = null;
             }
         }
+        catch (OperationCanceledException)
+        {
+        }
         finally
         {
             IsLoading = false;
             OnPropertyChanged(nameof(HasResults));
             OnPropertyChanged(nameof(HasNoResults));
+            OnPropertyChanged(nameof(ShowInitialPlaceholder));
         }
     }
 
@@ -210,7 +319,7 @@ public class DictionaryViewModel : ViewModelBase
 
         if (IsAutoPlayAudio && !string.IsNullOrWhiteSpace(entry.Simplified))
         {
-            _ = ChineseAudioService.Instance.PlayAsync(entry.Simplified, rate: "+0%");
+            _ = ChineseAudioService.Instance.PlayAsync(entry.Simplified, rate: "+0%", pinyin: entry.Pinyin);
         }
     }
 
@@ -218,7 +327,31 @@ public class DictionaryViewModel : ViewModelBase
     {
         if (SelectedWord != null && !string.IsNullOrWhiteSpace(SelectedWord.Simplified))
         {
-            _ = ChineseAudioService.Instance.PlayAsync(SelectedWord.Simplified, rate: rate);
+            _ = ChineseAudioService.Instance.PlayAsync(SelectedWord.Simplified, rate: rate, pinyin: SelectedWord.Pinyin);
+        }
+    }
+
+    private async Task CopySelectedWordAsync()
+    {
+        if (SelectedWord == null || string.IsNullOrWhiteSpace(SelectedWord.Simplified)) return;
+
+        try
+        {
+            Clipboard.SetText(SelectedWord.Simplified);
+            IsCopied = true;
+
+            _copyFeedbackCts?.Cancel();
+            _copyFeedbackCts = new CancellationTokenSource();
+            var ct = _copyFeedbackCts.Token;
+
+            await Task.Delay(1800, ct);
+            if (!ct.IsCancellationRequested)
+            {
+                IsCopied = false;
+            }
+        }
+        catch
+        {
         }
     }
 }

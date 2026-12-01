@@ -1,0 +1,220 @@
+[
+  {
+    "id": "tone-1-correct-1",
+    "hanzi": "妈",
+    "pinyin": "mā",
+    "read": "妈|mā",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-1-correct-2",
+    "hanzi": "妈",
+    "pinyin": "mā",
+    "read": "妈|mā",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-1-correct-3",
+    "hanzi": "妈",
+    "pinyin": "mā",
+    "read": "妈|mā",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-1-wrong",
+    "hanzi": "妈",
+    "pinyin": "mā",
+    "read": "麻|má",
+    "expected": "tone_mismatch",
+    "syllable": 1
+  },
+  {
+    "id": "tone-2-correct-1",
+    "hanzi": "麻",
+    "pinyin": "má",
+    "read": "麻|má",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-2-correct-2",
+    "hanzi": "麻",
+    "pinyin": "má",
+    "read": "麻|má",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-2-correct-3",
+    "hanzi": "麻",
+    "pinyin": "má",
+    "read": "麻|má",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-2-wrong",
+    "hanzi": "麻",
+    "pinyin": "má",
+    "read": "马|mǎ",
+    "expected": "tone_mismatch",
+    "syllable": 1
+  },
+  {
+    "id": "tone-3-correct-1",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "马|mǎ",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-3-correct-2",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "马|mǎ",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-3-correct-3",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "马|mǎ",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-3-wrong",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "骂|mà",
+    "expected": "tone_mismatch",
+    "syllable": 1
+  },
+  {
+    "id": "tone-4-correct-1",
+    "hanzi": "骂",
+    "pinyin": "mà",
+    "read": "骂|mà",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-4-correct-2",
+    "hanzi": "骂",
+    "pinyin": "mà",
+    "read": "骂|mà",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-4-correct-3",
+    "hanzi": "骂",
+    "pinyin": "mà",
+    "read": "骂|mà",
+    "expected": "correct"
+  },
+  {
+    "id": "tone-4-wrong",
+    "hanzi": "骂",
+    "pinyin": "mà",
+    "read": "妈|mā",
+    "expected": "tone_mismatch",
+    "syllable": 1
+  },
+  {
+    "id": "initial-1",
+    "hanzi": "包",
+    "pinyin": "bāo",
+    "read": "抛|pāo",
+    "expected": "initial",
+    "syllable": 1
+  },
+  {
+    "id": "initial-2",
+    "hanzi": "搭",
+    "pinyin": "dā",
+    "read": "他|tā",
+    "expected": "initial",
+    "syllable": 1
+  },
+  {
+    "id": "final-1",
+    "hanzi": "猫",
+    "pinyin": "māo",
+    "read": "妈|mā",
+    "expected": "final",
+    "syllable": 1
+  },
+  {
+    "id": "sentence-correct-1",
+    "hanzi": "我是学生",
+    "pinyin": "wǒ shì xué sheng",
+    "read": "我是学生",
+    "expected": "correct"
+  },
+  {
+    "id": "sentence-correct-2",
+    "hanzi": "我是学生",
+    "pinyin": "wǒ shì xué sheng",
+    "read": "我是学生",
+    "expected": "correct"
+  },
+  {
+    "id": "sentence-missing",
+    "hanzi": "我是学生",
+    "pinyin": "wǒ shì xué sheng",
+    "read": "我学生",
+    "expected": "missing",
+    "syllable": 2
+  },
+  {
+    "id": "sentence-extra",
+    "hanzi": "我是学生",
+    "pinyin": "wǒ shì xué sheng",
+    "read": "我我是学生",
+    "expected": "extra"
+  },
+  {
+    "id": "silence",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Im lặng trong 2 giây",
+    "expected": "no_speech"
+  },
+  {
+    "id": "quiet",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Đọc mǎ với tín hiệu thu rất nhỏ",
+    "expected": "too_quiet"
+  },
+  {
+    "id": "noise-only",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Chỉ thu tiếng quạt hoặc tiếng nền, không nói",
+    "expected": "noise_only"
+  },
+  {
+    "id": "intermittent-noise",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Chỉ có tiếng gõ hoặc nhiễu ngắt quãng, không nói",
+    "expected": "noise_only"
+  },
+  {
+    "id": "clipped",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Bản đọc được tạo vỡ tiếng bằng cách cắt đỉnh tín hiệu số",
+    "expected": "clipped"
+  },
+  {
+    "id": "noise-with-speech",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Đọc mǎ khi có tiếng quạt nền",
+    "expected": "speech_detected"
+  },
+  {
+    "id": "too-short",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "read": "Một đoạn có tín hiệu nhưng ngắn hơn 0,15 giây",
+    "expected": "too_short"
+  }
+]

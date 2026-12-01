@@ -94,11 +94,8 @@ def contour_fit(contour, tone, speaker_center, speaker_range, allow_half_third):
     return proportion(start - end, 0.7, 4.0)
 
 
-def transcription_tone_fits(contour, model_tone, confidence, center, spread):
-    if contour is None:
-        return {tone: 0.5 + (0.25 if model_tone == tone else 0) for tone in range(1, 6)}
-
-    fits = {tone: contour_fit(contour, tone, center, spread, False) for tone in range(1, 5)}
+def _lexical_tone_fits(contour, center, spread, allow_half_third=False):
+    fits = {tone: contour_fit(contour, tone, center, spread, allow_half_third) for tone in range(1, 5)}
     start, _, middle, late, end = contour
     # Tone 3 can reach a low pitch early and stay there. Tone 4 typically
     # continues falling later into the vowel.
@@ -107,6 +104,35 @@ def transcription_tone_fits(contour, model_tone, confidence, center, spread):
                 * (1 - proportion(abs(late - end), 0.5, 1.5)))
     fits[3] = max(fits[3], low_tail)
     fits[4] *= 1 - 0.65 * low_tail
+    return fits, low_tail
+
+
+def grade_lexical_tone(contour, expected, model_tone, center, spread, allow_half_third):
+    """Return a score only when pitch and the recognized tone support the same judgment."""
+    fits, _ = _lexical_tone_fits(contour, center, spread, allow_half_third)
+    pitch_expected = max(fits[tone] for tone in expected)
+    pitch_alternative = max(fit for tone, fit in fits.items() if tone not in expected)
+
+    if model_tone in expected:
+        if pitch_expected < 0.45 and pitch_alternative >= 0.65:
+            return None, "pitch_conflict"
+        if pitch_expected >= 0.50:
+            return 0.44 + 0.56 * pitch_expected, "close"
+    elif model_tone in fits:
+        pitch_model = fits[model_tone]
+        if pitch_expected >= 0.65 and pitch_expected - pitch_model >= 0.20:
+            return None, "pitch_conflict"
+        if pitch_model >= 0.65 and pitch_model - pitch_expected >= 0.20:
+            score = 0.65 * pitch_expected
+            return score, "different" if score < 0.4 else "partial"
+    return None, "pitch_uncertain"
+
+
+def transcription_tone_fits(contour, model_tone, confidence, center, spread):
+    if contour is None:
+        return {tone: 0.5 + (0.25 if model_tone == tone else 0) for tone in range(1, 6)}
+
+    fits, low_tail = _lexical_tone_fits(contour, center, spread)
     model_weight = 0.42 * confidence * (1 - 0.7 * low_tail)
     return {tone: (1 - model_weight) * fit + model_weight * (model_tone == tone)
             for tone, fit in (fits | {5: 0.5}).items()}

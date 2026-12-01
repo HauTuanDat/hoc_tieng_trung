@@ -1,0 +1,159 @@
+<UserControl x:Class="QuizApp.Views.LessonsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F7F1E6">
+    <UserControl.Resources>
+        <Style x:Key="RoadmapAction" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+            <Setter Property="Background" Value="#FFF7E8" />
+            <Setter Property="Foreground" Value="#153A2D" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="Margin" Value="0,0,8,6" />
+        </Style>
+        <Style x:Key="RoadmapRow" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border Width="1" Background="#A9B49B" IsHitTestVisible="False"
+                                    HorizontalAlignment="Left" Margin="17,0,0,0" />
+                            <Border x:Name="RowSurface" Background="#FFFAF0" BorderBrush="#E6DBCA"
+                                    BorderThickness="1" CornerRadius="11" Margin="39,3,0,4" MinHeight="46"
+                                    Padding="13,7">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowSurface" Property="Background" Value="#F0EDDC" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowSurface" Property="Background" Value="#E2ECD5" />
+                                <Setter TargetName="RowSurface" Property="BorderBrush" Value="#95B28A" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="RowSurface" Property="BorderBrush" Value="#286042" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid MaxWidth="920" Margin="34,21,34,30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <ItemsControl ItemsSource="{Binding Levels}" Margin="0,0,0,15">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding}" CommandParameter="{Binding}"
+                                Command="{Binding DataContext.ChangeLevelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Style="{StaticResource OutlineButton}" Margin="0,0,7,5" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                    <TextBlock Text="{Binding Heading}" FontFamily="Georgia, Segoe UI" FontSize="34"
+                               FontWeight="Bold" Foreground="#103F32" TextWrapping="Wrap" />
+                    <TextBlock Text="Từ vựng HSK cũ và HSK 3.0" Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,4,0,0" Visibility="{Binding IsCombinedHsk, Converter={StaticResource BoolToVisibility}}" />
+                    <Border Background="#4B8058" Height="3" Width="48" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                </StackPanel>
+                <Border Grid.Column="1" Background="#FCF7EA" BorderBrush="#E1D4BE" BorderThickness="1"
+                        CornerRadius="12" Padding="14,10" MaxWidth="306" VerticalAlignment="Center"
+                        Visibility="{Binding HasLessons, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Progress}" FontSize="13" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" Foreground="#173A30" />
+                        <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Height="8"
+                                     Background="#E7DCC6" Foreground="#226447" Margin="0,7,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <TextBlock Text="{Binding Status}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Visibility="{Binding Status, Converter={StaticResource StringToVisibility}}" />
+            <Border CornerRadius="15" Margin="0,0,0,15"
+                    Visibility="{Binding Selected.Title, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
+                <Border.Background>
+                    <ImageBrush ImageSource="{StaticResource LessonRoadmapBanner}" Stretch="UniformToFill" />
+                </Border.Background>
+                <Grid>
+                    <Border Background="#28103B2D" CornerRadius="15" />
+                    <StackPanel Margin="216,18,18,14">
+                        <TextBlock Text="{Binding SelectedCaption}" Foreground="#E5F2E7" FontSize="13" />
+                        <TextBlock Text="{Binding Selected.DisplayTitle}" Foreground="#FFF9EC" FontFamily="Georgia, Segoe UI"
+                                   FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Margin="0,3,0,7" />
+                        <WrapPanel>
+                            <Button Content="Tiếp tục học ›" Command="{Binding VocabularyCommand}" Style="{StaticResource RoadmapAction}" FontWeight="Bold" />
+                            <Button Content="Luyện nghe" Command="{Binding ListeningCommand}" Style="{StaticResource RoadmapAction}" />
+                            <Button Content="Luyện nói AI" Command="{Binding SpeakingCommand}" Style="{StaticResource RoadmapAction}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+        <ListBox Grid.Row="1" ItemsSource="{Binding Lessons}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 PreviewMouseLeftButtonUp="OpenLessonOnClick" KeyDown="OpenLessonOnEnter"
+                 ItemContainerStyle="{StaticResource RoadmapRow}" Background="Transparent" BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="22" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="TimelineDot" Width="15" Height="15" CornerRadius="8"
+                                        BorderBrush="#9A957E" BorderThickness="1.5" Background="#F7F1E6"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-43,0,0,0">
+                                    <TextBlock x:Name="TimelineCheck" Text="✓" Visibility="Collapsed" Foreground="White"
+                                               FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Border Width="26" Height="25" CornerRadius="5" Background="#EDE3D0"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Number}" Foreground="#243A2A"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding DisplayTitle}" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="#24342D" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                <Border x:Name="StatusPill" Grid.Column="2" CornerRadius="12" Padding="9,3" Background="#F0E7D6"
+                                        VerticalAlignment="Center" ToolTip="{Binding Progress}">
+                                    <TextBlock Text="{Binding Status}" Foreground="#254838" FontSize="12" />
+                                </Border>
+                                <TextBlock Grid.Column="3" Text="›" FontSize="20" Foreground="#3F5446"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsComplete}" Value="True">
+                                    <Setter TargetName="TimelineDot" Property="Background" Value="#45784D" />
+                                    <Setter TargetName="TimelineDot" Property="BorderBrush" Value="#45784D" />
+                                    <Setter TargetName="TimelineCheck" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="StatusPill" Property="Background" Value="#E2EDD5" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsInProgress}" Value="True">
+                                    <Setter TargetName="StatusPill" Property="Background" Value="#E2EDD5" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="TimelineDot" Property="BorderBrush" Value="#226447" />
+                                    <Setter TargetName="TimelineDot" Property="BorderThickness" Value="3" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

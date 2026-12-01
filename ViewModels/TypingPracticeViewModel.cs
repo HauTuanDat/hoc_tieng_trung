@@ -376,7 +376,7 @@ public class TypingPracticeViewModel : ViewModelBase
 
         if (IsAutoPlayAudio && !string.IsNullOrWhiteSpace(CurrentVocab?.Word))
         {
-            _ = ChineseAudioService.Instance.PlayAsync(CurrentVocab.Word);
+            _ = ChineseAudioService.Instance.PlayAsync(CurrentVocab.Word, pinyin: CurrentVocab.Pinyin);
         }
     }
 
@@ -536,7 +536,7 @@ public class TypingPracticeViewModel : ViewModelBase
     {
         if (CurrentVocab != null && !string.IsNullOrWhiteSpace(CurrentVocab.Word))
         {
-            _ = ChineseAudioService.Instance.PlayAsync(CurrentVocab.Word);
+            _ = ChineseAudioService.Instance.PlayAsync(CurrentVocab.Word, pinyin: CurrentVocab.Pinyin);
         }
     }
 

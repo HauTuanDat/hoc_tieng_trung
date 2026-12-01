@@ -61,6 +61,19 @@ public class LoginViewModel : ViewModelBase
         SwitchToDesktopModeCommand = new RelayCommand(() => IsMobileMode = false);
         SwitchToMobileModeCommand = new RelayCommand(() => IsMobileMode = true);
         ToggleDeviceModeCommand = new RelayCommand(() => IsMobileMode = !IsMobileMode);
+
+        ForgotPasswordCommand = new RelayCommand(() =>
+        {
+            SuccessMessage = string.Empty;
+            ErrorMessage = "Chức năng khôi phục mật khẩu chưa được kết nối. Vui lòng liên hệ quản trị viên.";
+        });
+
+        SocialLoginCommand = new RelayCommand(param =>
+        {
+            string provider = param?.ToString() ?? "OAuth";
+            SuccessMessage = string.Empty;
+            ErrorMessage = $"Đăng nhập bằng {provider} cần tích hợp OAuth để hoạt động.";
+        });
     }
 
     public bool IsMobileMode
@@ -182,6 +195,8 @@ public class LoginViewModel : ViewModelBase
     public ICommand SwitchToDesktopModeCommand { get; }
     public ICommand SwitchToMobileModeCommand { get; }
     public ICommand ToggleDeviceModeCommand { get; }
+    public ICommand ForgotPasswordCommand { get; }
+    public ICommand SocialLoginCommand { get; }
 
     public async Task ExecuteLoginAsync()
     {
@@ -207,7 +222,6 @@ public class LoginViewModel : ViewModelBase
             if (success && user != null)
             {
                 SuccessMessage = "Đăng nhập thành công! Đang chuyển hướng...";
-                await Task.Delay(300);
                 _onLoginSuccess(user);
             }
             else

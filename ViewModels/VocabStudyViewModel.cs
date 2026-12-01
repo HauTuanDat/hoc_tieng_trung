@@ -12,9 +12,11 @@ namespace QuizApp.ViewModels;
 public class LessonItem : ViewModelBase
 {
     private bool _isSelected;
-    private string _progressText = "0/15";
+    private string _progressText = string.Empty;
 
     public int LessonNumber { get; set; }
+    public int FirstWordIndex { get; init; }
+    public int WordCount { get; init; }
     public string Title { get; set; } = "";
     public string ProgressText
     {
@@ -88,8 +90,11 @@ public class VocabStudyViewModel : ViewModelBase
 
     private List<ChineseVocabulary> _vocabList = new();
     private int _vocabIndex = 0;
+    private int _loadVersion;
+    private string _studyStatus = string.Empty;
 
-    public VocabStudyViewModel(IHskService hskService, IDatabaseService databaseService, Action onBack, string initialLevel = "HSK 1")
+    public VocabStudyViewModel(IHskService hskService, IDatabaseService databaseService, Action onBack,
+        string initialLevel = "HSK 1", int initialLesson = 1, int? initialWordId = null, bool startQuiz = false)
     {
         _hskService = hskService;
         _databaseService = databaseService;
@@ -100,42 +105,22 @@ public class VocabStudyViewModel : ViewModelBase
         Lessons = new ObservableCollection<LessonItem>();
         Options = new ObservableCollection<VocabOptionItem>();
 
-        PopulateLessonsForLevel(_currentLevel);
-
         SelectLevelCommand = new RelayCommand(param =>
         {
             string lvl = param as string ?? "HSK 1";
-            CurrentLevel = lvl;
-            PopulateLessonsForLevel(lvl);
-            _ = LoadVocabAsync();
+            _ = LoadVocabAsync(lvl);
         });
 
         SelectLessonCommand = new RelayCommand(param =>
         {
             if (param is LessonItem lesson && !lesson.IsLocked)
             {
-                foreach (var l in Lessons) l.IsSelected = false;
-                lesson.IsSelected = true;
-                CurrentLessonNumber = lesson.LessonNumber;
-                LessonHeaderTitle = $"{CurrentLevel} - {lesson.Title}";
-
-                // Start from the beginning word of this lesson
-                _vocabIndex = (lesson.LessonNumber - 1) * 15;
-                if (_vocabList.Count > 0 && _vocabIndex >= _vocabList.Count)
-                {
-                    _vocabIndex = _vocabIndex % _vocabList.Count;
-                }
-                DisplayCurrentVocab();
+                DisplayWordAt(lesson.FirstWordIndex);
             }
         });
 
-        PlayWordAudioCommand = new RelayCommand(async () =>
-        {
-            if (!string.IsNullOrWhiteSpace(CurrentWord))
-            {
-                await _audioService.PlayAsync(CurrentWord);
-            }
-        });
+        PlayWordAudioCommand = new RelayCommand(async () => await PlayWordAsync());
+        PlaySlowWordAudioCommand = new RelayCommand(async () => await PlayWordAsync(ChineseAudioService.SlowRate));
 
         PlayExampleAudioCommand = new RelayCommand(async () =>
         {
@@ -153,10 +138,13 @@ public class VocabStudyViewModel : ViewModelBase
             }
         });
 
-        NextWordCommand = new RelayCommand(NextWord);
+        PreviousWordCommand = new RelayCommand(() => DisplayWordAt(_vocabIndex - 1), () => _vocabIndex > 0 && _vocabList.Count > 0);
+        ShowQuizCommand = new RelayCommand(() => IsQuizVisible = true, () => _vocabList.Count > 0);
+        ShowStudyCardCommand = new RelayCommand(() => IsQuizVisible = false);
+        NextWordCommand = new RelayCommand(NextWord, () => _vocabList.Count > 0);
         BackCommand = new RelayCommand(_onBack);
 
-        _ = LoadVocabAsync();
+        _ = LoadVocabAsync(initialLevel, initialLesson, initialWordId, startQuiz);
     }
 
     public string CurrentLevel
@@ -269,100 +257,138 @@ public class VocabStudyViewModel : ViewModelBase
 
     public ObservableCollection<LessonItem> Lessons { get; }
     public ObservableCollection<VocabOptionItem> Options { get; }
+    internal Task PendingProgress { get; private set; } = Task.CompletedTask;
+
+    public string StudyStatus
+    {
+        get => _studyStatus;
+        private set => SetProperty(ref _studyStatus, value);
+    }
 
     public ICommand SelectLevelCommand { get; }
     public ICommand SelectLessonCommand { get; }
+    private async Task PlayWordAsync(string? rate = null)
+    {
+        if (!SoundService.Instance.IsMuted)
+            await _audioService.PlayAsync(CurrentWord, rate: rate, pinyin: CurrentPinyin);
+    }
+
     public ICommand PlayWordAudioCommand { get; }
+    public ICommand PlaySlowWordAudioCommand { get; }
     public ICommand PlayExampleAudioCommand { get; }
     public ICommand SelectOptionCommand { get; }
     public ICommand NextWordCommand { get; }
+    public ICommand PreviousWordCommand { get; }
+    public ICommand ShowQuizCommand { get; }
+    public ICommand ShowStudyCardCommand { get; }
+
+    private bool _isQuizVisible;
+    public bool IsQuizVisible
+    {
+        get => _isQuizVisible;
+        private set => SetProperty(ref _isQuizVisible, value);
+    }
+
+    private VocabularyIllustration? _illustration;
+    public VocabularyIllustration? Illustration
+    {
+        get => _illustration;
+        private set => SetProperty(ref _illustration, value);
+    }
     public ICommand BackCommand { get; }
 
-    private void PopulateLessonsForLevel(string level)
+    private void PopulateLessons(IEnumerable<VocabularyLesson> units)
     {
         Lessons.Clear();
-        var topics = GetTopicsForLevel(level);
-        for (int i = 0; i < topics.Length; i++)
+        int start = 0;
+        foreach (var unit in units)
         {
-            int num = i + 1;
             Lessons.Add(new LessonItem
             {
-                LessonNumber = num,
-                Title = $"Bài {num}: {topics[i]}",
-                ProgressText = "0/15",
-                IsSelected = num == 1,
-                IsLocked = false
+                LessonNumber = Lessons.Count + 1,
+                Title = unit.Title,
+                FirstWordIndex = start,
+                WordCount = unit.Words.Length,
+                ProgressText = $"{unit.Words.Count(HasPracticed)}/{unit.Words.Length}"
             });
+            start += unit.Words.Length;
         }
+    }
+
+    internal static bool HasPracticed(ChineseVocabulary word) => word.IsMastered || word.PracticeCount > 0;
+
+    private async Task LoadVocabAsync(string level, int lesson = 1, int? wordId = null, bool startQuiz = false)
+    {
+        level = Hsk30Catalog.StudyLevel(level);
+        int version = ++_loadVersion;
+        CurrentLevel = level;
         CurrentLessonNumber = 1;
-        var first = Lessons.FirstOrDefault();
-        if (first != null)
-        {
-            LessonHeaderTitle = $"{CurrentLevel} - {first.Title}";
-        }
-    }
-
-    private string[] GetTopicsForLevel(string level)
-    {
-        return level switch
-        {
-            "HSK 1" => new[] { "Chào hỏi, xưng hô", "Gia đình, bạn bè", "Số đếm, thời gian", "Ăn uống, mua sắm", "Hoạt động thường nhật", "Phương hướng, vị trí" },
-            "HSK 2" => new[] { "Sức khỏe, sinh hoạt", "Công việc, học tập", "Du lịch, giao thông", "Thời tiết, mùa màng", "Cảm xúc, tính cách", "Sở thích, thể thao" },
-            "HSK 3" => new[] { "Giao tiếp công sở", "Môi trường, tự nhiên", "Xã hội, văn hóa", "Kế hoạch, mục tiêu", "Biểu đạt, thảo luận", "Thành tựu cuộc sống" },
-            "HSK 4" => new[] { "Đời sống, xã hội", "Khoa học, công nghệ", "Nghệ thuật, du lịch", "Kinh tế, việc làm", "Tâm lý, sức khỏe", "Thành ngữ, văn phong" },
-            "HSK 5" => new[] { "Thời sự, chính luận", "Đàm phán, thương mại", "Văn học, triết lý", "Môi trường sinh thái", "Khoa học vũ trụ", "Diễn thuyết cao cấp" },
-            "HSK 6" => new[] { "Văn ngôn, điển cố", "Báo cáo học thuật", "Ngôn ngữ chuyên sâu", "Văn hóa Trung Hoa", "Bình luận thời cuộc", "Đỉnh cao HSK" },
-            "Công xưởng" => new[] { "Dây chuyền, thiết bị", "Quy trình sản xuất", "An toàn lao động", "Kiểm tra chất lượng (QC)", "Bảo trì máy móc", "Bàn giao ca kíp" },
-            "Kế toán" => new[] { "Hóa đơn, chứng từ", "Khai báo thuế, sổ sách", "Báo cáo tài chính", "Tiền lương, chi phí", "Công nợ, thanh toán", "Kiểm toán ngân hàng" },
-            "Xuất nhập khẩu" => new[] { "Logistics, vận tải", "Hải quan, thông quan", "Hợp đồng thương mại", "Thanh toán quốc tế L/C", "Đóng gói, lưu kho", "Bảo hiểm, khiếu nại" },
-            _ => new[] { "Từ vựng cơ bản", "Hội thoại hàng ngày", "Giao tiếp nâng cao", "Ứng dụng thực tế", "Kỹ năng chuyên sâu", "Tổng hợp phản xạ" }
-        };
-    }
-
-    private async Task LoadVocabAsync()
-    {
+        LessonHeaderTitle = level;
+        StudyStatus = "Đang tải từ vựng…";
+        _vocabList = [];
+        Lessons.Clear();
+        Options.Clear();
+        IsQuizVisible = false;
+        Illustration = null;
+        CurrentWord = CurrentPinyin = CurrentMeaning = ExampleHanzi = ExamplePinyin = ExampleMeaning = string.Empty;
+        QuestionPrompt = QuestionNumberText = ProgressStepText = string.Empty;
+        ProgressStepValue = 0;
+        HasAnswered = false;
+        CommandManager.InvalidateRequerySuggested();
         try
         {
-            var list = await _hskService.GetVocabulariesAsync(CurrentLevel, limit: 120);
-            if (list.Count > 0)
+            var units = await _hskService.GetStudyLessonsAsync(level);
+            if (version != _loadVersion) return;
+            if (units.Length == 0)
             {
-                _vocabList = list;
-                _vocabIndex = (CurrentLessonNumber - 1) * 15;
-                if (_vocabIndex >= _vocabList.Count)
-                {
-                    _vocabIndex = _vocabIndex % _vocabList.Count;
-                }
-                DisplayCurrentVocab();
+                StudyStatus = $"Chưa có từ vựng cho {level}.";
+                return;
             }
+
+            _vocabList = units.SelectMany(unit => unit.Words).ToList();
+            PopulateLessons(units);
+            int wordIndex = wordId is int id ? _vocabList.FindIndex(word => word.Id == id) : -1;
+            int firstWordOfLesson = Lessons[Math.Clamp(lesson, 1, Lessons.Count) - 1].FirstWordIndex;
+            DisplayWordAt(wordIndex >= 0 ? wordIndex : firstWordOfLesson);
+            IsQuizVisible = startQuiz;
+            StudyStatus = string.Empty;
         }
-        catch
+        catch (Exception ex)
         {
-            // fallback defaults
+            System.Diagnostics.Debug.WriteLine(ex);
+            if (version == _loadVersion) StudyStatus = $"Không tải được từ vựng cho {level}.";
+        }
+        finally
+        {
+            if (version == _loadVersion) CommandManager.InvalidateRequerySuggested();
         }
     }
 
-    private void DisplayCurrentVocab()
+    private void DisplayWordAt(int index)
     {
-        if (_vocabList.Count == 0) return;
+        if (index < 0 || index >= _vocabList.Count) return;
 
-        var vocab = _vocabList[_vocabIndex % _vocabList.Count];
+        _vocabIndex = index;
+        IsQuizVisible = false;
+        var currentLesson = Lessons.Last(lesson => lesson.FirstWordIndex <= index);
+        CurrentLessonNumber = currentLesson.LessonNumber;
+        foreach (var lesson in Lessons) lesson.IsSelected = lesson.LessonNumber == CurrentLessonNumber;
+        LessonHeaderTitle = $"{CurrentLevel} - {currentLesson.Title}";
+
+        var vocab = _vocabList[index];
         CurrentWord = vocab.Word;
         CurrentPinyin = vocab.Pinyin;
         CurrentMeaning = vocab.Meaning;
-        ExampleHanzi = string.IsNullOrWhiteSpace(vocab.ExampleHanzi) ? $"{vocab.Word}是很好。" : vocab.ExampleHanzi;
-        ExamplePinyin = string.IsNullOrWhiteSpace(vocab.ExamplePinyin) ? $"{vocab.Pinyin} shì hěn hǎo." : vocab.ExamplePinyin;
-        ExampleMeaning = string.IsNullOrWhiteSpace(vocab.ExampleMeaning) ? $"{vocab.Meaning} rất tốt." : vocab.ExampleMeaning;
+        Illustration = VocabularyImages.Load(vocab);
+        CommandManager.InvalidateRequerySuggested();
+        ExampleHanzi = vocab.ExampleHanzi ?? string.Empty;
+        ExamplePinyin = vocab.ExamplePinyin ?? string.Empty;
+        ExampleMeaning = vocab.ExampleMeaning ?? string.Empty;
 
-        int step = (_vocabIndex % 15) + 1;
-        ProgressStepText = $"{step} / 15";
-        ProgressStepValue = step * 100.0 / 15.0;
-
-        // Update active lesson progress text
-        var curLesson = Lessons.FirstOrDefault(l => l.LessonNumber == CurrentLessonNumber);
-        if (curLesson != null)
-        {
-            curLesson.ProgressText = $"{step}/15";
-        }
+        int step = index - currentLesson.FirstWordIndex + 1;
+        int countInLesson = currentLesson.WordCount;
+        ProgressStepText = $"{step} / {countInLesson}";
+        ProgressStepValue = step * 100.0 / countInLesson;
 
         QuestionPrompt = $"Chọn nghĩa đúng của từ \"{vocab.Word}\"";
         QuestionNumberText = $"Câu {((step - 1) % 4) + 1} / 4";
@@ -376,19 +402,18 @@ public class VocabStudyViewModel : ViewModelBase
         var optionsList = new List<string> { vocab.Meaning };
         var random = new Random();
         var otherMeanings = _vocabList
-            .Where(v => v.Word != vocab.Word && !string.IsNullOrWhiteSpace(v.Meaning))
+            .Where(v => v.Word != vocab.Word && !string.IsNullOrWhiteSpace(v.Meaning)
+                && !v.Meaning.Equals(vocab.Meaning, StringComparison.OrdinalIgnoreCase))
             .Select(v => v.Meaning)
-            .Distinct()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(_ => random.Next())
             .Take(3)
             .ToList();
 
-        while (otherMeanings.Count < 3)
-        {
-            otherMeanings.Add(otherMeanings.Count == 0 ? "Ăn, uống" : (otherMeanings.Count == 1 ? "Đi, đến" : "Làm việc"));
-        }
-
-        optionsList.AddRange(otherMeanings);
+        var fallbackMeanings = new[] { "Ăn, uống", "Đi, đến", "Làm việc", "Nghỉ ngơi" };
+        optionsList.AddRange(otherMeanings.Concat(fallbackMeanings)
+            .Where(meaning => !meaning.Equals(vocab.Meaning, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Take(3));
         optionsList = optionsList.OrderBy(_ => random.Next()).ToList();
 
         Options.Clear();
@@ -422,7 +447,8 @@ public class VocabStudyViewModel : ViewModelBase
 
             if (_vocabList.Count > _vocabIndex)
             {
-                _ = _hskService.MarkMasteredAsync(_vocabList[_vocabIndex].Id, true);
+                Task save = _hskService.MarkMasteredAsync(_vocabList[_vocabIndex].Id, true);
+                PendingProgress = PendingProgress.IsCompleted ? save : Task.WhenAll(PendingProgress, save);
             }
         }
         else
@@ -441,8 +467,7 @@ public class VocabStudyViewModel : ViewModelBase
     {
         if (_vocabList.Count > 0)
         {
-            _vocabIndex++;
-            DisplayCurrentVocab();
+            DisplayWordAt((_vocabIndex + 1) % _vocabList.Count);
         }
     }
 }

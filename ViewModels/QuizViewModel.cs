@@ -346,7 +346,7 @@ public class QuizViewModel : ViewModelBase
 
         if (_mode == "HanziToMeaning" && CurrentQuestion != null && !string.IsNullOrWhiteSpace(CurrentQuestion.Prompt))
         {
-            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.Prompt);
+            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.Prompt, pinyin: CurrentQuestion.AudioPinyin);
         }
     }
 
@@ -355,7 +355,7 @@ public class QuizViewModel : ViewModelBase
         if (CurrentQuestion == null) return;
         if (_mode == "HanziToMeaning")
         {
-            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.Prompt);
+            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.Prompt, pinyin: CurrentQuestion.AudioPinyin);
         }
         else
         {
@@ -363,7 +363,7 @@ public class QuizViewModel : ViewModelBase
             string correctWord = CurrentQuestion.GetOptionText(correctLetter);
             if (!string.IsNullOrWhiteSpace(correctWord))
             {
-                _ = ChineseAudioService.Instance.PlayAsync(correctWord);
+                _ = ChineseAudioService.Instance.PlayAsync(correctWord, pinyin: CurrentQuestion.AudioPinyin);
             }
         }
     }

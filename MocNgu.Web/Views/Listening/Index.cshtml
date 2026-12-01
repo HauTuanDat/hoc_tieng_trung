@@ -1,0 +1,58 @@
+@model ListeningScreen
+@{
+    ViewData["Title"] = "Luyện nghe";
+}
+<header class="study-head">
+    <h1>Luyện nghe</h1>
+</header>
+<nav class="study-actions" aria-label="Bài luyện nghe">
+    @for (int index = 0; index < QuizApp.Models.ListeningCatalog.Lessons.Count; index++)
+    {
+        <a asp-action="Index" asp-route-lesson="@index" aria-current="@(index == Model.Selected ? "page" : null)">
+            @QuizApp.Models.ListeningCatalog.Lessons[index].Title
+        </a>
+    }
+</nav>
+<section class="paper listening-card">
+    <h2>@Model.Lesson.Title</h2>
+    <div class="listening-player">
+        <button type="button" data-speak="@Model.Lesson.Dialogue">Nghe hội thoại</button>
+        <p class="audio-status" role="status"></p>
+    </div>
+    @if (Model.Answers is { } answers)
+    {
+        int correct = Model.Lesson.Questions.Where((question, index) => answers[index] == question.Correct).Count();
+        <p class="answer-note" role="status">Bạn trả lời đúng @correct/@answers.Length câu.</p>
+        <ol>
+            @foreach (var question in Model.Lesson.Questions)
+            {
+                <li>@question.Prompt <strong>@question.Options[question.Correct]</strong></li>
+            }
+        </ol>
+        <details>
+            <summary>Lời thoại và bản dịch</summary>
+            <p lang="zh-Hans">@Model.Lesson.Dialogue</p>
+            <p class="transcript">@Model.Lesson.Translation</p>
+        </details>
+        <a asp-action="Index" asp-route-lesson="@Model.Selected">Làm lại bài</a>
+    }
+    else
+    {
+        <form asp-action="Check" method="post" class="meaning-quiz">
+            <input type="hidden" name="lesson" value="@Model.Selected" />
+            @for (int index = 0; index < Model.Lesson.Questions.Length; index++)
+            {
+                var question = Model.Lesson.Questions[index];
+                <fieldset>
+                    <legend>@question.Prompt</legend>
+                    @for (int answer = 0; answer < question.Options.Length; answer++)
+                    {
+                        <label><input type="radio" name="answers[@index]" value="@answer" required /> @question.Options[answer]</label>
+                    }
+                </fieldset>
+            }
+            <button type="submit">Kiểm tra</button>
+        </form>
+    }
+</section>
+<script src="~/study-audio.js" asp-append-version="true" defer></script>

@@ -16,6 +16,7 @@ public class Question
     public string CorrectAnswer { get; set; } = "A"; // "A", "B", "C", "D"
     public string? ExplanationAfterAnswer { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+    internal string? AudioPinyin { get; init; }
 
     public string GetOptionText(string optionKey)
     {

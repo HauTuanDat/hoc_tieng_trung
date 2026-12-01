@@ -1,0 +1,93 @@
+<UserControl x:Class="QuizApp.Views.LessonVocabularyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:QuizApp.Views"
+             Background="#F7F1E6">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="900" Margin="32,24">
+            <Button Content="← Bài học" Command="{Binding BackCommand}" Style="{StaticResource OutlineButton}" HorizontalAlignment="Left" />
+            <TextBlock Text="{Binding Title}" FontFamily="Georgia, Segoe UI" FontSize="31" FontWeight="Bold" Foreground="#103F32" Margin="0,13,0,12" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,0,0,12">
+                <Border Background="#10533E" CornerRadius="12" Padding="16,8" Margin="0,0,8,6">
+                    <TextBlock Text="Từ vựng" FontWeight="Bold" Foreground="White" />
+                </Border>
+                <Button Content="Luyện nghe" Command="{Binding ListeningCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,6" />
+                <Button Content="Luyện nói AI" Command="{Binding SpeakingCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,6" />
+            </WrapPanel>
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Position}" FontWeight="Bold" Foreground="#19583E" VerticalAlignment="Center" Margin="10,0,0,0" />
+                <ComboBox ItemsSource="{Binding Words}" SelectedItem="{Binding Selected, Mode=TwoWay}" MinHeight="34"
+                          AutomationProperties.Name="Danh sách từ trong bài">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <Run Text="{Binding Word, Mode=OneWay}" /> <Run Text=" · " />
+                                <Run Text="{Binding Pinyin, Mode=OneWay}" /> <Run Text=" · " />
+                                <Run Text="{Binding Meaning, Mode=OneWay}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </DockPanel>
+            <ProgressBar Value="{Binding PositionPercent, Mode=OneWay}" Maximum="100" Height="7" Foreground="#236346" Background="#DFE8D6" Margin="0,0,0,13" />
+            <Border BorderBrush="#DCD2C0" BorderThickness="1" Background="#FFFBF2" CornerRadius="20" Padding="18,20">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <Grid Margin="0,0,14,0" MinHeight="215">
+                        <ContentControl Content="{Binding Illustration}" VerticalAlignment="Center">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate>
+                                    <views:VocabularyIllustrationView />
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                            <ContentControl.Style>
+                                <Style TargetType="ContentControl">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Illustration}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                        </ContentControl>
+                        <TextBlock Text="Chưa có hình minh họa" VerticalAlignment="Center"
+                                   TextAlignment="Center" TextWrapping="Wrap" Foreground="#557064">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Illustration}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <Border Grid.Column="1" BorderBrush="#DCD2C0" BorderThickness="1,0,0,0" Padding="16,0,0,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Selected.Word}" FontSize="42" FontWeight="Bold"
+                                       Foreground="#103F32" TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Selected.Pinyin}" FontSize="22" Foreground="#236346"
+                                       TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding Selected.Meaning}" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="#103F32" TextAlignment="Center" TextWrapping="Wrap"
+                                       Margin="0,8,0,0" />
+                            <WrapPanel HorizontalAlignment="Center" Margin="0,14,0,0">
+                                <Button Content="Đọc bình thường" Command="{Binding PlayCommand}"
+                                        Style="{StaticResource OutlineButton}" Margin="0,0,8,4" />
+                                <Button Content="Đọc chậm · 0,7×" Command="{Binding PlaySlowCommand}"
+                                        Style="{StaticResource OutlineButton}" Margin="0,0,0,4" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+            <DockPanel Margin="0,15,0,0" LastChildFill="False">
+                <Button DockPanel.Dock="Left" Content="← Từ trước" Command="{Binding PreviousCommand}" Style="{StaticResource OutlineButton}" />
+                <Button DockPanel.Dock="Right" Content="Từ tiếp theo →" Command="{Binding NextCommand}" Style="{StaticResource PrimaryButton}" />
+                <Button DockPanel.Dock="Right" Content="Kiểm tra nghĩa" Command="{Binding QuizCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,0" />
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

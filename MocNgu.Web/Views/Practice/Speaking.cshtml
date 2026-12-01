@@ -1,0 +1,39 @@
+@model SpeakingScreen
+@{ ViewData["Title"] = "Luyện nói"; }
+<h1>Luyện nói</h1>
+<form asp-action="Speaking" method="get" class="study-actions">
+    <label>Cấp HSK <input type="number" name="level" min="1" max="6" value="@Model.Lesson.Level" required /></label>
+    <label>Bài <input type="number" name="page" min="1" max="@Model.Lesson.LastPage" value="@Model.Lesson.Page" required /></label>
+    <button>Tải bài</button>
+</form>
+@if (Model.Current is { } word)
+{
+    <nav class="study-actions" aria-label="Chọn từ">
+        @foreach (var item in Model.Lesson.Words)
+        {
+            <a asp-action="Speaking" asp-route-level="@Model.Lesson.Level" asp-route-page="@Model.Lesson.Page"
+               asp-route-wordId="@item.Id" aria-current="@(item.Id == word.Id ? "page" : null)">@item.Hanzi</a>
+        }
+    </nav>
+    <section class="paper listening-card">
+        <div class="flashcard-word">
+            <h2 lang="zh-Hans">@word.Hanzi</h2>
+            <p class="pinyin">@word.Pinyin</p>
+            <button type="button" class="secondary" data-speak="@word.Hanzi">Nghe mẫu</button>
+            <p class="audio-status" role="status"></p>
+        </div>
+        <p>@word.Meaning</p>
+        <form id="speaking-form" asp-action="Assess" method="post" data-worklet="@Url.Content("~/mic-capture.js")">
+            <input type="hidden" name="level" value="@Model.Lesson.Level" />
+            <input type="hidden" name="page" value="@Model.Lesson.Page" />
+            <input type="hidden" name="wordId" value="@word.Id" />
+            <button type="button" id="record">Bắt đầu thu</button>
+            <button type="button" id="stop" class="secondary" disabled>Dừng và chấm</button>
+        </form>
+        <p id="speaking-status" role="status">Bản thu tối đa 30 giây và được xóa sau khi xử lý.</p>
+        <ul id="speaking-result"></ul>
+    </section>
+    <script src="~/study-audio.js" asp-append-version="true" defer></script>
+    <script src="~/speaking.js" asp-append-version="true" defer></script>
+}
+else { <p>Bài này chưa có từ vựng.</p> }

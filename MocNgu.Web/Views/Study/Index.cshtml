@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Khóa học HSK";
+    string[] topics = ["Khởi đầu", "Giao tiếp cơ bản", "Hội thoại hằng ngày", "Mở rộng chủ đề", "Đọc hiểu", "Từ vựng nâng cao"];
+}
+<h1>Khóa học HSK</h1>
+<p class="intro">Chọn cấp độ để học từ vựng và đánh dấu những từ bạn đã nhớ.</p>
+<div class="courses">
+    @for (int i = 1; i <= topics.Length; i++)
+    {
+        <a class="paper course" asp-action="Lesson" asp-route-level="@i">
+            <strong>HSK @i</strong>
+            <span>@topics[i - 1]</span>
+        </a>
+    }
+</div>

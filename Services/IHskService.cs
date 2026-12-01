@@ -5,8 +5,11 @@ namespace QuizApp.Services;
 public interface IHskService
 {
     Task<int> ImportFromExcelAsync(string filePath, IProgress<(int Current, int Total, string Status)>? progress = null);
-    Task<List<HskLevelProgress>> GetLevelProgressListAsync();
-    Task<List<ChineseVocabulary>> GetVocabulariesAsync(string? level = null, string? searchQuery = null, int limit = 5000);
+    Task<List<HskLevelProgress>> GetLevelProgressListAsync(bool throwOnError = false);
+    Task<int> GetOverallStudyProgressAsync();
+    Task<VocabularyLesson[]> GetStudyLessonsAsync(string level);
+    Task<List<ChineseVocabulary>> GetVocabulariesAsync(string? level = null, string? searchQuery = null, int limit = 5000,
+        bool throwOnError = false);
     Task<List<ChineseVocabulary>> GetLearnedVocabulariesAsync(string level, string? searchQuery = null);
     Task<int> GetTotalVocabCountAsync();
     Task<int> GetLearnedCountByLevelAsync(string level);
@@ -23,4 +26,6 @@ public interface IHskService
     Task<(string TypedWord, string? TypedSentence)?> GetLastTypedRecordAsync(int vocabId);
     Task<List<ChineseVocabulary>> GetVocabulariesForTypingAsync(string level, string filterMode = "ALL", int limit = 5000);
     Task<List<SentenceScrambleQuestion>> GetSentenceScrambleBatchAsync(string level, int count = 10);
+    Task<ChineseVocabulary?> AddVocabularyAsync(string word, string pinyin, string meaning, string level = "Cá nhân");
+    Task<bool> DeleteVocabularyAsync(int id);
 }

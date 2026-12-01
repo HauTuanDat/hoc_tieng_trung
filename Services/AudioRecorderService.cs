@@ -9,16 +9,19 @@ namespace QuizApp.Services;
 public class AudioRecorderService : IAudioRecorderService
 {
     private static readonly WaveFormat Format = new(16000, 16, 1);
-    private static readonly int CaptureLimit = 30 * Format.AverageBytesPerSecond + Format.BlockAlign;
+    private static readonly int CaptureLimit = 30 * Format.AverageBytesPerSecond;
     private RecordingSession? _session;
     private MediaPlayer? _player;
+    private Task? _finishing;
 
-    public bool IsRecording => _session is not null;
+    public bool IsRecording => _session is { } session && !session.Stopped.Task.IsCompleted;
+    public bool IsCaptureBusy => _session is not null || _finishing is { IsCompleted: false };
     public double InputLevel => _session?.InputLevel ?? 0;
 
     public void StartRecording()
     {
-        if (IsRecording) throw new InvalidOperationException("Đang thu âm.");
+        if (IsCaptureBusy)
+            throw new InvalidOperationException("Microphone đang hoàn tất bản thu trước.");
 
         var builder = new WasapiRecorderBuilder().WithFormat(Format).WithBufferLength(30);
         try
@@ -36,7 +39,17 @@ public class AudioRecorderService : IAudioRecorderService
     {
         var session = _session ?? throw new InvalidOperationException("Chưa bắt đầu thu âm.");
         _session = null;
-        await FinishRecordingAsync(session, keep: true);
+        var finishing = FinishRecordingAsync(session, keep: true);
+        _finishing = finishing;
+        try
+        {
+            await finishing.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (TimeoutException)
+        {
+            _ = DiscardAfterFinishAsync(finishing, session.Path);
+            throw;
+        }
         return session.Path;
     }
 
@@ -44,7 +57,7 @@ public class AudioRecorderService : IAudioRecorderService
     {
         if (_session is not RecordingSession session) return;
         _session = null;
-        _ = FinishRecordingAsync(session, keep: false);
+        _finishing = FinishRecordingAsync(session, keep: false);
     }
 
     private static RecordingSession OpenSession(WasapiRecorder capture)
@@ -95,7 +108,7 @@ public class AudioRecorderService : IAudioRecorderService
                 session.Writer.Dispose();
             }
 
-            if (keep && await session.Stopped.Task is Exception error)
+            if (keep && await session.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(3)) is Exception error)
             {
                 throw new IOException("Thiết bị đã dừng thu âm.", error);
             }
@@ -107,6 +120,13 @@ public class AudioRecorderService : IAudioRecorderService
             Debug.WriteLine(ex);
         }
         if (!keep) TryDelete(session.Path);
+    }
+
+    private static async Task DiscardAfterFinishAsync(Task finishing, string path)
+    {
+        try { await finishing; }
+        catch (Exception ex) { Debug.WriteLine(ex); }
+        finally { TryDelete(path); }
     }
 
     private sealed record RecordingSession(WasapiRecorder Capture, WaveFileWriter Writer, string Path)

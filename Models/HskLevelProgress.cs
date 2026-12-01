@@ -16,6 +16,7 @@ public class HskLevelProgress
     public string GradientEnd { get; set; } = "#EE3124";
     public int TotalWords { get; set; }
     public int MasteredWords { get; set; }
+    public int StudyLessonCount { get; set; }
 
     public Brush BackgroundBrush
     {

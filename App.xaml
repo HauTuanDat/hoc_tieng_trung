@@ -18,6 +18,8 @@
             <converters:StringNullOrEmptyToVisibilityConverter x:Key="StringToVisibility" />
             <converters:StringNullOrEmptyToVisibilityConverter x:Key="InverseStringToVisibility" Invert="True" />
             <converters:EqualityToBooleanConverter x:Key="EqualityConverter" />
+            <BitmapImage x:Key="LessonRoadmapBanner" UriSource="/QuizApp;component/Assets/lesson-roadmap-banner.png"
+                         DecodePixelWidth="960" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

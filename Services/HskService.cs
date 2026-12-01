@@ -60,7 +60,7 @@ public class HskService : IHskService
         }
     }
 
-    public async Task<List<HskLevelProgress>> GetLevelProgressListAsync()
+    public Task<List<HskLevelProgress>> GetLevelProgressListAsync(bool throwOnError = false) => Task.Run(async () =>
     {
         var meta = new List<HskLevelProgress>
         {
@@ -77,52 +77,86 @@ public class HskService : IHskService
 
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = @"
-            SELECT Level, COUNT(*) AS Total, SUM(CASE WHEN (IsMastered = 1 OR PracticeCount > 0) THEN 1 ELSE 0 END) AS Mastered
-            FROM ChineseVocabularies
-            GROUP BY Level";
-
-            await using var cmd = new SqlCommand(sql, conn);
-            await using var reader = await cmd.ExecuteReaderAsync();
-
-            var stats = new Dictionary<string, (int Total, int Mastered)>(StringComparer.OrdinalIgnoreCase);
-            while (await reader.ReadAsync())
-            {
-                string lvl = reader.GetString(0);
-                int total = reader.GetInt32(1);
-                int mastered = reader.GetInt32(2);
-                stats[lvl] = (total, mastered);
-            }
-
+            var allWords = await ReadVocabulariesAsync(null, null, null, int.MaxValue, true, importHsk30: true);
+            var byLevel = allWords.ToLookup(word => Hsk30Catalog.StudyLevel(word.Level), StringComparer.OrdinalIgnoreCase);
             foreach (var item in meta)
             {
-                if (stats.TryGetValue(item.LevelName, out var st))
-                {
-                    item.TotalWords = st.Total;
-                    item.MasteredWords = st.Mastered;
-                }
+                var words = Hsk30Lessons.MergeWords(item.LevelName, byLevel[item.LevelName].ToList());
+                item.TotalWords = words.Count;
+                item.MasteredWords = words.Count(word => word.IsMastered || word.PracticeCount > 0);
+                item.StudyLessonCount = Hsk30Lessons.Build(item.LevelName, words).Length;
             }
         }
-        catch
+        catch when (!throwOnError)
         {
             // Return defaults if connection issue
         }
 
         return meta;
+    });
+
+    public async Task<int> GetOverallStudyProgressAsync()
+    {
+        var words = await ReadVocabulariesAsync(null, null, null, int.MaxValue, true,
+            importHsk30: true, progressOnly: true).ConfigureAwait(false);
+        int total = 0;
+        int practiced = 0;
+        foreach (var level in words.GroupBy(word => Hsk30Catalog.StudyLevel(word.Level), StringComparer.OrdinalIgnoreCase))
+        {
+            if (Hsk30Catalog.SourceLevelFor(level.Key.ToUpperInvariant()) is not null)
+            {
+                foreach (var reading in Hsk30Lessons.GroupWords(level))
+                {
+                    total++;
+                    if (reading.Any(word => word.IsMastered || word.PracticeCount > 0)) practiced++;
+                }
+            }
+            else if (level.Key.Equals("Công xưởng", StringComparison.OrdinalIgnoreCase)
+                || level.Key.Equals("Kế toán", StringComparison.OrdinalIgnoreCase)
+                || level.Key.Equals("Xuất nhập khẩu", StringComparison.OrdinalIgnoreCase))
+            {
+                total += level.Count();
+                practiced += level.Count(word => word.IsMastered || word.PracticeCount > 0);
+            }
+        }
+
+        return total == 0 ? 0 : (int)Math.Round(100.0 * practiced / total);
     }
 
-    public async Task<List<ChineseVocabulary>> GetVocabulariesAsync(string? level = null, string? searchQuery = null, int limit = 5000)
+    public Task<List<ChineseVocabulary>> GetVocabulariesAsync(string? level = null, string? searchQuery = null, int limit = 5000,
+        bool throwOnError = false) => ReadVocabulariesAsync(level, null, searchQuery, limit, throwOnError);
+
+    public Task<VocabularyLesson[]> GetStudyLessonsAsync(string level) => Task.Run(async () =>
+    {
+        level = Hsk30Catalog.StudyLevel(level);
+        string? source = Hsk30Catalog.SourceLevelFor(level);
+        var words = await ReadVocabulariesAsync(level, source, null, int.MaxValue, true);
+        return Hsk30Lessons.Build(level, Hsk30Lessons.MergeWords(level, words));
+    });
+
+    private async Task<List<ChineseVocabulary>> ReadVocabulariesAsync(string? level, string? secondLevel, string? searchQuery,
+        int limit, bool throwOnError, bool importHsk30 = false, bool progressOnly = false)
     {
         var list = new List<ChineseVocabulary>();
         try
         {
             await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
+            await conn.OpenAsync().ConfigureAwait(false);
 
-            var sb = new StringBuilder(@"
+            if (importHsk30)
+            {
+                foreach (string source in Hsk30Catalog.Levels)
+                    await EnsureHsk30ImportedAsync(conn, source).ConfigureAwait(false);
+            }
+            else if (secondLevel is not null)
+                await EnsureHsk30ImportedAsync(conn, secondLevel).ConfigureAwait(false);
+            else if (level is not null && Hsk30Catalog.IsLevel(level))
+                await EnsureHsk30ImportedAsync(conn, level).ConfigureAwait(false);
+
+            var sb = new StringBuilder(progressOnly ? """
+            SELECT TOP (@Limit) Id, Level, Word, Pinyin, IsMastered, PracticeCount
+            FROM ChineseVocabularies WHERE 1=1
+            """ : @"
             SELECT TOP (@Limit) Id, Level, OrderNumber, Word, Pinyin, Meaning, 
                    ExampleHanzi, ExamplePinyin, ExampleMeaning, IsMastered, PracticeCount, 
                    LastPracticed, CreatedAt 
@@ -131,7 +165,7 @@ public class HskService : IHskService
 
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
-                sb.Append(" AND Level = @Level ");
+                sb.Append(secondLevel is null ? " AND Level = @Level " : " AND Level IN (@Level, @SecondLevel) ");
             }
 
             if (!string.IsNullOrWhiteSpace(searchQuery))
@@ -139,7 +173,7 @@ public class HskService : IHskService
                 sb.Append(" AND (Word LIKE @Query OR Pinyin LIKE @Query OR Meaning LIKE @Query) ");
             }
 
-            sb.Append(" ORDER BY Level ASC, OrderNumber ASC");
+            sb.Append(" ORDER BY Level ASC, OrderNumber ASC, Id ASC");
 
             await using var cmd = new SqlCommand(sb.ToString(), conn);
             cmd.Parameters.AddWithValue("@Limit", limit);
@@ -147,22 +181,53 @@ public class HskService : IHskService
             {
                 cmd.Parameters.AddWithValue("@Level", level);
             }
+            if (secondLevel is not null)
+                cmd.Parameters.AddWithValue("@SecondLevel", secondLevel);
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
                 cmd.Parameters.AddWithValue("@Query", $"%{searchQuery}%");
             }
 
-            await using var reader = await cmd.ExecuteReaderAsync();
-            while (await reader.ReadAsync())
+            await using var reader = await cmd.ExecuteReaderAsync().ConfigureAwait(false);
+            while (await reader.ReadAsync().ConfigureAwait(false))
             {
-                list.Add(ReadVocab(reader));
+                list.Add(progressOnly ? new ChineseVocabulary
+                {
+                    Id = reader.GetInt32(0), Level = reader.GetString(1), Word = reader.GetString(2),
+                    Pinyin = reader.GetString(3), IsMastered = reader.GetBoolean(4), PracticeCount = reader.GetInt32(5)
+                } : ReadVocab(reader));
             }
         }
-        catch
+        catch when (!throwOnError)
         {
         }
 
         return list;
+    }
+
+    private sealed class CatalogImport
+    {
+        public SemaphoreSlim Gate { get; } = new(1);
+        public string? ConnectionString { get; set; }
+    }
+
+    private readonly Dictionary<string, CatalogImport> _catalogImports = Hsk30Catalog.Levels
+        .ToDictionary(level => level, _ => new CatalogImport(), StringComparer.Ordinal);
+
+    private async Task EnsureHsk30ImportedAsync(SqlConnection connection, string level)
+    {
+        var state = _catalogImports[level];
+        await state.Gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (state.ConnectionString == connection.ConnectionString) return;
+            await Hsk30Catalog.EnsureImportedAsync(connection, level).ConfigureAwait(false);
+            state.ConnectionString = connection.ConnectionString;
+        }
+        finally
+        {
+            state.Gate.Release();
+        }
     }
 
     public async Task<List<ChineseVocabulary>> GetLearnedVocabulariesAsync(string level, string? searchQuery = null)
@@ -545,6 +610,7 @@ public class HskService : IHskService
         {
             Id = word.Id,
             Category = word.Level,
+            AudioPinyin = word.Pinyin,
             CreatedAt = DateTime.Now
         };
 
@@ -591,14 +657,21 @@ public class HskService : IHskService
 
     private static ChineseVocabulary ReadVocab(SqlDataReader reader)
     {
+        string level = reader.GetString(1);
+        int orderNumber = reader.GetInt32(2);
+        string word = reader.GetString(3);
+        string meaning = reader.GetString(5);
+        string? vietnamese = level == Hsk30Catalog.SourceLevelFor("HSK 1")
+            ? Hsk30Lessons.LocalizeHsk1Meaning(orderNumber, word, meaning.Trim()) : null;
         return new ChineseVocabulary
         {
             Id = reader.GetInt32(0),
-            Level = reader.GetString(1),
-            OrderNumber = reader.GetInt32(2),
-            Word = reader.GetString(3),
+            Level = level,
+            OrderNumber = orderNumber,
+            Word = word,
             Pinyin = reader.GetString(4),
-            Meaning = reader.GetString(5),
+            Meaning = vietnamese ?? meaning,
+            MeaningBeforeLocalization = vietnamese is null ? null : meaning,
             ExampleHanzi = reader.IsDBNull(6) ? null : reader.GetString(6),
             ExamplePinyin = reader.IsDBNull(7) ? null : reader.GetString(7),
             ExampleMeaning = reader.IsDBNull(8) ? null : reader.GetString(8),
@@ -989,5 +1062,69 @@ public class HskService : IHskService
         }
 
         return result;
+    }
+
+    public async Task<ChineseVocabulary?> AddVocabularyAsync(string word, string pinyin, string meaning, string level = "Cá nhân")
+    {
+        try
+        {
+            await using var conn = new SqlConnection(_databaseService.ConnectionString);
+            await conn.OpenAsync();
+
+            const string sql = @"
+                INSERT INTO ChineseVocabularies (Level, OrderNumber, Word, Pinyin, Meaning, IsMastered, PracticeCount, CreatedAt)
+                OUTPUT INSERTED.Id, INSERTED.CreatedAt
+                VALUES (@Level, ISNULL((SELECT MIN(OrderNumber) FROM ChineseVocabularies WHERE Level = @Level), 1) - 1, @Word, @Pinyin, @Meaning, 0, 0, GETDATE());";
+
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Level", level);
+            cmd.Parameters.AddWithValue("@Word", word.Trim());
+            cmd.Parameters.AddWithValue("@Pinyin", pinyin.Trim());
+            cmd.Parameters.AddWithValue("@Meaning", meaning.Trim());
+
+            await using var reader = await cmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                return new ChineseVocabulary
+                {
+                    Id = reader.GetInt32(0),
+                    Level = level,
+                    OrderNumber = 0,
+                    Word = word.Trim(),
+                    Pinyin = pinyin.Trim(),
+                    Meaning = meaning.Trim(),
+                    IsMastered = false,
+                    PracticeCount = 0,
+                    CreatedAt = reader.GetDateTime(1)
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[AddVocabulary Error]: {ex.Message}");
+        }
+
+        return null;
+    }
+
+    public async Task<bool> DeleteVocabularyAsync(int id)
+    {
+        if (id <= 0) return true;
+
+        try
+        {
+            await using var conn = new SqlConnection(_databaseService.ConnectionString);
+            await conn.OpenAsync();
+
+            const string sql = "DELETE FROM ChineseVocabularies WHERE Id = @Id AND Level = N'Cá nhân'";
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@Id", id);
+            return await cmd.ExecuteNonQueryAsync() > 0;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DeleteVocabulary Error]: {ex.Message}");
+            return false;
+        }
     }
 }

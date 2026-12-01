@@ -1,0 +1,11 @@
+@{ ViewData["Title"] = "Luyện viết tay"; }
+<h1>Luyện viết tay</h1>
+<section class="paper listening-card">
+    <label for="character-select">Chọn chữ Hán</label>
+    <select id="character-select"></select>
+    <p>Viết từng nét theo thứ tự. Nét mẫu được tô nhạt.</p>
+    <canvas id="writing-pad" width="280" height="280" aria-label="Ô viết chữ Hán"></canvas>
+    <p id="writing-status" role="status"></p>
+    <button id="writing-reset" type="button" class="secondary">Viết lại</button>
+</section>
+<script src="~/writing-practice.js" asp-append-version="true" defer></script>

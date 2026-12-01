@@ -23,11 +23,15 @@ with redirect_stdout(sys.stderr):
     import yaml
     from pypinyin import Style, lazy_pinyin
     from pypinyin.contrib.tone_convert import to_tone, to_tone3
-    from acoustics import (contour_fit, measure_audio, naturalness, pitch_contour,
+    from acoustics import (grade_lexical_tone, measure_audio, naturalness, pitch_contour,
                            proportion, syllable_spans, transcription_tone_fits)
     from recording import prepare_recording, read_recording, reduce_noise
     from converter import SCHEME_UNT_PHESOCA_NARROW, is_cjk, load_converter_data
     from utils import compat_remap_state, levenshtein_align, load_vocab
+
+
+# Both the bundled voice detector and the IPA decoder run on the CPU.
+torch.set_num_threads(min(4, os.cpu_count() or 1))
 
 
 MIN_TOKEN_CONFIDENCE = 0.5
@@ -157,7 +161,6 @@ class MandarinAssessor:
     def load_model(self):
         from funasr import AutoModel
 
-        torch.set_num_threads(min(4, os.cpu_count() or 1))
         base = ROOT / "sensevoice"
         config = yaml.safe_load((base / "config.yaml").read_text(encoding="utf-8"))
         config["frontend_conf"].update(cmvn_file=str(base / "am.mvn"), dither=0.0)
@@ -205,13 +208,19 @@ class MandarinAssessor:
             if character == "一" and tone == 1 and following in ("1", "2", "3", "4"):
                 if index == 0 or characters[index - 1][1] != "第":
                     accepted.append(2 if following == "4" else 4)
+            if (character == "生" and value in ("sheng1", "sheng5") and index > 0
+                    and written[index - 1] == "xue2" and hanzi[position - 1] == "学"):
+                accepted.append(5 if tone == 1 else 1)
             syllables.append((character, value, pinyin_ipa[value[:-1]][SCHEME_UNT_PHESOCA_NARROW], accepted, pause_after))
         return syllables
 
-    @torch.inference_mode()
-    def recognize(self, samples, sample_rate):
+    def ensure_model(self):
         if self.model is None:
             self.load_model()
+
+    @torch.inference_mode()
+    def recognize(self, samples, sample_rate):
+        self.ensure_model()
         waveform = torch.from_numpy(samples)
         if sample_rate != 16000:
             waveform = torchaudio.functional.resample(waveform, sample_rate, 16000)
@@ -241,10 +250,41 @@ class MandarinAssessor:
         scores = probabilities[first:last, options]
         frame_confidence = scores.sum(dim=1)
         frame = int(frame_confidence.argmax())
-        confidence = float(frame_confidence[frame])
-        if confidence < max(0.33, competing_confidence * 0.70):
+        variant = int(scores[frame].argmax())
+        confidence = float(scores[frame, variant])
+        if confidence < MIN_TOKEN_CONFIDENCE or float(frame_confidence[frame]) < competing_confidence * 0.70:
             return None
-        return self.tokens[options[int(scores[frame].argmax())]]
+        return self.tokens[options[variant]], confidence, anchor
+
+    def corroborate_prediction(self, prediction, probabilities, options):
+        """Use a sound alternative only if the waveform and both text models support it."""
+        readings = {tuple(row[2] for row in self.reference(text, "")) for text, models in options
+                    if len(models) >= 2}
+        if len(readings) != 1 or not prediction:
+            return prediction
+        expected = next(iter(readings))
+        if len(expected) != len(prediction):
+            return prediction
+        differences = [(index, base) for index, ((token, _, _), base) in enumerate(zip(prediction, expected))
+                       if token.rstrip(TONE_LETTERS) != base]
+        if len(differences) != 1:
+            return prediction
+        index, expected_base = differences[0]
+        _, confidence, anchor = prediction[index]
+        alternative = self.corroborated_token(probabilities, expected_base, anchor, confidence)
+        if alternative is None:
+            return prediction
+        return prediction[:index] + [alternative] + prediction[index + 1:]
+
+    def differs_by_nasal_ending(self, observed_base, written_base):
+        for observed in self.spellings.get(observed_base, []):
+            for written in self.spellings.get(written_base, []):
+                onset, final = pinyin_parts(observed)
+                written_onset, written_final = pinyin_parts(written)
+                if (onset == written_onset and final != written_final
+                        and re.sub(r"n[g]?$", "", final) == re.sub(r"n[g]?$", "", written_final)):
+                    return True
+        return False
 
     def heard_pinyin(self, token):
         spellings = self.spellings.get(token.rstrip(TONE_LETTERS), [])
@@ -274,8 +314,11 @@ class MandarinAssessor:
         recognized = [index for index, (_, confidence, _) in enumerate(prediction)
                       if confidence >= MIN_TOKEN_CONFIDENCE]
         bases = [prediction[index][0].rstrip(TONE_LETTERS) for index in recognized]
+        exact_consensus = any(agreement == 1 and len(models) >= 2
+                              for (_, models), agreement in zip(options, agreements))
         ranks = []
         readings_by_option = {}
+        tone_conflicts = set()
         for index, ((text, models), agreement) in enumerate(zip(options, agreements)):
             score = agreement + 0.09 * len(models)
             if tone_fits and agreement > 0:
@@ -286,9 +329,26 @@ class MandarinAssessor:
                                  for operation, spoken, target in alignment if operation == "match")
                 if alignment:
                     score += 0.34 * tone_match / len(alignment)
+                for operation, spoken, target in alignment:
+                    if operation == "match":
+                        token, confidence, _ = prediction[recognized[spoken]]
+                        if confidence >= 0.80 and self.tones.get(token) not in (None, *readings[target][3]):
+                            tone_conflicts.add(index)
+                differences = [(operation, spoken, target) for operation, spoken, target in alignment
+                               if operation != "match"]
+                if not exact_consensus and len(models) >= 2 and len(bases) >= 2 and len(differences) == 1:
+                    operation, spoken, target = differences[0]
+                    if operation == "sub" and self.differs_by_nasal_ending(bases[spoken], readings[target][2]):
+                        # Multiple recognizers agree on the spelling and the one
+                        # disputed coda is close. Keep that dispute in the grade.
+                        score += 0.85
             ranks.append(score)
 
-        ranked = sorted(range(len(ranks)), key=ranks.__getitem__, reverse=True)
+        ranked = sorted((index for index, agreement in enumerate(agreements)
+                         if not recognized or agreement >= 0.5), key=ranks.__getitem__, reverse=True)
+        if not ranked:
+            return {"alternate_transcript": options[max(range(len(ranks)), key=ranks.__getitem__)][0],
+                    "transcript_uncertain": True}
         best = ranked[0]
         used_lesson_spelling = False
         if lesson_reference and agreements[best] == 1 and best in readings_by_option:
@@ -304,11 +364,12 @@ class MandarinAssessor:
                         best = index
                         used_lesson_spelling = True
                         break
-        alternate = ranked[1] if len(ranked) > 1 else None
-        close = alternate is not None and ranks[best] - ranks[alternate] < 0.12
+        alternate = max((index for index in range(len(ranks)) if index != best),
+                        key=ranks.__getitem__, default=None)
+        close = alternate in ranked and abs(ranks[best] - ranks[alternate]) < 0.12
         return {"preferred_transcript": options[best][0],
                 "alternate_transcript": options[alternate][0] if alternate is not None else None,
-                "transcript_uncertain": agreements[best] < 0.5 or close,
+                "transcript_uncertain": agreements[best] < 1 or close or best in tone_conflicts,
                 "used_lesson_spelling": used_lesson_spelling}
 
     def assess(self, request, report):
@@ -319,6 +380,9 @@ class MandarinAssessor:
         if status != "ok":
             return {"status": status}
 
+        if self.model is None:
+            report("loading_model")
+            self.ensure_model()
         report("phonemes")
         prediction, probabilities = self.recognize(samples, sample_rate)
         options = transcript_models(request.get("transcripts", []))
@@ -351,6 +415,10 @@ class MandarinAssessor:
                                 prediction, probabilities = alternate, alternate_probabilities
                                 agreements = alternate_agreements
                                 anchor_offset = original_offset - retry_offset
+        corroborated = self.corroborate_prediction(prediction, probabilities, options)
+        if corroborated is not prediction:
+            prediction = corroborated
+            agreements = self.transcript_agreements(prediction, transcripts)
         heard = " ".join(pinyin for token, confidence, _ in prediction if confidence >= MIN_TOKEN_CONFIDENCE
                          if (pinyin := self.heard_pinyin(token)))
         evidence = {"heard_pinyin": heard}
@@ -370,16 +438,11 @@ class MandarinAssessor:
         rows = []
         initials, finals, syllables = [], [], []
         for operation, spoken_index, target_index in alignment:
-            spoken, confidence, anchor = prediction[spoken_index] if spoken_index >= 0 else (None, 0, 0)
+            spoken, confidence, _ = prediction[spoken_index] if spoken_index >= 0 else (None, 0, 0)
             character, pinyin = reference[target_index][:2] if target_index >= 0 else (None, None)
             spoken_base = prediction_bases[spoken_index] if spoken_index >= 0 else None
-            corroborated = None
-            if target_index in supported and operation == "sub":
-                corroborated = self.corroborated_token(probabilities, reference_bases[target_index], anchor, confidence)
-                if corroborated is not None:
-                    spoken = corroborated
-                    spoken_base = reference_bases[target_index]
-            row = {"hanzi": character, "pinyin": to_tone(pinyin) if pinyin else None,
+            row = {"target_index": target_index if target_index >= 0 else None,
+                   "hanzi": character, "pinyin": to_tone(pinyin) if pinyin else None,
                    "ipa": spoken, "tone": self.tones.get(spoken)}
             if pinyin is not None:
                 expected_initial, expected_final = pinyin_parts(pinyin[:-1])
@@ -390,7 +453,7 @@ class MandarinAssessor:
             elif operation == "ins":
                 outcome = "missing"
                 initials_match, finals_match = False, False
-            elif corroborated is None and (confidence < MIN_TOKEN_CONFIDENCE or spoken_base not in self.spellings):
+            elif confidence < MIN_TOKEN_CONFIDENCE or spoken_base not in self.spellings:
                 outcome = "model_disagreement" if target_index in supported else "uncertain"
             elif operation == "del":
                 outcome = "extra"
@@ -400,7 +463,7 @@ class MandarinAssessor:
                     pinyin_parts(value), (expected_initial, expected_final))))
                 actual_initial, actual_final = pinyin_parts(spelling)
                 initials_match, finals_match = expected_initial == actual_initial, expected_final == actual_final
-                if operation == "match" or corroborated is not None:
+                if operation == "match":
                     outcome = "tone_uncertain"
                     row.update(actual_initial=actual_initial, actual_final=actual_final)
                 elif target_index in supported:
@@ -418,7 +481,7 @@ class MandarinAssessor:
                 initials.append(initials_match)
                 finals.append(finals_match)
                 syllables.append(None if outcome in ("uncertain", "model_disagreement")
-                                 else operation == "match" or corroborated is not None)
+                                 else operation == "match")
 
         report("tones")
         times, pitch, active = measure_audio(samples, sample_rate)
@@ -454,25 +517,24 @@ class MandarinAssessor:
             contour = contours[spoken_index]
             model_match = row["tone"] in expected_tones
             if contour is None:
-                tone_values.append((0.6 if model_match else 0.2) if row["tone"] is not None else None)
+                tone_values.append(None)
                 row["tone_feedback"] = "model_only" if row["tone"] is not None else None
                 continue
             measured_tones += 1
-            if expected_tones == [5]:
+            if expected_tones == [5] or (5 in expected_tones and row["tone"] == 5):
                 # Neutral tone depends on the previous tone. Its shorter
                 # voicing is a useful cue when a neighbouring syllable exists.
                 acoustic = (1 - proportion(durations[spoken_index] / typical_duration, 0.65, 1.25)
                             if len(spans) > 1 else 0.5)
                 fit = 0.65 * model_match + 0.35 * acoustic
+                feedback = "close" if fit >= 0.72 else "different" if fit < 0.4 else "partial"
             else:
-                acoustic = max(contour_fit(contour, tone, center, spread, not pause_after) for tone in expected_tones)
-                reliable_tone = (model_match and row["outcome"] == "tone_uncertain" and
-                                 row["ipa"] == prediction[spoken_index][0] and prediction[spoken_index][1] >= 0.80)
-                fit = 0.78 + 0.22 * acoustic if reliable_tone else 0.35 * model_match + 0.65 * acoustic
+                lexical_tones = [tone for tone in expected_tones if tone != 5]
+                fit, feedback = grade_lexical_tone(contour, lexical_tones, row["tone"], center, spread, not pause_after)
             row["pitch_change"] = round(float(contour[-1] - contour[0]), 1)
-            row["tone_feedback"] = "close" if fit >= 0.72 else "different" if fit < 0.4 else "partial"
-            if row["outcome"] == "tone_uncertain":
-                row["outcome"] = "match" if fit >= 0.72 else "tone_mismatch"
+            row["tone_feedback"] = feedback
+            if row["outcome"] == "tone_uncertain" and fit is not None:
+                row["outcome"] = "match" if feedback == "close" else "tone_mismatch"
             tone_values.append(fit)
 
         report("scoring")
@@ -492,7 +554,11 @@ class MandarinAssessor:
             "naturalness": criterion([pace], 10),
         }
         disagreement = any(row["outcome"] == "model_disagreement" for row in rows)
-        complete = not disagreement and all(item["score"] is not None for item in scores.values())
+        if disagreement and evidence.get("preferred_transcript"):
+            evidence["transcript_uncertain"] = True
+        unresolved = disagreement or any(row["outcome"] in ("uncertain", "tone_uncertain") for row in rows)
+        complete = not unresolved and all(item["score"] is not None and item["evaluated"] == item["targets"]
+                                          for item in scores.values())
         total = sum(item["score"] for item in scores.values()) if complete else None
         return {"status": "model_disagreement" if disagreement else "ok", "syllables": rows,
                 "scores": scores, "total_score": total, "pace_feedback": pace_feedback, **evidence}
@@ -509,7 +575,11 @@ def main():
                 else:
                     if assessor is None:
                         assessor = MandarinAssessor()
-                    result = assessor.assess(request, report_stage)
+                    if request.get("warm_up") is True:
+                        assessor.ensure_model()
+                        result = {"status": "model_ready"}
+                    else:
+                        result = assessor.assess(request, report_stage)
             response = json.dumps(result, ensure_ascii=False)
         except Exception:
             traceback.print_exc(file=sys.stderr)

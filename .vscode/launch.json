@@ -1,22 +1,14 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "CSharpShooter",
-            "type": "csharpshooter",
-            "request": "launch",
-            "startupProject": true
-        },
-        {
-            "name": ".NET Core Launch (WPF)",
-            "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "build",
-            "program": "${workspaceFolder}/bin/Debug/net9.0-windows/QuizApp.exe",
-            "args": [],
-            "cwd": "${workspaceFolder}",
-            "stopAtEntry": false,
-            "console": "internalConsole"
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Mộc Ngữ Desktop",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/bin/Debug/net9.0-windows10.0.19041.0/QuizApp.exe",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole"
+    }
+  ]
 }

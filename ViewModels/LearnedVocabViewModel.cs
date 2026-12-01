@@ -45,9 +45,9 @@ public class LearnedVocabViewModel : ViewModelBase
         BackCommand = new RelayCommand(_onBack);
         PlayAudioCommand = new RelayCommand(param =>
         {
-            if (param is string text && !string.IsNullOrWhiteSpace(text))
+            if (param is ChineseVocabulary word)
             {
-                _ = ChineseAudioService.Instance.PlayAsync(text);
+                _ = ChineseAudioService.Instance.PlayAsync(word.Word, pinyin: word.Pinyin);
             }
         });
         FilterLevelCommand = new RelayCommand(param =>

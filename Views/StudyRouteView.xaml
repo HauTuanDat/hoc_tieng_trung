@@ -1,0 +1,465 @@
+<UserControl x:Class="QuizApp.Views.StudyRouteView"
+             x:Name="DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:QuizApp.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:QuizApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
+             Background="#F7F5FC" Foreground="#302646" UseLayoutRounding="True">
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="MapInk" Color="#302646" />
+        <SolidColorBrush x:Key="MapSecondary" Color="#5D5272" />
+        <SolidColorBrush x:Key="MapAccent" Color="#6547AA" />
+        <SolidColorBrush x:Key="MapBorder" Color="#E4DDF0" />
+        <local:RouteSceneConverter x:Key="RouteSceneConverter" />
+        <BitmapImage x:Key="HskMapArtwork" UriSource="/QuizApp;component/Assets/hsk-map-landscape.png" />
+
+        <Style x:Key="DashboardDetails" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding HasStudy}" Value="True" />
+                        <Condition Binding="{Binding IsMapExpanded, ElementName=DashboardPage}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible" />
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="MapCard" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource MapBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+
+        <Style x:Key="MapButton" TargetType="Button">
+            <Setter Property="Background" Value="#FBF9FF" />
+            <Setter Property="BorderBrush" Value="#DDD3EE" />
+            <Setter Property="Foreground" Value="{StaticResource MapInk}" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#8868BD" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#4D338A" />
+                                <Setter TargetName="Surface" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.83" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.48" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MapPrimaryButton" TargetType="Button" BasedOn="{StaticResource MapButton}">
+            <Setter Property="Background" Value="{StaticResource MapAccent}" />
+            <Setter Property="BorderBrush" Value="{StaticResource MapAccent}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style x:Key="LessonButton" TargetType="Button" BasedOn="{StaticResource MapButton}">
+            <Setter Property="Background" Value="#FBFFFFFF" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="MaxWidth" Value="330" />
+            <Setter Property="MinHeight" Value="58" />
+            <Setter Property="Padding" Value="11,7" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter Property="Background" Value="#F8F3FF" />
+                    <Setter Property="BorderBrush" Value="{StaticResource MapAccent}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="QuickButton" TargetType="Button" BasedOn="{StaticResource MapButton}">
+            <Setter Property="MinHeight" Value="70" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="11,10" />
+        </Style>
+
+        <Style x:Key="MapIndexButton" TargetType="Button" BasedOn="{StaticResource MapButton}">
+            <Setter Property="Background" Value="#F8FFFFFF" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MaxWidth" Value="56" />
+            <Setter Property="MaxHeight" Value="40" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="Padding" Value="2" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsComplete}" Value="True">
+                    <Setter Property="Background" Value="#EBF8EF" />
+                    <Setter Property="BorderBrush" Value="#98C4A6" />
+                    <Setter Property="Foreground" Value="#205F3D" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource MapAccent}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource MapAccent}" />
+                    <Setter Property="Foreground" Value="White" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="MapLessonCard">
+            <Button Style="{StaticResource LessonButton}" VerticalAlignment="Center" FlowDirection="LeftToRight" AutomationProperties.Name="{Binding Title}"
+                    AutomationProperties.ItemStatus="{Binding ProgressLabel}"
+                    Command="{Binding DataContext.OpenLessonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="#EDE5FA" CornerRadius="14" MinWidth="34" Height="33" Margin="0,0,10,0">
+                        <TextBlock Foreground="{StaticResource MapAccent}" FontWeight="Bold" FontSize="15"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="○" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                            <Setter Property="Text" Value="●" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsComplete}" Value="True">
+                                            <Setter Property="Text" Value="✓" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ProgressLabel}" FontSize="12" FontWeight="Normal"
+                                   Foreground="{StaticResource MapSecondary}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="›" FontSize="22" Foreground="{StaticResource MapAccent}"
+                               Margin="9,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="DashboardScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  PanningMode="VerticalOnly">
+        <StackPanel x:Name="DashboardContent" Margin="24,20,24,24" MaxWidth="1420">
+            <Grid x:Name="PageTitle" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Bản đồ HSK" FontSize="33" FontWeight="Bold" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Chọn khóa học" Command="{Binding OpenCoursesCommand}" Style="{StaticResource MapButton}" />
+                </StackPanel>
+            </Grid>
+
+            <Border x:Name="PageStatus" Background="#EEE8F8" CornerRadius="12" Padding="12,9" Margin="0,0,0,12"
+                    Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibility}}">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource MapSecondary}" FontSize="13" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="225" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Style="{StaticResource DashboardDetails}">
+                    <Border Style="{StaticResource MapCard}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Tiến độ từ vựng" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Study.Level}" Foreground="{StaticResource MapSecondary}" FontSize="13" Margin="0,4,0,6" />
+                            <TextBlock Text="{Binding Study.ProgressLabel}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource MapAccent}" />
+                            <TextBlock Text="Đã luyện" FontSize="12" Foreground="{StaticResource MapSecondary}" Margin="0,2,0,9" />
+                            <ProgressBar Value="{Binding Study.Progress, Mode=OneWay}" Maximum="100" Height="7"
+                                         Style="{StaticResource ModernProgressBarStyle}"
+                                         Foreground="{StaticResource MapAccent}" Background="#ECE5F5"
+                                         AutomationProperties.Name="Tiến độ luyện từ vựng" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource MapCard}">
+                        <StackPanel>
+                            <TextBlock Text="Thử thách phát âm" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Study.Word.Word}" FontFamily="Microsoft YaHei UI" FontSize="37" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,9,0,3" />
+                            <TextBlock Text="{Binding Study.Word.Pinyin}" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="{StaticResource MapAccent}" TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Study.Word.Meaning}" FontSize="13" Foreground="{StaticResource MapSecondary}"
+                                       TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,13" />
+                            <UniformGrid Columns="2">
+                                <Button Content="Nghe mẫu" Command="{Binding PlayChallengeAudioCommand}"
+                                        Style="{StaticResource MapButton}" Padding="7,7" Margin="0,0,4,0" />
+                                <Button Content="Luyện nói" Command="{Binding OpenSpeakingPracticeCommand}"
+                                        Style="{StaticResource MapPrimaryButton}" Padding="7,7" Margin="4,0,0,0" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Grid x:Name="MapArea" VerticalAlignment="Top">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Grid.Column" Value="2" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasStudy}" Value="False">
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsMapExpanded, ElementName=DashboardPage}" Value="True">
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid x:Name="MapToolbar" Margin="0,0,0,8" HorizontalAlignment="Center"
+                          Width="{Binding Width, ElementName=MapFrame}"
+                          Visibility="{Binding HasStudy, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Study.RouteLabel, StringFormat='Lộ trình · {0}'}" FontWeight="SemiBold"
+                                   Foreground="{StaticResource MapInk}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border x:Name="MapFrame" Grid.Row="1" CornerRadius="20" BorderThickness="1" BorderBrush="#D8CEE9"
+                            HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{StaticResource HskMapArtwork}" Stretch="UniformToFill" />
+                        </Border.Background>
+                        <Grid x:Name="MapLayers" SizeChanged="ClipMap">
+                            <ScrollViewer x:Name="RouteScroll" Background="Transparent"
+                                          PanningMode="HorizontalOnly" VerticalScrollBarVisibility="Disabled"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          AutomationProperties.Name="Cuộn lộ trình bài học"
+                                          ScrollChanged="UpdateRouteScenery" PreviewMouseWheel="ScrollRouteWheel" PreviewKeyDown="OnRouteKeyDown"
+                                          PreviewMouseLeftButtonDown="BeginRouteDrag" PreviewMouseMove="MoveRouteDrag"
+                                          PreviewMouseLeftButtonUp="EndRouteDrag" LostMouseCapture="OnRouteLostCapture"
+                                          MouseLeave="OnRouteMouseLeave">
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRouteFitted, ElementName=DashboardPage}" Value="True">
+                                                <Setter Property="Visibility" Value="Hidden" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ScrollViewer.Style>
+                                <ItemsControl x:Name="RoutePages" ItemsSource="{Binding Study.RoutePages}" AlternationCount="10">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemContainerStyle>
+                                        <Style TargetType="ContentPresenter">
+                                            <Setter Property="Width" Value="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
+                                            <Setter Property="Height" Value="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
+                                        </Style>
+                                    </ItemsControl.ItemContainerStyle>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Background="Transparent" ClipToBounds="True">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="1.1*" />
+                                                    <ColumnDefinition Width="2.7*" />
+                                                    <ColumnDefinition Width="3.4*" />
+                                                    <ColumnDefinition Width="2.4*" />
+                                                    <ColumnDefinition Width="0.4*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="1.4*" />
+                                                    <RowDefinition Height="2.1*" />
+                                                    <RowDefinition Height="2.7*" />
+                                                    <RowDefinition Height="2.2*" />
+                                                    <RowDefinition Height="1.6*" />
+                                                </Grid.RowDefinitions>
+                                                <Image x:Name="LandscapeLayer" RenderTransformOrigin="0.5,0.5" Grid.RowSpan="5" Grid.ColumnSpan="5" Source="{Binding RelativeSource={RelativeSource AncestorType=ContentPresenter},
+                                                                       Path=(ItemsControl.AlternationIndex),
+                                                                       Converter={StaticResource RouteSceneConverter}}"
+                                                       Stretch="UniformToFill" IsHitTestVisible="False">
+                                                    <Image.RenderTransform>
+                                                        <TransformGroup>
+                                                            <ScaleTransform ScaleX="1.14" ScaleY="1.14" />
+                                                            <TranslateTransform />
+                                                        </TransformGroup>
+                                                    </Image.RenderTransform>
+                                                </Image>
+                                                <Border x:Name="SkyLightLayer" Grid.RowSpan="5" Grid.ColumnSpan="5"
+                                                        IsHitTestVisible="False">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                                                            <GradientStop Offset="0" Color="Transparent" />
+                                                            <GradientStop Offset="1" Color="Transparent" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Ellipse x:Name="MistLayer" Grid.RowSpan="5" Grid.ColumnSpan="5"
+                                                         Height="125" VerticalAlignment="Bottom" Margin="-60,0,-60,-60"
+                                                         IsHitTestVisible="False">
+                                                    <Ellipse.Fill>
+                                                        <RadialGradientBrush>
+                                                            <GradientStop Color="#C9F8F4FF" Offset="0" />
+                                                            <GradientStop Color="#00F8F4FF" Offset="1" />
+                                                        </RadialGradientBrush>
+                                                    </Ellipse.Fill>
+                                                    <Ellipse.RenderTransform>
+                                                        <TranslateTransform />
+                                                    </Ellipse.RenderTransform>
+                                                </Ellipse>
+                                                <ContentControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                                                Content="{Binding Previous}" ContentTemplate="{StaticResource MapLessonCard}"
+                                                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0"
+                                                                MaxWidth="250">
+                                                    <ContentControl.Style>
+                                                        <Style TargetType="ContentControl">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ContentControl.Style>
+                                                </ContentControl>
+                                                <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
+                                                            Width="340" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                                                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0">
+                                                    <Border HorizontalAlignment="Center" Margin="0,0,0,6"
+                                                            Background="#FFF0D1" BorderBrush="#D39A36" BorderThickness="1"
+                                                            CornerRadius="12" Padding="10,4"
+                                                            Visibility="{Binding Lesson.IsDestination, Converter={StaticResource BoolToVisibility}}">
+                                                        <TextBlock Text="&#9873; &#272;&#237;ch &#273;&#7871;n" Foreground="#704517" FontWeight="Bold" />
+                                                    </Border>
+                                                    <ContentControl Content="{Binding Lesson}" ContentTemplate="{StaticResource MapLessonCard}"
+                                                                    HorizontalContentAlignment="Stretch" />
+                                                </StackPanel>
+                                                <ContentControl Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="2"
+                                                                Content="{Binding Next}" ContentTemplate="{StaticResource MapLessonCard}"
+                                                                HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <ContentControl.Style>
+                                                        <Style TargetType="ContentControl">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ContentControl.Style>
+                                                </ContentControl>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <ItemsControl x:Name="RouteOverview" ItemsSource="{Binding Study.AllLessons}" Margin="22,14">
+                                <ItemsControl.Style>
+                                    <Style TargetType="ItemsControl">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRouteFitted, ElementName=DashboardPage}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ItemsControl.Style>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource MapIndexButton}"
+                                                Command="{Binding DataContext.OpenLessonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding Title}" AutomationProperties.ItemStatus="{Binding ProgressLabel}">
+                                            <Button.ToolTip>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding ProgressLabel}" />
+                                                </StackPanel>
+                                            </Button.ToolTip>
+                                            <Viewbox StretchDirection="DownOnly">
+                                                <TextBlock Text="{Binding Number}" FontSize="14" />
+                                            </Viewbox>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Border>
+                    <StackPanel x:Name="QuickPractice" Grid.Row="2" Margin="0,12,0,0" Style="{StaticResource DashboardDetails}">
+                        <TextBlock Text="Luyện nhanh" FontSize="19" FontWeight="Bold" Margin="0,0,0,8" />
+                        <UniformGrid Columns="4">
+                            <Button Command="{Binding OpenListeningCommand}" Style="{StaticResource QuickButton}" Background="#FFF0EC" Margin="0,0,6,0"
+                                    AutomationProperties.Name="Nghe từ vựng">
+                                <StackPanel>
+                                    <TextBlock Text="Nghe từ vựng" FontWeight="Bold" />
+                                    <TextBlock Text="Danh sách có âm mẫu" FontSize="12" TextWrapping="Wrap" Foreground="#774C45" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ContinueLearningCommand}" Style="{StaticResource QuickButton}" Background="#FFF5E2" Margin="6,0"
+                                    AutomationProperties.Name="Đọc và chọn nghĩa">
+                                <StackPanel>
+                                    <TextBlock Text="Đọc" FontWeight="Bold" />
+                                    <TextBlock Text="Đọc chữ Hán, chọn nghĩa" FontSize="12" TextWrapping="Wrap" Foreground="#6D5127" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding OpenTypingCommand}" Style="{StaticResource QuickButton}" Background="#E9F6EE" Margin="6,0"
+                                    AutomationProperties.Name="Viết và gõ">
+                                <StackPanel>
+                                    <TextBlock Text="Viết &amp; gõ" FontWeight="Bold" />
+                                    <TextBlock Text="Luyện gõ từ vựng" FontSize="12" TextWrapping="Wrap" Foreground="#365F4A" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding OpenScrambleCommand}" Style="{StaticResource QuickButton}" Background="#F0E8FB" Margin="6,0,0,0"
+                                    AutomationProperties.Name="Sắp xếp câu">
+                                <StackPanel>
+                                    <TextBlock Text="Sắp xếp câu" FontWeight="Bold" />
+                                    <TextBlock Text="Ghép từ thành câu" FontSize="12" TextWrapping="Wrap" Foreground="#594377" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

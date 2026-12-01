@@ -1,0 +1,54 @@
+using Microsoft.AspNetCore.DataProtection;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using MocNgu.Web;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    options.LoginPath = "/account/login";
+    options.Cookie.Name = "MocNgu.Web.Auth";
+});
+builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("account", context =>
+        RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(2) }));
+});
+builder.Services.AddScoped<IPasswordHasher<string>, PasswordHasher<string>>();
+bool useDemo = builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Study:UseDemoData");
+if (useDemo)
+{
+    builder.Services.AddSingleton<IStudyStore, DemoStudyStore>();
+    builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+}
+else
+    builder.Services.AddScoped<IStudyStore, StudyStore>();
+
+var app = builder.Build();
+app.Lifetime.ApplicationStopping.Register(() => QuizApp.Services.LocalPronunciationService.Instance.StopWorker(shuttingDown: true));
+if (useDemo) app.Logger.LogInformation("Using in-memory HSK 1 demo data.");
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/study/error");
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+app.MapStaticAssets();
+app.MapGet("/images/da-large.png", () =>
+{
+    var image = typeof(Program).Assembly.GetManifestResourceStream("MocNgu.Vocabulary.DaLarge");
+    return image is null ? Results.NotFound() : Results.Stream(image, "image/png");
+});
+app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllerRoute("default", "{controller=Study}/{action=Index}/{id?}");
+app.Run();

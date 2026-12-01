@@ -1,0 +1,53 @@
+@model SentenceScreen
+@{ ViewData["Title"] = "Sắp xếp câu"; }
+<h1>Sắp xếp câu</h1>
+<form asp-action="Sentences" method="get" class="study-actions">
+    <label>Cấp HSK <input type="number" name="level" min="1" max="6" value="@Model.Lesson.Level" required /></label>
+    <label>Bài <input type="number" name="page" min="1" max="@Model.Lesson.LastPage" value="@Model.Lesson.Page" required /></label>
+    <button>Tải bài</button>
+</form>
+@if (Model.Word is { } word)
+{
+    <nav class="study-actions" aria-label="Chọn câu">
+        @for (int i = 0; i < Model.Exercises.Count; i++)
+        {
+            var exercise = Model.Exercises[i];
+            <a asp-action="Sentences" asp-route-level="@Model.Lesson.Level" asp-route-page="@Model.Lesson.Page"
+               asp-route-wordId="@exercise.Id" aria-current="@(exercise.Id == word.Id ? "page" : null)">Câu @(i + 1)</a>
+        }
+    </nav>
+    <section class="paper listening-card">
+        <h2>@word.Translation</h2>
+        @if (Model.Correct is bool correct)
+        {
+            <p class="answer-note" role="status">@(correct ? "Chính xác!" : "Thứ tự chưa đúng.")</p>
+            <p lang="zh-Hans">@word.Example</p>
+            <a asp-action="Sentences" asp-route-level="@Model.Lesson.Level" asp-route-page="@Model.Lesson.Page"
+               asp-route-wordId="@word.Id">Làm lại</a>
+        }
+        else
+        {
+            <form asp-action="CheckSentence" method="post" id="sentence-form">
+                <input type="hidden" name="level" value="@Model.Lesson.Level" />
+                <input type="hidden" name="page" value="@Model.Lesson.Page" />
+                <input type="hidden" name="wordId" value="@word.Id" />
+                <label>
+                    Câu của bạn
+                    <input id="sentence-answer" name="answer" lang="zh-Hans" maxlength="120" required />
+                </label>
+                <div class="study-actions">
+                    @foreach (var tile in Model.Tiles)
+                    {
+                        <button type="button" class="secondary" lang="zh-Hans" data-tile="@tile">@tile</button>
+                    }
+                </div>
+                <div class="study-actions">
+                    <button type="reset" class="secondary">Đặt lại</button>
+                    <button type="submit">Kiểm tra</button>
+                </div>
+            </form>
+        }
+    </section>
+    <script src="~/sentence-practice.js" asp-append-version="true" defer></script>
+}
+else { <p>Bài này chưa có câu mẫu phù hợp.</p> }

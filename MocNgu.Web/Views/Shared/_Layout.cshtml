@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Mộc Ngữ</title>
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
+</head>
+<body>
+    <aside>
+        <a class="brand" asp-controller="Study" asp-action="Index"><span lang="zh-Hans">语</span> Mộc Ngữ</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <nav aria-label="Điều hướng chính">
+                <a asp-controller="Study" asp-action="Index">Khóa học HSK</a>
+                <a asp-controller="Study" asp-action="Lesson" asp-route-level="1">Học từ vựng</a>
+                <a asp-controller="Listening" asp-action="Index">Luyện nghe</a>
+                <a asp-controller="Practice" asp-action="Speaking">Luyện nói</a>
+                <a asp-controller="Practice" asp-action="Writing">Luyện viết tay</a>
+                <a asp-controller="Practice" asp-action="Sentences">Sắp xếp câu</a>
+            </nav>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <span class="signed-in">@User.Identity.Name</span>
+                <button type="submit" class="secondary">Đăng xuất</button>
+            </form>
+        }
+    </aside>
+    <main id="main">@RenderBody()</main>
+</body>
+</html>

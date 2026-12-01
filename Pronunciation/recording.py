@@ -1,13 +1,20 @@
 """Prepare a shared audio signal for ASR, IPA and pitch analysis."""
 
+from functools import cache
+from math import gcd
+from pathlib import Path
+
 import numpy as np
 import soundfile as sf
+import torch
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, maximum_filter1d, median_filter
-from scipy.signal import butter, istft, sosfiltfilt, stft
+from scipy.signal import butter, istft, resample_poly, sosfiltfilt, stft
 
 
 MAX_SECONDS = 30
 MIN_SECONDS = 0.15
+VAD_RATE = 16000
+VAD_WINDOW = 512
 
 
 def read_recording(path):
@@ -16,9 +23,47 @@ def read_recording(path):
         if wav.frames > MAX_SECONDS * rate:
             return "too_long", None, rate
         samples = wav.read(dtype="float32", always_2d=True).mean(axis=1)
-    if len(samples) < MIN_SECONDS * rate or np.max(np.abs(samples)) < 0.001:
+    if not len(samples):
         return "no_speech", None, rate
+    peak = float(np.max(np.abs(samples)))
+    if peak < 0.0001:
+        return "no_speech", None, rate
+    if len(samples) < MIN_SECONDS * rate:
+        return "too_short", None, rate
+    if peak < 0.001:
+        return "too_quiet", None, rate
+    if peak >= 0.999:
+        rail = np.where(samples >= 0.999, 1, np.where(samples <= -0.999, -1, 0))
+        # Require sustained runs at the same rail rather than counting individual loud samples.
+        flat_peaks = (rail[2:] != 0) & (rail[2:] == rail[1:-1]) & (rail[2:] == rail[:-2])
+        if np.count_nonzero(flat_peaks) >= round(0.004 * rate):
+            return "clipped", None, rate
     return "ok", samples, rate
+
+
+@cache
+def _speech_model():
+    path = Path(__file__).with_name("silero_vad.jit")
+    return torch.jit.load(str(path), map_location="cpu").eval()
+
+
+@torch.inference_mode()
+def _contains_speech(samples, rate):
+    if rate != VAD_RATE:
+        divisor = gcd(rate, VAD_RATE)
+        samples = resample_poly(samples, VAD_RATE // divisor, rate // divisor)
+    samples = np.pad(samples, (0, -len(samples) % VAD_WINDOW))
+    frames = torch.from_numpy(samples.astype(np.float32, copy=False)).reshape(-1, VAD_WINDOW)
+    model = _speech_model()
+    model.reset_states()
+    consecutive = 0
+    for frame in frames:
+        probability = model(frame, VAD_RATE).item()
+        consecutive = consecutive + 1 if probability >= 0.5 else 0
+        # Two 32 ms windows allow short isolated syllables without accepting one noisy frame.
+        if consecutive >= 2:
+            return True
+    return False
 
 
 def _prepare_signal(samples, rate, *, rumble_retry=False):
@@ -26,7 +71,8 @@ def _prepare_signal(samples, rate, *, rumble_retry=False):
     # The retry is for phoneme recognition. Keep more of the low end in the
     # regular signal for pitch measurement, especially for low voices.
     high_pass = butter(4, 280 if rumble_retry else 60, btype="highpass", fs=rate, output="sos")
-    filtered = sosfiltfilt(high_pass, samples).astype(np.float32)
+    high_passed = sosfiltfilt(high_pass, samples).astype(np.float32)
+    filtered = high_passed
     rumble = bool(np.linalg.norm(filtered) < 0.35 * np.linalg.norm(samples))
     window, hop = round(0.032 * rate), round(0.010 * rate)
     _, times, spectrum = stft(filtered, fs=rate, nperseg=window, noverlap=window - hop)
@@ -51,7 +97,13 @@ def _prepare_signal(samples, rate, *, rumble_retry=False):
     threshold = max(0.00012, float(envelope.max()) * 0.10, floor * 2.25)
     active_frames = np.flatnonzero(envelope >= threshold)
     if len(active_frames) < 6:
-        return ("low_frequency_noise" if rumble else "noise_only"), None, 0, rumble, 1
+        return ("low_frequency_noise" if rumble else "too_quiet" if np.max(np.abs(samples)) < 0.004 else "noise_only"), None, 0, rumble, 1
+
+    if not rumble_retry:
+        # Check for speech before spectral subtraction, which can turn a noise burst into a speech-like signal.
+        peak = float(np.max(np.abs(high_passed)))
+        if not _contains_speech(high_passed * min(6, 0.7 / peak), rate):
+            return ("low_frequency_noise" if rumble else "noise_only"), None, 0, rumble, 1
 
     if floor > 0.0001:
         first, last = times[active_frames[[0, -1]]]

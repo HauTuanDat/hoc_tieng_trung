@@ -53,18 +53,19 @@
 
 ### 6. Luyện nói tiếng Trung với FunASR
 
+- Bản PC dùng giọng nữ Phổ thông **Microsoft Yaoyao** của Windows để phát mẫu ngoại tuyến. Chọn **Đọc bình thường** để nghe tốc độ gốc hoặc **Đọc chậm** để nghe ở mức 0,7×. Trên máy chưa có Yaoyao, cài tính năng chuyển văn bản thành giọng nói tiếng Trung giản thể trong cài đặt ngôn ngữ của Windows, rồi mở lại ứng dụng.
 - Mở **Luyện nói AI**, bấm **Thu âm**, đọc từ hoặc câu tiếng Trung, rồi bấm **Dừng thu âm**. Kết quả xuất hiện trong ô **Văn bản nhận dạng** và có thể sao chép. Nút **Nghe lại giọng của bạn** phát lại bản thu gần nhất.
 - Ứng dụng tải mô hình FunASR Paraformer bản ONNX INT8 khoảng 243 MB khi xử lý bản thu có âm thanh đầu tiên. Mô hình được lưu ở `%LOCALAPPDATA%\QuizApp\FunASR\paraformer-zh-2023-09-14`. Các lần nhận dạng sau chạy trên CPU bằng sherpa-onnx ngay trên máy. [Mô hình Paraformer](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-paraformer/paraformer-models.html)
-- Chọn **Đọc từ** hoặc **Đọc cả câu**. Ứng dụng thu từ microphone mặc định của Windows qua WASAPI và ưu tiên chế độ xử lý giọng nói nếu thiết bị hỗ trợ. Bộ lọc giảm tiếng ù và tiếng nền đều, rồi cắt khoảng chờ ở hai đầu. Nút **Nghe lại giọng của bạn** phát bản đã lọc và cân âm lượng. Nếu chưa tạo được bản lọc, ứng dụng hiện nút **Nghe bản thu gốc**. Mỗi bản thu dài tối đa 30 giây.
+- Chọn **Đọc từ** hoặc **Đọc cả câu**. Ứng dụng thu từ microphone mặc định của Windows qua WASAPI và ưu tiên chế độ xử lý giọng nói nếu thiết bị hỗ trợ. Bộ lọc giảm tiếng ù và tiếng nền đều, rồi cắt khoảng chờ ở hai đầu. Nếu bản thu có đỉnh tín hiệu bị cắt hoặc [Silero VAD v6.3](https://github.com/snakers4/silero-vad/releases/tag/v6.3) chưa phát hiện giọng nói, ứng dụng báo thu lại trước khi nhận dạng. Nút **Nghe lại giọng của bạn** phát bản đã lọc và cân âm lượng. Nếu chưa tạo được bản lọc, ứng dụng hiện nút **Nghe bản thu gốc**. Mỗi bản thu dài tối đa 30 giây.
 - Ứng dụng dùng thêm [Zipformer tiếng Trung](https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16) khoảng 63 MB cho bài đọc từ ngắn hoặc khi FunASR cho kết quả khác nhau giữa bản gốc và bản lọc. Mục **Văn bản nhận dạng** ưu tiên phương án khớp với âm, thanh điệu và các mô hình, đồng thời báo khi chữ nhận dạng còn chưa chắc. Dòng **Âm nghe được** hiển thị Pinyin do mô hình âm vị nhận ra từ bản thu, kể cả khi âm đó khác mẫu trên thẻ.
 - Bộ chấm dùng [Mandarin IPA ASR](https://github.com/chenhongwen2005/mandarin-ipa-asr) và đo F0 bằng [Praat qua Parselmouth](https://parselmouth.readthedocs.io/). Mô hình IPA có giấy phép **CC BY-NC-SA 4.0** và được dùng trong Qz để học tập phi thương mại. Bản thu được xử lý trên máy.
-- Trên máy mới, cài Python 3.12 x64 rồi chạy `./Install-Pronunciation.ps1` từ thư mục dự án. Script cài môi trường riêng và tải khoảng 940 MB trọng số IPA vào `%LOCALAPPDATA%\QuizApp\Pronunciation`. Chạy lại script khi cập nhật từ bộ chấm cũ để cài thư viện đo F0. Lần chấm đầu có thể lâu hơn do nạp mô hình.
+- Trên máy mới, cài Python 3.12 x64 rồi chạy `./Install-Pronunciation.ps1` từ thư mục dự án. Script cài môi trường riêng và tải khoảng 940 MB trọng số IPA vào `%LOCALAPPDATA%\QuizApp\Pronunciation`. Chạy lại script khi cập nhật từ bộ chấm cũ để cài thư viện đo F0. Bản desktop bắt đầu nạp mô hình IPA ở nền khi mở Luyện nói AI. Nếu bản thu xong trước khi bộ chấm sẵn sàng, ứng dụng hiển thị trạng thái đang chuẩn bị. Các mô hình nhận dạng chữ được nạp khi cần xử lý bản thu.
 
 | Tiêu chí | Điểm tối đa | Quy tắc |
 | --- | ---: | --- |
 | Thanh mẫu (声母) | 20 | So phụ âm đầu của từng âm tiết đã đối chiếu với Pinyin mẫu. |
 | Vận mẫu (韵母) | 20 | So nguyên âm, âm đệm và âm cuối của từng âm tiết. |
-| Thanh điệu (声调) | 25 | Kết hợp đường cao độ F0 với thanh do mô hình IPA nhận dạng. Xét một số biến điệu phổ biến của thanh 3, 一 và 不. Thanh nhẹ dùng thêm thời lượng phát âm tương đối. |
+| Thanh điệu (声调) | 25 | Kết hợp đường cao độ F0 với thanh do mô hình IPA nhận dạng. Khi hai nguồn cho kết quả mâu thuẫn, ứng dụng báo chưa chắc và để trống điểm thanh đó. Xét một số biến điệu phổ biến của thanh 3, 一 và 不. Thanh nhẹ dùng thêm thời lượng phát âm tương đối. |
 | Độ chính xác âm tiết (音节准确度) | 25 | Đối chiếu đúng thứ tự và trừ điểm âm tiết sai, thiếu hoặc đọc thêm. |
 | Độ tự nhiên (自然度) | 10 | Ước tính nhịp đọc qua thời lượng âm tiết và khoảng ngắt, có tính đến dấu câu. |
 
@@ -128,4 +129,33 @@ dotnet run
 hoặc chạy script có sẵn:
 ```powershell
 .\run.ps1
+```
+
+### Trợ lý AI Mộc Ngữ
+
+Mở **Trợ lý AI** từ Tổng quan hoặc thanh bên. Ứng dụng gửi câu hỏi và ngữ cảnh gần nhất đến Ollama trên máy qua `127.0.0.1:11434`. Lịch sử chat nằm trong phiên đăng nhập. Bạn có thể xóa đoạn chat ngay trên màn hình.
+
+Nếu đã chuẩn bị Ollama portable trong `artifacts/chat-runtime`, chạy `.\run.ps1` để mở Ollama cùng ứng dụng. Trên máy khác, [cài Ollama cho Windows](https://docs.ollama.com/windows), mở Ollama và tải mô hình bằng PowerShell:
+
+```powershell
+ollama pull qwen2.5:1.5b
+dotnet run --project .\QuizApp.csproj
+```
+
+### Kiểm thử chấm phát âm
+
+Mở `Pronunciation/evaluation-cases.json` để xem chữ và Pinyin trên thẻ, nội dung cần đọc, cùng lỗi hoặc trạng thái mong đợi. Thu mỗi trường hợp vào file WAV mang tên `<id>.wav` trong một thư mục riêng. Với các mẫu đọc đúng lặp lại, hãy thu thành các lượt riêng để so độ ổn định. Mẫu `quiet` cần tín hiệu WAV rất nhỏ (đỉnh từ 0,0001 đến dưới 0,001 so với mức tối đa). Dùng hai hoặc nhiều người đọc nếu có thể và giữ bản thu kiểm thử ngoài Git.
+
+Chạy bằng PowerShell 7 sau khi cài bộ chấm:
+
+```powershell
+.\Pronunciation\Test-Pronunciation.ps1 -AudioDirectory .\du-lieu-kiem-thu
+```
+
+Bảng kết quả hiển thị các âm được phân loại, điểm từng mẫu và khoảng điểm giữa những lượt đọc đúng. Dùng `-RequireAll` để yêu cầu đủ WAV trong danh sách ca kiểm thử, hoặc `-Cases` để chọn danh sách riêng. Script gọi bộ lọc và bộ chấm Python dùng trong Mộc Ngữ. Mặc định script không chạy FunASR/Zipformer. Có thể thêm trường `transcripts` vào từng trường hợp để chạy lại với các ứng viên nhận dạng đã lưu.
+
+Chạy kiểm thử nhanh cho nhiễu ngắt quãng, vỡ tiếng và trường hợp mô hình mâu thuẫn với đường cao độ:
+
+```powershell
+& (Join-Path $env:LOCALAPPDATA 'QuizApp/Pronunciation/venv/Scripts/python.exe') -B .\Pronunciation\test_pronunciation.py
 ```

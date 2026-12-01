@@ -46,43 +46,115 @@ public sealed class FunAsrTranscriptionService
     public static FunAsrTranscriptionService Instance { get; } = new();
 
     private readonly SemaphoreSlim _recognizerGate = new(1);
-    private OfflineRecognizer? _recognizer;
-    private OfflineRecognizer? _zipformer;
+    private readonly RecognizerSlot _paraformer = new(Paraformer);
+    private readonly RecognizerSlot _zipformer = new(Zipformer);
+    private int _warmingUp;
+
+    private sealed class RecognizerSlot(Model model)
+    {
+        private readonly SemaphoreSlim _loadGate = new(1);
+        private volatile OfflineRecognizer? _instance;
+
+        public bool HasLocalFiles => File.Exists(Path.Combine(ModelDirectory, model.Folder, "model.int8.onnx"))
+            && File.Exists(Path.Combine(ModelDirectory, model.Folder, "tokens.txt"));
+
+        public async Task<OfflineRecognizer> GetAsync(IProgress<string> status, CancellationToken token)
+        {
+            if (_instance is { } ready) return ready;
+            if (_loadGate.CurrentCount == 0)
+                status.Report($"Đang chuẩn bị mô hình {model.Name}…");
+            await _loadGate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                return _instance ??= await LoadRecognizerAsync(model, status, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                _loadGate.Release();
+            }
+        }
+    }
 
     private FunAsrTranscriptionService() { }
 
+    public void StartWarmUp()
+    {
+        if (Interlocked.Exchange(ref _warmingUp, 1) != 0) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                foreach (var slot in new[] { _paraformer, _zipformer })
+                {
+                    if (!slot.HasLocalFiles) continue;
+                    try
+                    {
+                        await slot.GetAsync(new Progress<string>(), CancellationToken.None).ConfigureAwait(false);
+                    }
+                    catch (Exception error)
+                    {
+                        Debug.WriteLine(error);
+                    }
+                }
+            }
+            finally
+            {
+                Volatile.Write(ref _warmingUp, 0);
+            }
+        });
+    }
+
     public async Task<FunAsrTranscription> TranscribeAsync(string wavPath, IProgress<string> status,
         CancellationToken cancellationToken, string? originalWavPath = null, bool checkShortWord = false)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        // Read both files before allowing the caller to stop waiting and delete them.
+        var (samples, sampleRate) = ReadRecording(wavPath);
+        if (samples is null) return new FunAsrTranscription(string.Empty, "too_long");
+
+        var (original, originalRate) = originalWavPath is null ? (null, 0) : ReadRecording(originalWavPath);
+        var decoding = TranscribeSamplesAsync(samples, sampleRate, original, originalRate,
+            originalWavPath is not null, checkShortWord, status, cancellationToken);
+        try
+        {
+            return await decoding.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Native decoding can finish in the background while it still owns the recognizer gate.
+            _ = decoding.ContinueWith(task => Debug.WriteLine(task.Exception), CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            throw;
+        }
+    }
+
+    private async Task<FunAsrTranscription> TranscribeSamplesAsync(float[] samples, int sampleRate,
+        float[]? original, int originalRate, bool hasOriginal, bool checkShortWord,
+        IProgress<string> status, CancellationToken cancellationToken)
     {
         await _recognizerGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             return await Task.Run(async () =>
             {
-                var (samples, sampleRate) = ReadRecording(wavPath);
-                if (samples is null)
-                {
-                    return new FunAsrTranscription(string.Empty, "too_long");
-                }
                 // Skip empty recordings and digital silence without starting the model.
                 if (samples.Length < 0.15 * sampleRate || !samples.Any(sample => Math.Abs(sample) >= 0.001f))
                 {
                     return new FunAsrTranscription(string.Empty, "no_speech");
                 }
 
-                _recognizer ??= await LoadRecognizerAsync(Paraformer, status, cancellationToken).ConfigureAwait(false);
+                var recognizer = await _paraformer.GetAsync(status, cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
                 status.Report("FunASR đang nhận dạng giọng nói…");
 
-                string text = Decode(_recognizer, samples, sampleRate);
+                string text = Decode(recognizer, samples, sampleRate);
                 cancellationToken.ThrowIfCancellationRequested();
-                if (originalWavPath is null)
+                if (!hasOriginal)
                 {
                     return new FunAsrTranscription(text);
                 }
 
-                var (original, originalRate) = ReadRecording(originalWavPath);
-                string originalText = original is null ? string.Empty : Decode(_recognizer, original, originalRate);
+                string originalText = original is null ? string.Empty : Decode(recognizer, original, originalRate);
                 cancellationToken.ThrowIfCancellationRequested();
                 var result = new FunAsrTranscription(text, OriginalText: originalText);
                 bool shortWord = checkShortWord && samples.Length <= 5 * sampleRate;
@@ -91,11 +163,11 @@ public sealed class FunAsrTranscriptionService
 
                 try
                 {
-                    _zipformer ??= await LoadRecognizerAsync(Zipformer, status, cancellationToken).ConfigureAwait(false);
+                    var zipformer = await _zipformer.GetAsync(status, cancellationToken).ConfigureAwait(false);
                     status.Report("Đang kiểm tra lại âm đọc bằng Zipformer…");
-                    string zipformerText = Decode(_zipformer, samples, sampleRate);
+                    string zipformerText = Decode(zipformer, samples, sampleRate);
                     cancellationToken.ThrowIfCancellationRequested();
-                    string zipformerOriginalText = original is null ? string.Empty : Decode(_zipformer, original, originalRate);
+                    string zipformerOriginalText = original is null ? string.Empty : Decode(zipformer, original, originalRate);
                     cancellationToken.ThrowIfCancellationRequested();
                     return result with { ZipformerText = zipformerText, ZipformerOriginalText = zipformerOriginalText };
                 }

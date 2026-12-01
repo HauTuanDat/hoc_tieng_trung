@@ -1,4 +1,4 @@
-<UserControl x:Class="QuizApp.Views.VocabListView"
+﻿<UserControl x:Class="QuizApp.Views.VocabListView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -6,236 +6,773 @@
              xmlns:vm="clr-namespace:QuizApp.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:VocabListViewModel}"
-             Background="{StaticResource WindowBackgroundBrush}">
+             Background="#FAF9F5"
+             PreviewKeyDown="UserControl_PreviewKeyDown">
 
-    <Grid Margin="32,20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <UserControl.Resources>
+        <!-- Lucide Vector Icons (24x24) -->
+        <Geometry x:Key="LucideBookOpen">M 2,3 H 8 A 4,4 0 0 1 12,7 V 21 A 3,3 0 0 0 9,18 H 2 Z M 22,3 H 16 A 4,4 0 0 0 12,7 V 21 A 3,3 0 0 1 15,18 H 22 Z</Geometry>
+        <Geometry x:Key="LucidePlus">M 12,5 V 19 M 5,12 H 19</Geometry>
+        <Geometry x:Key="LucideSearch">M 11,3 A 8,8 0 1,0 11,19 A 8,8 0 1,0 11,3 Z M 21,21 L 16.65,16.65</Geometry>
+        <Geometry x:Key="LucideVolume2">M 11,5 L 6,9 H 2 V 15 H 6 L 11,19 Z M 15.54,8.46 A 5,5 0 0 1 15.54,15.54 M 19.07,4.93 A 10,10 0 0 1 19.07,19.07</Geometry>
+        <Geometry x:Key="LucideTrash2">M 3,6 H 21 M 19,6 V 20 A 2,2 0 0 1 17,22 H 7 A 2,2 0 0 1 5,20 V 6 M 8,6 V 4 A 2,2 0 0 1 10,2 H 14 A 2,2 0 0 1 16,4 V 6 M 10,11 V 17 M 14,11 V 17</Geometry>
+        <Geometry x:Key="LucideX">M 18,6 L 6,18 M 6,6 L 18,18</Geometry>
 
-        <!-- Row 0: Top Header & Total Count -->
-        <Grid Grid.Row="0" Margin="0,0,0,16">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Danh sách từ vựng" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,14,0" />
-                <Border Background="{StaticResource PrimaryTintBrush}" BorderBrush="{StaticResource PrimaryLightBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,4">
-                    <TextBlock Text="{Binding TotalItems, StringFormat='{}Tổng cộng: {0:#,0} từ'}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" />
-                </Border>
+        <DropShadowEffect x:Key="VocabCardShadow"
+                          BlurRadius="18"
+                          ShadowDepth="3"
+                          Direction="270"
+                          Color="#283228"
+                          Opacity="0.05" />
+
+        <DropShadowEffect x:Key="ModalShadow"
+                          BlurRadius="36"
+                          ShadowDepth="10"
+                          Direction="270"
+                          Color="#192820"
+                          Opacity="0.18" />
+
+        <Style x:Key="PillFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="#15945D" BorderThickness="2" CornerRadius="24" Margin="-3" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Pill Button (+ Thêm từ mới) -->
+        <Style x:Key="AddWordPillButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#15945D" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="22,11" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="24"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBg" Property="Background" Value="#10784B" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBg" Property="Background" Value="#0D613C" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="btnBg" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Filter Pill Button (Tất cả / Đã học / Chưa học) -->
+        <Style x:Key="VocabFilterPillStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#F0EFEC" />
+            <Setter Property="BorderBrush" Value="#E8E6E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#59635E" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="24,10" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="pillBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="22"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsChecked" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="pillBorder" Property="Background" Value="#E4F1E9" />
+                                <Setter TargetName="pillBorder" Property="BorderBrush" Value="#C4DFCF" />
+                                <Setter Property="Foreground" Value="#15945D" />
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="pillBorder" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="pillBorder" Property="Background" Value="#15945D" />
+                                <Setter TargetName="pillBorder" Property="BorderBrush" Value="#15945D" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Row Action Icon Button -->
+        <Style x:Key="RowIconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#74847B" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="iconBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#E7F5EC" />
+                                <Setter Property="Foreground" Value="#15945D" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#D3ECDC" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Delete Row Action Icon Button -->
+        <Style x:Key="RowDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource RowIconButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="iconBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#FEF2F2" />
+                                <Setter Property="Foreground" Value="#DC2626" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#FEE2E2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modal Text Input Style -->
+        <Style x:Key="ModalInputStyle" TargetType="TextBox">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#263B35" />
+            <Setter Property="CaretBrush" Value="#15945D" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E5E5DF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,11" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="inputBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="inputBorder" Property="BorderBrush" Value="#15945D" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="inputBorder" Property="BorderBrush" Value="#B9CEC1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Main Content Area -->
+        <Grid Margin="40,28,40,28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Page Heading + Add Button -->
+            <Grid Grid.Row="0" Margin="0,0,0,22">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Viewbox Width="30" Height="30" Margin="0,0,14,0" VerticalAlignment="Center">
+                        <Path Data="{StaticResource LucideBookOpen}"
+                              Stroke="#168B58"
+                              StrokeThickness="2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+                    <TextBlock Text="Từ vựng"
+                               FontSize="27"
+                               FontWeight="Bold"
+                               Foreground="#203B34"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Button Command="{Binding OpenAddModalCommand}"
+                        Style="{StaticResource AddWordPillButtonStyle}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Path Data="{StaticResource LucidePlus}"
+                                  Stroke="White"
+                                  StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Viewbox>
+                        <TextBlock Text="Thêm từ mới" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Row 1: Search Bar -->
+            <Border Grid.Row="1"
+                    Height="48"
+                    Background="White"
+                    BorderThickness="1"
+                    CornerRadius="24"
+                    Padding="18,0"
+                    Margin="0,0,0,20">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="#E9E5DC" />
+                        <Style.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter Property="BorderBrush" Value="#15945D" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Viewbox Grid.Column="0" Width="19" Height="19" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <Path Data="{StaticResource LucideSearch}"
+                              Stroke="#69736E"
+                              StrokeThickness="2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+
+                    <TextBlock Grid.Column="1"
+                               Text="Tìm kiếm từ vựng..."
+                               FontSize="15"
+                               Foreground="#7E8882"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False"
+                               Visibility="{Binding SearchQuery, Converter={StaticResource InverseStringToVisibility}}" />
+
+                    <TextBox Grid.Column="1"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             VerticalAlignment="Center"
+                             FontSize="15"
+                             Foreground="#263B35"
+                             CaretBrush="#15945D" />
+
+                    <Button Grid.Column="2"
+                            Command="{Binding ClearSearchCommand}"
+                            Visibility="{Binding SearchQuery, Converter={StaticResource StringToVisibility}}"
+                            Style="{StaticResource RowIconButtonStyle}"
+                            Width="28" Height="28"
+                            ToolTip="Xóa tìm kiếm">
+                        <Viewbox Width="14" Height="14">
+                            <Path Data="{StaticResource LucideX}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Viewbox>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Row 2: Filter Pills (Tất cả, Đã học, Chưa học) -->
+            <WrapPanel Grid.Row="2" Margin="0,0,0,20">
+                <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding SelectedLevel}"
+                          AutomationProperties.Name="Cấp độ từ vựng" MinWidth="145" Margin="0,0,12,4" />
+                <ToggleButton Content="Tất cả"
+                              Command="{Binding SetFilterCommand}"
+                              CommandParameter="All"
+                              IsChecked="{Binding IsFilterAll, Mode=OneWay}"
+                              Style="{StaticResource VocabFilterPillStyle}" />
+                <ToggleButton Content="Đã học"
+                              Command="{Binding SetFilterCommand}"
+                              CommandParameter="Learned"
+                              IsChecked="{Binding IsFilterLearned, Mode=OneWay}"
+                              Style="{StaticResource VocabFilterPillStyle}" />
+                <ToggleButton Content="Chưa học"
+                              Command="{Binding SetFilterCommand}"
+                              CommandParameter="Unlearned"
+                              IsChecked="{Binding IsFilterUnlearned, Mode=OneWay}"
+                              Style="{StaticResource VocabFilterPillStyle}" />
+            </WrapPanel>
+
+            <!-- Row 3: Vocabulary Table Card -->
+            <Border Grid.Row="3"
+                    Background="White"
+                    BorderBrush="#EBE7DF"
+                    BorderThickness="1"
+                    CornerRadius="19"
+                    Effect="{StaticResource VocabCardShadow}"
+                    ClipToBounds="True">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Table Header -->
+                    <Border Grid.Row="0"
+                            Background="#F8F6F1"
+                            BorderBrush="#F0EEE9"
+                            BorderThickness="0,0,0,1"
+                            Padding="24,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.15*" />
+                                <ColumnDefinition Width="1.25*" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="100" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Từ vựng" FontSize="14.5" FontWeight="SemiBold" Foreground="#52645D" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Phiên âm" FontSize="14.5" FontWeight="SemiBold" Foreground="#52645D" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="Nghĩa tiếng Việt" FontSize="14.5" FontWeight="SemiBold" Foreground="#52645D" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="Trạng thái" FontSize="14.5" FontWeight="SemiBold" Foreground="#52645D" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="Thao tác" FontSize="14.5" FontWeight="SemiBold" Foreground="#52645D" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Table Body (Rows) -->
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding IsEmpty, Converter={StaticResource InverseBoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding Vocabularies}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="24,16"
+                                            BorderBrush="#F0EEE9"
+                                            BorderThickness="0,0,0,1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="White" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#FBFDFB" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.15*" />
+                                                <ColumnDefinition Width="1.25*" />
+                                                <ColumnDefinition Width="2*" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="100" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Từ vựng (Chữ Hán) -->
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Word}"
+                                                       FontFamily="{StaticResource ChineseFontFamily}"
+                                                       FontSize="20"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#168B58"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,12,0"
+                                                       TextTrimming="CharacterEllipsis" />
+
+                                            <!-- Phiên âm (Pinyin) -->
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Pinyin}"
+                                                       FontSize="15"
+                                                       Foreground="#263B35"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,12,0"
+                                                       TextTrimming="CharacterEllipsis" />
+
+                                            <!-- Nghĩa tiếng Việt -->
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Meaning}"
+                                                       FontSize="15"
+                                                       Foreground="#263B35"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,12,0"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Meaning}" />
+
+                                            <!-- Trạng thái (Click để đổi Đã học / Chưa học) -->
+                                            <Button Grid.Column="3"
+                                                    Command="{Binding DataContext.ToggleMasteredCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    Cursor="Hand"
+                                                    BorderThickness="0"
+                                                    ToolTip="Nhấn để đổi trạng thái học">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="statusPill"
+                                                                CornerRadius="16"
+                                                                Padding="14,6">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="#F8F1DF" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsMastered}" Value="True">
+                                                                            <Setter Property="Background" Value="#E7F5EC" />
+                                                                        </DataTrigger>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Opacity" Value="0.86" />
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock FontSize="13" FontWeight="SemiBold">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="Chưa học" />
+                                                                        <Setter Property="Foreground" Value="#8B7745" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsMastered}" Value="True">
+                                                                                <Setter Property="Text" Value="Đã học" />
+                                                                                <Setter Property="Foreground" Value="#168653" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+
+                                            <!-- Thao tác (Nghe phát âm + Xóa) -->
+                                            <StackPanel Grid.Column="4"
+                                                        Orientation="Horizontal"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                <Button Command="{Binding DataContext.PlayAudioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource RowIconButtonStyle}"
+                                                        ToolTip="Nghe phát âm"
+                                                        Margin="0,0,6,0">
+                                                    <Viewbox Width="17" Height="17">
+                                                        <Path Data="{StaticResource LucideVolume2}"
+                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                              StrokeThickness="2"
+                                                              StrokeStartLineCap="Round"
+                                                              StrokeEndLineCap="Round"
+                                                              StrokeLineJoin="Round" />
+                                                    </Viewbox>
+                                                </Button>
+
+                                                <Button Command="{Binding DataContext.DeleteWordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Visibility="{Binding IsPersonal, Converter={StaticResource BoolToVisibility}}"
+                                                        Style="{StaticResource RowDeleteButtonStyle}"
+                                                        ToolTip="Xóa từ">
+                                                    <Viewbox Width="17" Height="17">
+                                                        <Path Data="{StaticResource LucideTrash2}"
+                                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                              StrokeThickness="2"
+                                                              StrokeStartLineCap="Round"
+                                                              StrokeEndLineCap="Round"
+                                                              StrokeLineJoin="Round" />
+                                                    </Viewbox>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Empty State -->
+                    <StackPanel Grid.Row="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="24,48"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                        <Grid Width="116" Height="108" HorizontalAlignment="Center" Margin="0,0,0,18">
+                            <Border Width="98"
+                                    Height="98"
+                                    CornerRadius="49"
+                                    Background="#EDF6EF"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom">
+                                <Viewbox Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource LucideBookOpen}"
+                                          Stroke="#72AE89"
+                                          StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Viewbox>
+                            </Border>
+
+                            <!-- Subtle golden accent rays (matching empty-state illustration) -->
+                            <Canvas Width="30" Height="26" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0">
+                                <Line X1="6" Y1="14" X2="10" Y2="5" Stroke="#E5B94E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Line X1="14" Y1="17" X2="21" Y2="10" Stroke="#E5B94E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                <Line X1="18" Y1="23" X2="26" Y2="21" Stroke="#E5B94E" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </Grid>
+
+                        <TextBlock Text="{Binding EmptyTitle}"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#263B35"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,8" />
+
+                        <TextBlock Text="{Binding EmptySubtitle}"
+                                   FontSize="15"
+                                   Foreground="#818A84"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 4: Clean Pagination (Visible only when > 1 page) -->
+            <StackPanel Grid.Row="4"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,16,0,0"
+                        Visibility="{Binding ShowPagination, Converter={StaticResource BoolToVisibility}}">
+                <Button Command="{Binding PrevPageCommand}"
+                        Content="‹"
+                        Style="{StaticResource OutlineButton}"
+                        Padding="14,6"
+                        Margin="0,0,10,0" />
+                <TextBlock VerticalAlignment="Center"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#52645D"
+                           Margin="4,0">
+                    <Run Text="Trang " />
+                    <Run Text="{Binding CurrentPage, Mode=OneWay}" />
+                    <Run Text=" / " />
+                    <Run Text="{Binding TotalPages, Mode=OneWay}" />
+                </TextBlock>
+                <Button Command="{Binding NextPageCommand}"
+                        Content="›"
+                        Style="{StaticResource OutlineButton}"
+                        Padding="14,6"
+                        Margin="10,0,0,0" />
             </StackPanel>
         </Grid>
 
-        <!-- Row 1: Filters Bar (Level, Status, OnlyLearned, Search) -->
-        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1" CornerRadius="14" Padding="16,12" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="180" />
-                    <ColumnDefinition Width="180" />
-                    <ColumnDefinition Width="150" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+        <!-- Modal Overlay: Thêm từ vựng mới -->
+        <Grid Background="#59192820"
+              Visibility="{Binding IsAddModalOpen, Converter={StaticResource BoolToVisibility}}"
+              MouseLeftButtonDown="ModalBackdrop_MouseLeftButtonDown"
+              IsVisibleChanged="AddModalOverlay_IsVisibleChanged">
+            <Border Background="White"
+                    Width="450"
+                    MaxWidth="450"
+                    CornerRadius="18"
+                    Padding="26"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Effect="{StaticResource ModalShadow}"
+                    MouseLeftButtonDown="ModalCard_MouseLeftButtonDown">
+                <StackPanel>
+                    <!-- Modal Header -->
+                    <Grid Margin="0,0,0,22">
+                        <TextBlock Text="Thêm từ vựng mới"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#263B35"
+                                   VerticalAlignment="Center" />
 
-                <!-- 1. Level Filter ComboBox -->
-                <ComboBox Grid.Column="0"
-                          ItemsSource="{Binding LevelList}"
-                          SelectedItem="{Binding SelectedLevel}"
-                          Margin="0,0,12,0"
-                          Height="36"
-                          VerticalContentAlignment="Center" />
-
-                <!-- 2. Status Filter ComboBox -->
-                <ComboBox Grid.Column="1"
-                          ItemsSource="{Binding StatusList}"
-                          SelectedItem="{Binding SelectedStatus}"
-                          Margin="0,0,12,0"
-                          Height="36"
-                          VerticalContentAlignment="Center" />
-
-                <!-- 3. Only Learned Checkbox -->
-                <CheckBox Grid.Column="2"
-                          Content="Chỉ từ đã học"
-                          IsChecked="{Binding OnlyLearned}"
-                          VerticalAlignment="Center"
-                          FontSize="13"
-                          Foreground="{StaticResource TextSecondaryBrush}" />
-
-                <!-- 4. Search Box -->
-                <TextBox Grid.Column="3"
-                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource ModernTextBox}"
-                         Height="36"
-                         Padding="10,6"
-                         FontSize="13" />
-            </Grid>
-        </Border>
-
-        <!-- Row 2: Vocab Table View -->
-        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1" CornerRadius="16" Padding="16" Effect="{StaticResource CardShadow}">
-            <DataGrid ItemsSource="{Binding Vocabularies}"
-                      AutoGenerateColumns="False"
-                      CanUserAddRows="False"
-                      CanUserDeleteRows="False"
-                      IsReadOnly="True"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      HorizontalGridLinesBrush="{StaticResource BorderLightBrush}"
-                      Background="Transparent"
-                      BorderThickness="0"
-                      RowHeight="44">
-                <DataGrid.ColumnHeaderStyle>
-                    <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="FontWeight" Value="Bold" />
-                        <Setter Property="FontSize" Value="13" />
-                        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                        <Setter Property="Background" Value="#FAF6F0" />
-                        <Setter Property="Padding" Value="12,8" />
-                        <Setter Property="BorderThickness" Value="0,0,0,1" />
-                        <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}" />
-                    </Style>
-                </DataGrid.ColumnHeaderStyle>
-                <DataGrid.Columns>
-                    <!-- STT -->
-                    <DataGridTextColumn Header="STT" Binding="{Binding OrderNumber}" Width="70">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="HorizontalAlignment" Value="Center" />
-                                <Setter Property="FontSize" Value="13" />
-                                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                        <Button Command="{Binding CloseAddModalCommand}"
+                                Style="{StaticResource RowIconButtonStyle}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                ToolTip="Đóng">
+                            <Viewbox Width="18" Height="18">
+                                <Path Data="{StaticResource LucideX}"
+                                      Stroke="#758078"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Viewbox>
+                        </Button>
+                    </Grid>
 
                     <!-- Chữ Hán -->
-                    <DataGridTextColumn Header="Chữ Hán" Binding="{Binding Word}" Width="140">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="FontSize" Value="18" />
-                                <Setter Property="FontWeight" Value="Bold" />
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <TextBlock Text="Chữ Hán"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#42554C"
+                               Margin="0,0,0,6" />
+                    <Grid Margin="0,0,0,14">
+                        <TextBox x:Name="ChineseInputBox"
+                                 Text="{Binding NewWordChinese, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModalInputStyle}" />
+                        <TextBlock Text="Ví dụ: 你好"
+                                   FontSize="15"
+                                   Foreground="#9BA59F"
+                                   Margin="13,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding NewWordChinese, Converter={StaticResource InverseStringToVisibility}}" />
+                    </Grid>
 
-                    <!-- Pinyin -->
-                    <DataGridTextColumn Header="Pinyin" Binding="{Binding Pinyin}" Width="160">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="FontSize" Value="14" />
-                                <Setter Property="FontWeight" Value="SemiBold" />
-                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <!-- Phiên âm (Pinyin) -->
+                    <TextBlock Text="Phiên âm (Pinyin)"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#42554C"
+                               Margin="0,0,0,6" />
+                    <Grid Margin="0,0,0,14">
+                        <TextBox Text="{Binding NewWordPinyin, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModalInputStyle}" />
+                        <TextBlock Text="Ví dụ: Nǐ hǎo"
+                                   FontSize="15"
+                                   Foreground="#9BA59F"
+                                   Margin="13,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding NewWordPinyin, Converter={StaticResource InverseStringToVisibility}}" />
+                    </Grid>
 
                     <!-- Nghĩa tiếng Việt -->
-                    <DataGridTextColumn Header="Nghĩa tiếng Việt" Binding="{Binding Meaning}" Width="*">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="FontSize" Value="13.5" />
-                                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <TextBlock Text="Nghĩa tiếng Việt"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#42554C"
+                               Margin="0,0,0,6" />
+                    <Grid Margin="0,0,0,8">
+                        <TextBox Text="{Binding NewWordMeaning, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModalInputStyle}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SaveNewWordCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="Ví dụ: Xin chào"
+                                   FontSize="15"
+                                   Foreground="#9BA59F"
+                                   Margin="13,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding NewWordMeaning, Converter={StaticResource InverseStringToVisibility}}" />
+                    </Grid>
 
-                    <!-- Cấp độ -->
-                    <DataGridTextColumn Header="Cấp độ" Binding="{Binding Level}" Width="100">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="FontSize" Value="12" />
-                                <Setter Property="FontWeight" Value="SemiBold" />
-                                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <!-- Validation Error -->
+                    <TextBlock Text="{Binding AddModalError}"
+                               FontSize="13"
+                               Foreground="#DC2626"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding AddModalError, Converter={StaticResource StringToVisibility}}" />
 
-                    <!-- Phát âm (Loa) -->
-                    <DataGridTemplateColumn Header="Phát âm" Width="90">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Button Command="{Binding DataContext.PlayAudioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding Word}"
-                                        Style="{StaticResource OutlineButton}"
-                                        Padding="8,4"
-                                        FontSize="12"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="🔊" />
-                                </Button>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
+                    <!-- Modal Footer Buttons -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Margin="0,20,0,0">
+                        <Button Content="Hủy"
+                                Command="{Binding CloseAddModalCommand}"
+                                Cursor="Hand"
+                                Margin="0,0,10,0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="cancelBg"
+                                            Background="White"
+                                            BorderBrush="#DEDED8"
+                                            BorderThickness="1"
+                                            CornerRadius="9"
+                                            Padding="18,10">
+                                        <TextBlock Text="{TemplateBinding Content}"
+                                                   FontSize="14"
+                                                   FontWeight="Medium"
+                                                   Foreground="#52645D" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="cancelBg" Property="Background" Value="#F7F6F2" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
 
-                    <!-- Trạng thái -->
-                    <DataGridTemplateColumn Header="Trạng thái" Width="120">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Border CornerRadius="8" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#F1EDE6" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsMastered}" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource SuccessBgBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <TextBlock FontSize="11.5" FontWeight="Bold">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="Chưa học" />
-                                                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsMastered}" Value="True">
-                                                        <Setter Property="Text" Value="✔ Đã học" />
-                                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Border>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-
-                    <!-- Yêu thích ⭐ -->
-                    <DataGridTemplateColumn Header="Yêu thích" Width="80">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Button Command="{Binding DataContext.ToggleMasteredCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}"
-                                        Cursor="Hand"
-                                        BorderThickness="0"
-                                        Background="Transparent"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Text="⭐" FontSize="15" Foreground="{StaticResource ImperialGoldBrush}" />
-                                </Button>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
-
-        <!-- Row 3: Pagination Controls: < [1] [2] [3] [4] [5] > -->
-        <Border Grid.Row="3" Margin="0,14,0,0">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Command="{Binding PrevPageCommand}" Content="‹" Style="{StaticResource OutlineButton}" Padding="12,6" Margin="0,0,6,0" />
-                <Button Command="{Binding GoToPageCommand}" CommandParameter="1" Content="1" Style="{StaticResource OutlineButton}" Padding="12,6" Margin="0,0,6,0" />
-                <Button Command="{Binding GoToPageCommand}" CommandParameter="2" Content="2" Style="{StaticResource OutlineButton}" Padding="12,6" Margin="0,0,6,0" />
-                <Button Command="{Binding GoToPageCommand}" CommandParameter="3" Content="3" Style="{StaticResource OutlineButton}" Padding="12,6" Margin="0,0,6,0" />
-                <Button Command="{Binding GoToPageCommand}" CommandParameter="4" Content="4" Style="{StaticResource OutlineButton}" Padding="12,6" Margin="0,0,6,0" />
-                <Button Command="{Binding GoToPageCommand}" CommandParameter="5" Content="5" Style="{StaticResource OutlineButton}" Padding="12,6" Margin="0,0,6,0" />
-                <Button Command="{Binding NextPageCommand}" Content="›" Style="{StaticResource OutlineButton}" Padding="12,6" />
-            </StackPanel>
-        </Border>
+                        <Button Content="Lưu từ vựng"
+                                Command="{Binding SaveNewWordCommand}"
+                                Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="saveBg"
+                                            Background="#15945D"
+                                            BorderBrush="#15945D"
+                                            BorderThickness="1"
+                                            CornerRadius="9"
+                                            Padding="18,10">
+                                        <TextBlock Text="{TemplateBinding Content}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="White" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="saveBg" Property="Background" Value="#10784B" />
+                                            <Setter TargetName="saveBg" Property="BorderBrush" Value="#10784B" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="saveBg" Property="Background" Value="#0D613C" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

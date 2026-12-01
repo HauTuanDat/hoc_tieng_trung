@@ -8,6 +8,7 @@
 [Aa]rtifacts/
 [Pp]ackages/
 Generated\ Files/
+/qz-interface-login-review/
 
 # Visual Studio files
 .vs/
