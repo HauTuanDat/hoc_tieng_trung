@@ -29,7 +29,8 @@ public sealed record ArenaMatchResult(
     int CorrectCount,
     int TotalAnswered,
     int DurationSeconds,
-    bool PlayerWon);
+    bool PlayerWon,
+    bool ScoreEligible = true);
 
 /// <summary>
 /// Local HTTP bridge between Moc Ngu (WPF) and the Pet Battle Unity runtime.

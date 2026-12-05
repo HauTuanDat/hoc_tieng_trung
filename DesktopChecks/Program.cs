@@ -145,10 +145,10 @@ using (var bridge = new PetBattleBridge(PetBattleBridge.BuildPayload("Tester", "
     string matchJson = await http.GetStringAsync($"http://127.0.0.1:{bridge.Port}/match");
     Check(matchJson.Contains("\"playerPet\":\"Frog\"") && matchJson.Contains("你好"), "bridge serves match payload");
     var postResp = await http.PostAsync($"http://127.0.0.1:{bridge.Port}/result",
-        new System.Net.Http.StringContent("{\"completed\":true,\"aborted\":false,\"correctCount\":5,\"totalAnswered\":6,\"durationSeconds\":30,\"playerWon\":true}", Encoding.UTF8, "application/json"));
+        new System.Net.Http.StringContent("{\"completed\":true,\"aborted\":false,\"scoreEligible\":false,\"correctCount\":2,\"totalAnswered\":7,\"durationSeconds\":30,\"playerWon\":false}", Encoding.UTF8, "application/json"));
     Check(postResp.IsSuccessStatusCode, "bridge accepts match result");
     var res = await bridge.ResultTask;
-    Check(res.Completed && !res.Aborted && res.CorrectCount == 5 && res.TotalAnswered == 6 && res.PlayerWon, "bridge parses match result");
+    Check(res.Completed && !res.Aborted && !res.ScoreEligible && res.CorrectCount == 2 && res.TotalAnswered == 7 && !res.PlayerWon, "bridge parses match result and scoreEligible");
 }
 
 using (var standbyBridge = new PetBattleBridge())

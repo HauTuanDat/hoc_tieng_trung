@@ -677,7 +677,7 @@ public partial class MainViewModel : ViewModelBase
         CurrentTopicTitle = $"Đấu trường 3D • {level}";
 
         var result = await resultTask;
-        if (result.Completed && !result.Aborted && result.TotalAnswered > 0)
+        if (result.Completed && !result.Aborted && result.ScoreEligible && result.TotalAnswered > 0)
         {
             var quizResult = new QuizResult
             {
