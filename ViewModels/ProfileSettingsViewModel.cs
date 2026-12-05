@@ -45,7 +45,7 @@ public class ProfileSettingsViewModel : ViewModelBase
     private string _backupEmail = "";
 
     public ProfileSettingsViewModel(IDatabaseService databaseService, User currentUser, Action onLogout, Action onBack,
-        Action<bool> onSoundEnabledChanged)
+        Action<bool> onSoundEnabledChanged, Action? onOpenDatabaseSettings = null)
     {
         _databaseService = databaseService;
         _currentUser = currentUser;
@@ -59,7 +59,7 @@ public class ProfileSettingsViewModel : ViewModelBase
         Email = currentUser.Email;
         CurrentLevel = currentUser.CurrentLevel;
         var target = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(_databaseService.ConnectionString);
-        ConnectionString = $"{target.DataSource} · {target.InitialCatalog}";
+        ConnectionString = $"{target.DataSource} · {target.InitialCatalog} ({_databaseService.ConnectionSourceLabel})";
 
         SaveProfileCommand = new RelayCommand(async () => await SaveProfileAsync());
         ToggleEditProfileCommand = new RelayCommand(() =>
@@ -85,6 +85,7 @@ public class ProfileSettingsViewModel : ViewModelBase
         });
         ChangePasswordCommand = new RelayCommand(async () => await ChangePasswordAsync());
         TestDbConnectionCommand = new RelayCommand(async () => await TestDbConnectionAsync());
+        OpenDatabaseSettingsCommand = new RelayCommand(() => onOpenDatabaseSettings?.Invoke(), () => onOpenDatabaseSettings != null);
         LogoutCommand = new RelayCommand(_onLogout);
         BackCommand = new RelayCommand(_onBack);
     }
@@ -271,6 +272,7 @@ public class ProfileSettingsViewModel : ViewModelBase
     public ICommand ToggleChangePasswordCommand { get; }
     public ICommand ChangePasswordCommand { get; }
     public ICommand TestDbConnectionCommand { get; }
+    public ICommand OpenDatabaseSettingsCommand { get; }
     public ICommand LogoutCommand { get; }
     public ICommand BackCommand { get; }
 

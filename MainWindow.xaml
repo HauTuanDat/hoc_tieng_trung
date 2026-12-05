@@ -99,6 +99,9 @@
         <DataTemplate DataType="{x:Type vm:ProfileSettingsViewModel}">
             <views:ProfileSettingsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DatabaseSettingsViewModel}">
+            <views:DatabaseSettingsView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:QuizViewModel}">
             <views:QuizView />
         </DataTemplate>
@@ -116,6 +119,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:GameMapViewModel}">
             <views:GameMapView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PetBattleArenaViewModel}">
+            <views:PetBattleArenaView />
         </DataTemplate>
     </Window.Resources>
 

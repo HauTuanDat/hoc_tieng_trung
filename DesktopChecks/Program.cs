@@ -110,6 +110,60 @@ await new AccountSync(first,a).RestoreAsync();
 await remote.RestoreAsync();
 Check(FamilyLessonSession.Load(Path.Combine(second,familyKey),null,15,today).ReviewsDue(today.AddDays(1))==1,"review date survives device change");
 
+string dbConfigPath = Path.Combine(root, "db-config.json");
+Check(DatabaseConnectionConfig.Load(dbConfigPath) == null, "missing db config returns null");
+DatabaseConnectionConfig.Save("  Server=tcp:example.database.windows.net,1433;Database=QuizDb;  ", dbConfigPath);
+Check(DatabaseConnectionConfig.Load(dbConfigPath) == "Server=tcp:example.database.windows.net,1433;Database=QuizDb;", "save and load db config");
+DatabaseConnectionConfig.Clear(dbConfigPath);
+Check(DatabaseConnectionConfig.Load(dbConfigPath) == null, "clear db config");
+
+var dbServiceForVm = new SqlServerDatabaseService { ConnectionString = "Server=localhost;Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;" };
+var dbSettingsVm = new DatabaseSettingsViewModel(dbServiceForVm, _ => { });
+Check(dbSettingsVm.ServerHost == "localhost" && dbSettingsVm.DatabaseName == "QuizDb" && dbSettingsVm.UseWindowsAuth, "parse connection string into fields");
+dbSettingsVm.UseWindowsAuth = false;
+dbSettingsVm.ServerHost = "cloud.example.com,1433";
+dbSettingsVm.SqlUsername = "mocngu";
+dbSettingsVm.SqlPassword = "secret";
+var parsedBuilt = new SqlConnectionStringBuilder(dbSettingsVm.ConnectionString);
+Check(parsedBuilt.DataSource == "cloud.example.com,1433" && !parsedBuilt.IntegratedSecurity && parsedBuilt.UserID == "mocngu" && parsedBuilt.Password == "secret", "rebuild connection string from fields");
+Check(dbServiceForVm.ConnectionString.Contains("localhost"), "editing settings does not mutate active service before save");
+
+string? pickedLevel = null; string? pickedMode = null; string? pickedPet = null;
+var arenaVm = new GameMapViewModel((lvl, mode, pet) => { pickedLevel = lvl; pickedMode = mode; pickedPet = pet; }, () => { });
+Check(arenaVm.SelectedPetId == "Carrot", "default arena pet is Carrot");
+arenaVm.SelectPetCommand.Execute(arenaVm.AvailablePets.Single(p => p.Id == "Frog"));
+Check(arenaVm.SelectedPetId == "Frog", "select Frog pet");
+arenaVm.OpenModeModalCommand.Execute("quick");
+arenaVm.SelectMatchLevelCommand.Execute(arenaVm.AvailableHskLevels[0]);
+arenaVm.StartArenaMatchCommand.Execute(null);
+Check(pickedLevel == "HSK 1" && pickedMode == "HanziToMeaning" && pickedPet == "Frog", "start arena passes level, mode, and selected pet");
+
+var sampleQ = new Question { Prompt = "你好", Explanation = "nǐ hǎo", OptionA = "Xin chào", OptionB = "Tạm biệt", OptionC = "Cảm ơn", OptionD = "Xin lỗi", CorrectAnswer = "A" };
+using (var bridge = new PetBattleBridge(PetBattleBridge.BuildPayload("Tester", "HSK 1", "HanziToMeaning", "Frog", [sampleQ])))
+{
+    using var http = new System.Net.Http.HttpClient();
+    string matchJson = await http.GetStringAsync($"http://127.0.0.1:{bridge.Port}/match");
+    Check(matchJson.Contains("\"playerPet\":\"Frog\"") && matchJson.Contains("你好"), "bridge serves match payload");
+    var postResp = await http.PostAsync($"http://127.0.0.1:{bridge.Port}/result",
+        new System.Net.Http.StringContent("{\"completed\":true,\"aborted\":false,\"correctCount\":5,\"totalAnswered\":6,\"durationSeconds\":30,\"playerWon\":true}", Encoding.UTF8, "application/json"));
+    Check(postResp.IsSuccessStatusCode, "bridge accepts match result");
+    var res = await bridge.ResultTask;
+    Check(res.Completed && !res.Aborted && res.CorrectCount == 5 && res.TotalAnswered == 6 && res.PlayerWon, "bridge parses match result");
+}
+
+using (var standbyBridge = new PetBattleBridge())
+{
+    using var http = new System.Net.Http.HttpClient();
+    var idleResp = await http.GetAsync($"http://127.0.0.1:{standbyBridge.Port}/match");
+    Check(idleResp.StatusCode == System.Net.HttpStatusCode.NoContent, "standby bridge returns 204 before match");
+    var nextTask = standbyBridge.StartMatch(PetBattleBridge.BuildPayload("Tester", "HSK 1", "HanziToMeaning", "Dragon", [sampleQ]));
+    var activeResp = await http.GetAsync($"http://127.0.0.1:{standbyBridge.Port}/match");
+    Check(activeResp.IsSuccessStatusCode && (await activeResp.Content.ReadAsStringAsync()).Contains("Dragon"), "standby bridge serves match once started");
+    standbyBridge.CancelIfPending();
+    var cancelled = await nextTask;
+    Check(cancelled.Aborted && !cancelled.Completed, "standby bridge cancels cleanly");
+}
+
 if (Environment.GetEnvironmentVariable("MOCNGU_CHECK_SQL") is not { Length: > 0 } connection)
 {
     Console.WriteLine("SKIP real SQL integration (requires dedicated MocNguChecks database)");

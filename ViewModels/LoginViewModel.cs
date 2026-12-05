@@ -25,10 +25,11 @@ public class LoginViewModel : ViewModelBase
     private bool _isLoading;
     private bool _isPasswordVisible = false;
 
-    public LoginViewModel(IDatabaseService databaseService, Func<User, Task> onLoginSuccess)
+    public LoginViewModel(IDatabaseService databaseService, Func<User, Task> onLoginSuccess, Action? onOpenDatabaseSettings = null)
     {
         _databaseService = databaseService;
         _onLoginSuccess = onLoginSuccess;
+        OpenDatabaseSettingsCommand = new RelayCommand(() => onOpenDatabaseSettings?.Invoke(), () => onOpenDatabaseSettings != null);
 
         SwitchToLoginTabCommand = new RelayCommand(() =>
         {
@@ -189,6 +190,7 @@ public class LoginViewModel : ViewModelBase
     public ICommand ToggleDeviceModeCommand { get; }
     public ICommand ForgotPasswordCommand { get; }
     public ICommand SocialLoginCommand { get; }
+    public ICommand OpenDatabaseSettingsCommand { get; }
 
     public async Task ExecuteLoginAsync()
     {

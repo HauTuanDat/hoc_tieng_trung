@@ -412,22 +412,44 @@
                     <!-- LEFT COLUMN: 3 ARENA MODES + ACHIEVEMENTS & CHART -->
                     <StackPanel Grid.Column="0">
 
-                        <!-- Section Heading: Chọn chế độ thi đấu -->
-                        <StackPanel Orientation="Horizontal" Margin="2,0,0,12">
-                            <Viewbox Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <Path Data="{StaticResource LucideSwords}"
-                                      Stroke="#2C7BE5"
-                                      StrokeThickness="2.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round" />
-                            </Viewbox>
-                            <TextBlock Text="Chọn chế độ thi đấu"
-                                       FontSize="17"
-                                       FontWeight="ExtraBold"
-                                       Foreground="#173258"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <!-- Section Heading: Chọn chế độ thi đấu + Nút Chọn Pet -->
+                        <Grid Margin="2,0,2,12">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource LucideSwords}"
+                                          Stroke="#2C7BE5"
+                                          StrokeThickness="2.2"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Viewbox>
+                                <TextBlock Text="Chọn chế độ thi đấu"
+                                           FontSize="17"
+                                           FontWeight="ExtraBold"
+                                           Foreground="#173258"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Button Command="{Binding OpenPetModalCommand}"
+                                    HorizontalAlignment="Right"
+                                    Cursor="Hand"
+                                    FocusVisualStyle="{StaticResource ArenaFocusVisual}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="#FFFFFF"
+                                                BorderBrush="#CBE0FA"
+                                                BorderThickness="1.3"
+                                                CornerRadius="12"
+                                                Padding="14,8">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="🐾 Chọn Pet: " FontSize="13" FontWeight="SemiBold" Foreground="#4A6484" />
+                                                <TextBlock Text="{Binding SelectedPetDisplayName}" FontSize="13" FontWeight="ExtraBold" Foreground="#1D7BE5" />
+                                            </StackPanel>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
 
                         <!-- 3 Gradient Mode Cards -->
                         <UniformGrid Columns="3" Margin="-7,0,-7,18">
@@ -883,9 +905,13 @@
                     </ItemsControl>
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                        <TextBlock Text="Cấp độ đang chọn: " FontSize="13" Foreground="#607696" VerticalAlignment="Center" />
-                        <Border Background="#EBF4FF" CornerRadius="8" Padding="10,4" Margin="4,0,0,0">
+                        <TextBlock Text="Cấp độ: " FontSize="13" Foreground="#607696" VerticalAlignment="Center" />
+                        <Border Background="#EBF4FF" CornerRadius="8" Padding="10,4" Margin="4,0,14,0">
                             <TextBlock Text="{Binding SelectedMatchLevel}" FontSize="13" FontWeight="ExtraBold" Foreground="#1D7BE5" />
+                        </Border>
+                        <TextBlock Text="Pet: " FontSize="13" Foreground="#607696" VerticalAlignment="Center" />
+                        <Border Background="#ECFDF5" CornerRadius="8" Padding="10,4" Margin="4,0,0,0">
+                            <TextBlock Text="{Binding SelectedPetId}" FontSize="13" FontWeight="ExtraBold" Foreground="#15803D" />
                         </Border>
                     </StackPanel>
 
@@ -909,6 +935,91 @@
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- ================================================================ -->
+        <!-- 4. PET SELECTION MODAL                                           -->
+        <!-- ================================================================ -->
+        <Border Visibility="{Binding IsPetModalOpen, Converter={StaticResource BoolToVisibility}}"
+                Background="#7A0F172A"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch">
+            <Border Background="#FFFFFF"
+                    BorderBrush="#DCE7F7"
+                    BorderThickness="1.5"
+                    CornerRadius="24"
+                    Width="460"
+                    Padding="28"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Effect="{StaticResource ArenaHeroShadow}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="ĐỒNG HÀNH 3D" FontSize="10.5" FontWeight="ExtraBold" Foreground="#2C7BE5" />
+                            <TextBlock Text="Chọn Pet chiến đấu" FontSize="20" FontWeight="ExtraBold" Foreground="#173258" />
+                        </StackPanel>
+                        <Button Command="{Binding ClosePetModalCommand}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Width="32" Height="32"
+                                Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="16" Background="#F1F6FC">
+                                        <TextBlock Text="✕" FontSize="14" FontWeight="Bold" Foreground="#5A6E8C" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding AvailablePets}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.SelectPetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Margin="0,0,0,10"
+                                        Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="petCard"
+                                                    Background="#F8FBFF"
+                                                    BorderBrush="#DCE7F7"
+                                                    BorderThickness="1.5"
+                                                    CornerRadius="16"
+                                                    Padding="16,14">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="38" Height="38" CornerRadius="12" Background="{Binding BadgeColor}" Margin="0,0,14,0">
+                                                        <TextBlock Text="🐾" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="ExtraBold" Foreground="#173258" />
+                                                        <TextBlock Text="{Binding Role}" FontSize="12" Foreground="#607696" Margin="0,2,0,0" />
+                                                    </StackPanel>
+                                                    <TextBlock x:Name="petCheck" Grid.Column="2" Text="Đang chọn" FontSize="12" FontWeight="ExtraBold" Foreground="#1D7BE5" VerticalAlignment="Center" Visibility="Collapsed" />
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter TargetName="petCard" Property="Background" Value="#EBF4FF" />
+                                                    <Setter TargetName="petCard" Property="BorderBrush" Value="#1D7BE5" />
+                                                    <Setter TargetName="petCheck" Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Border>
         </Border>

@@ -5,8 +5,11 @@ namespace QuizApp.Services;
 public interface IDatabaseService
 {
     string ConnectionString { get; set; }
-    Task<(bool Success, string Message)> TestConnectionAsync();
+    string ConnectionSourceLabel { get; }
+    Task<(bool Success, string Message)> TestConnectionAsync(string? connectionString = null);
     Task InitializeDatabaseAsync();
+    Task SaveAndInitializeAsync(string connectionString);
+    void ResetToLocalDefault();
     Task<List<Question>> GetAllQuestionsAsync();
     Task<Question?> GetQuestionByIdAsync(int id);
     Task<int> AddQuestionAsync(Question question);

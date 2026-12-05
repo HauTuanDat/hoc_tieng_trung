@@ -305,33 +305,57 @@
                     </StackPanel>
                 </Grid>
 
-                <Border HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Background="#EBFFFFFF"
-                        BorderBrush="#DCE7E4"
-                        BorderThickness="1"
-                        CornerRadius="23"
-                        Padding="18,10"
-                        Cursor="Hand"
-                        Effect="{StaticResource FeatureCardShadow}">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Viewbox Width="18" Height="18" Margin="0,0,9,0">
-                            <Path Data="{StaticResource IconGlobe}"
-                                  Stroke="#173E39"
-                                  StrokeThickness="1.8"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round" />
-                        </Viewbox>
-                        <TextBlock Text="Tiếng Việt" FontSize="14.5" FontWeight="Bold" Foreground="#173E39" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <Viewbox Width="13" Height="13" VerticalAlignment="Center">
-                            <Path Data="{StaticResource IconChevronDown}"
-                                  Stroke="#173E39"
-                                  StrokeThickness="2"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round" />
-                        </Viewbox>
-                    </StackPanel>
-                </Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Command="{Binding OpenDatabaseSettingsCommand}"
+                            Cursor="Hand"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Margin="0,0,10,0"
+                            ToolTip="Cấu hình máy chủ SQL Server / Cloud SQL để đồng bộ giữa các máy">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="#EBFFFFFF"
+                                        BorderBrush="#DCE7E4"
+                                        BorderThickness="1"
+                                        CornerRadius="23"
+                                        Padding="16,10"
+                                        Effect="{StaticResource FeatureCardShadow}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="⚙" FontSize="14" Foreground="#15965B" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="Máy chủ CSDL" FontSize="14" FontWeight="Bold" Foreground="#173E39" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Border VerticalAlignment="Center"
+                            Background="#EBFFFFFF"
+                            BorderBrush="#DCE7E4"
+                            BorderThickness="1"
+                            CornerRadius="23"
+                            Padding="18,10"
+                            Cursor="Hand"
+                            Effect="{StaticResource FeatureCardShadow}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="18" Height="18" Margin="0,0,9,0">
+                                <Path Data="{StaticResource IconGlobe}"
+                                      Stroke="#173E39"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Viewbox>
+                            <TextBlock Text="Tiếng Việt" FontSize="14.5" FontWeight="Bold" Foreground="#173E39" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Viewbox Width="13" Height="13" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconChevronDown}"
+                                      Stroke="#173E39"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Viewbox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </Grid>
 
             <!-- Main 2-Column Content: 58% Left / 42% Right -->
@@ -1213,6 +1237,10 @@
                                         <TextBlock Text="Đã có tài khoản? Đăng nhập ngay →" FontSize="13.5" FontWeight="SemiBold" Foreground="#159B62" />
                                     </Button>
                                 </StackPanel>
+
+                                <Button Command="{Binding OpenDatabaseSettingsCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                    <TextBlock Text="⚙ Cấu hình máy chủ CSDL / Đồng bộ" FontSize="12.5" FontWeight="SemiBold" Foreground="#59685F" />
+                                </Button>
                             </StackPanel>
                         </Border>
                     </Grid>
