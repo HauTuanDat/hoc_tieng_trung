@@ -1,0 +1,52 @@
+<UserControl x:Class="QuizApp.Views.DrillView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:views="clr-namespace:QuizApp.Views"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible"/>
+        <ItemsPanelTemplate x:Key="Row"><WrapPanel/></ItemsPanelTemplate>
+        <DataTemplate x:Key="Action">
+            <Button Style="{DynamicResource OutlineButton}" Command="{Binding Open}" Margin="0,4,8,4" Padding="16,10">
+                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontSize="18"/>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="920" Margin="28,24">
+            <TextBlock Text="{Binding Title}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Progress}" Margin="0,8,0,20"/>
+            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="#BC9959" BorderThickness="1" CornerRadius="18" Padding="26">
+                <StackPanel>
+                    <TextBlock Text="{Binding Prompt}" FontSize="23" LineHeight="38" TextWrapping="Wrap"/>
+                    <Button Content="Nghe câu hỏi" Style="{DynamicResource OutlineButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Command="{Binding Play}" Visibility="{Binding HasAudio, Converter={StaticResource Visible}}"/>
+                    <TextBlock Text="{Binding AudioStatus}" TextWrapping="Wrap"/>
+                    <views:ListeningVocabularyView DataContext="{Binding Vocabulary}"/>
+                    <ItemsControl ItemsSource="{Binding Choices}" ItemTemplate="{StaticResource Action}"/>
+                    <Border CornerRadius="12" Margin="0,14" Padding="12">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Correct}" Value="True">
+                                        <Setter Property="Background" Value="#E4F2DF"/>
+                                        <Setter Property="TextElement.Foreground" Value="#126143"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Correct}" Value="False">
+                                        <Setter Property="Background" Value="#FCE5DC"/>
+                                        <Setter Property="TextElement.Foreground" Value="#A3241C"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding Feedback}" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"
+                                   TextWrapping="Wrap" FontSize="18" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                    </Border>
+                    <Button Content="Tiếp tục →" Command="{Binding Next}" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Right"
+                            Visibility="{Binding CanNext, Converter={StaticResource Visible}}"/>
+                    <Button Content="Luyện lại" Command="{Binding Again}" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Right"
+                            Visibility="{Binding Finished, Converter={StaticResource Visible}}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

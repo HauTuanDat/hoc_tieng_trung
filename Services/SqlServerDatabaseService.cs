@@ -6,12 +6,25 @@ namespace QuizApp.Services;
 
 public class SqlServerDatabaseService : IDatabaseService
 {
-    private string _connectionString = "Server=.\\SQLEXPRESS;Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    private const string LocalDatabase = @"Server=.\SQLEXPRESS;Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    private string _connectionString = Environment.GetEnvironmentVariable("MOCNGU_SQL_CONNECTION") is { Length: > 0 } configured
+        ? configured : LocalDatabase;
 
     public string ConnectionString
     {
         get => _connectionString;
         set => _connectionString = value;
+    }
+
+    private static string ConnectionError(Exception ex)
+    {
+        string message = ex.Message;
+        if (message.Contains("encryption", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("SSL Provider", StringComparison.OrdinalIgnoreCase))
+            return "Windows chưa thiết lập được kết nối mã hóa với SQL Server. Kiểm tra chứng chỉ máy chủ và cấu hình TLS trong phiên Windows đang chạy Mộc Ngữ.";
+        if (message.Contains("SSPI", StringComparison.OrdinalIgnoreCase))
+            return "SQL Server chưa xác thực được tài khoản Windows. Kiểm tra phiên đăng nhập và quyền truy cập cơ sở dữ liệu.";
+        return message;
     }
 
     public async Task<(bool Success, string Message)> TestConnectionAsync()
@@ -24,7 +37,7 @@ public class SqlServerDatabaseService : IDatabaseService
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi kết nối: {ex.Message}");
+            return (false, $"Lỗi kết nối: {ConnectionError(ex)}");
         }
     }
 
@@ -32,23 +45,13 @@ public class SqlServerDatabaseService : IDatabaseService
     {
         try
         {
-            // First check if database exists by connecting to master
-            var builder = new SqlConnectionStringBuilder(_connectionString);
-            string targetDb = builder.InitialCatalog;
-            if (string.IsNullOrWhiteSpace(targetDb))
+            // Shared installations use an existing database. Only bootstrap the default local catalog.
+            if (_connectionString == LocalDatabase)
             {
-                targetDb = "QuizDb";
-            }
-
-            builder.InitialCatalog = "master";
-            string masterConnectionString = builder.ConnectionString;
-
-            await using (var masterConn = new SqlConnection(masterConnectionString))
-            {
-                await masterConn.OpenAsync();
-                string checkDbSql = $"IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = '{targetDb}') " +
-                                    $"BEGIN CREATE DATABASE [{targetDb}] COLLATE Vietnamese_CI_AS; END";
-                await using var cmd = new SqlCommand(checkDbSql, masterConn);
+                var builder = new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = "master" };
+                await using var master = new SqlConnection(builder.ConnectionString);
+                await master.OpenAsync();
+                await using var cmd = new SqlCommand("IF DB_ID(N'QuizDb') IS NULL CREATE DATABASE [QuizDb] COLLATE Vietnamese_CI_AS", master);
                 await cmd.ExecuteNonQueryAsync();
             }
 
@@ -167,11 +170,6 @@ public class SqlServerDatabaseService : IDatabaseService
                     CREATE INDEX IX_Users_Email ON Users(Email);
                 END
 
-                IF NOT EXISTS (SELECT 1 FROM Users WHERE Email = N'minhdat@gmail.com' OR Username = N'minhdat')
-                BEGIN
-                    INSERT INTO Users (Username, Email, FullName, PasswordHash, AvatarUrl, IsPremium, WordsLearnedCount, ListeningCount, WritingCount, ReadingCount, SentenceCount, StreakDays, CurrentLevel)
-                    VALUES (N'minhdat', N'minhdat@gmail.com', N'Minh Đạt', N'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Assets/avatar_minhdat.png', 1, 0, 0, 0, 0, 0, 0, N'HSK 1');
-                END
                 ";
 
                 await using var createCmd = new SqlCommand(createQuestionsTableSql, conn);
@@ -321,18 +319,20 @@ public class SqlServerDatabaseService : IDatabaseService
         return rows > 0;
     }
 
-    public async Task SaveQuizResultAsync(QuizResult result)
+    public async Task SaveQuizResultAsync(QuizResult result, int userId)
     {
+        if (userId <= 0 || result.TotalQuestions <= 0) return;
         try
         {
-            await using var conn = new SqlConnection(_connectionString);
-            await conn.OpenAsync();
+            await using var conn = await new LearningProgressStore(this, userId).OpenAsync();
 
             string sql = @"
-            INSERT INTO QuizHistory (TotalQuestions, CorrectCount, ScorePercentage, TimeTakenSeconds, CompletedAt)
-            VALUES (@TotalQuestions, @CorrectCount, @ScorePercentage, @TimeTakenSeconds, @CompletedAt)";
+            INSERT INTO QuizHistory (UserId, Mode, TotalQuestions, CorrectCount, ScorePercentage, TimeTakenSeconds, CompletedAt)
+            VALUES (@UserId, @Mode, @TotalQuestions, @CorrectCount, @ScorePercentage, @TimeTakenSeconds, @CompletedAt)";
 
             await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            cmd.Parameters.Add("@Mode", SqlDbType.NVarChar, 50).Value = result.Mode;
             cmd.Parameters.AddWithValue("@TotalQuestions", result.TotalQuestions);
             cmd.Parameters.AddWithValue("@CorrectCount", result.CorrectCount);
             cmd.Parameters.AddWithValue("@ScorePercentage", result.ScorePercentage);
@@ -341,9 +341,9 @@ public class SqlServerDatabaseService : IDatabaseService
 
             await cmd.ExecuteNonQueryAsync();
         }
-        catch
+        catch (SqlException ex)
         {
-            // Non-critical, continue
+            throw new InvalidOperationException("Không lưu được kết quả trắc nghiệm.", ex);
         }
     }
 
@@ -392,14 +392,27 @@ public class SqlServerDatabaseService : IDatabaseService
 
     public static string HashPassword(string password)
     {
-        using var sha256 = System.Security.Cryptography.SHA256.Create();
-        byte[] bytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
-        var sb = new System.Text.StringBuilder();
-        foreach (byte b in bytes)
+        byte[] salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
+        byte[] hash = Derive(password, salt);
+        return $"pbkdf2-sha256-600000:{Convert.ToBase64String(salt)}:{Convert.ToBase64String(hash)}";
+    }
+
+    private static byte[] Derive(string password, byte[] salt) =>
+        System.Security.Cryptography.Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000,
+            System.Security.Cryptography.HashAlgorithmName.SHA256, 32);
+
+    internal static bool MatchesPassword(string password, string stored)
+    {
+        try
         {
-            sb.Append(b.ToString("x2"));
+            var parts = stored.Split(':');
+            if (parts.Length == 3 && parts[0] == "pbkdf2-sha256-600000")
+                return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                    Derive(password, Convert.FromBase64String(parts[1])), Convert.FromBase64String(parts[2]));
+            return stored.Length == 64 && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(password)), Convert.FromHexString(stored));
         }
-        return sb.ToString();
+        catch (FormatException) { return false; }
     }
 
     public async Task<(bool Success, string Message, User? User)> LoginAsync(string usernameOrEmail, string password)
@@ -411,27 +424,9 @@ public class SqlServerDatabaseService : IDatabaseService
             await conn.OpenAsync();
 
             string cleanInput = (usernameOrEmail ?? string.Empty).Trim();
-            string hash = HashPassword(password ?? string.Empty);
-
-            string checkExistSql = "SELECT COUNT(*) FROM Users WHERE LOWER(Username) = LOWER(@Input) OR LOWER(Email) = LOWER(@Input)";
-            await using (var checkCmd = new SqlCommand(checkExistSql, conn))
-            {
-                checkCmd.Parameters.AddWithValue("@Input", cleanInput);
-                int existCount = Convert.ToInt32(await checkCmd.ExecuteScalarAsync());
-                if (existCount == 0)
-                {
-                    return (false, "Tài khoản hoặc email không tồn tại trên hệ thống!", null);
-                }
-            }
-
-            string sql = @"
-            SELECT TOP 1 * FROM Users 
-            WHERE (LOWER(Username) = LOWER(@Input) OR LOWER(Email) = LOWER(@Input))
-              AND PasswordHash = @Hash";
-
+            const string sql = "SELECT TOP 1 * FROM Users WHERE LOWER(Username)=LOWER(@Input) OR LOWER(Email)=LOWER(@Input) ORDER BY CASE WHEN LOWER(Email)=LOWER(@Input) THEN 0 ELSE 1 END";
             await using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@Input", cleanInput);
-            cmd.Parameters.AddWithValue("@Hash", hash);
 
             await using var reader = await cmd.ExecuteReaderAsync();
             if (await reader.ReadAsync())
@@ -439,11 +434,15 @@ public class SqlServerDatabaseService : IDatabaseService
                 var user = ReadUser(reader);
                 await reader.CloseAsync();
 
-                // Update last login
-                string updateSql = "UPDATE Users SET LastLoginAt = GETDATE() WHERE Id = @Id";
-                await using var updateCmd = new SqlCommand(updateSql, conn);
+                if (!await Task.Run(() => MatchesPassword(password, user.PasswordHash)))
+                    return (false, "Tên đăng nhập hoặc mật khẩu không đúng.", null);
+                string upgraded = user.PasswordHash.Length == 64 ? await Task.Run(() => HashPassword(password)) : user.PasswordHash;
+                await using var updateCmd = new SqlCommand("UPDATE Users SET LastLoginAt=GETDATE(), PasswordHash=@New WHERE Id=@Id AND PasswordHash=@Old", conn);
                 updateCmd.Parameters.AddWithValue("@Id", user.Id);
-                await updateCmd.ExecuteNonQueryAsync();
+                updateCmd.Parameters.AddWithValue("@Old", user.PasswordHash);
+                updateCmd.Parameters.AddWithValue("@New", upgraded);
+                if (await updateCmd.ExecuteNonQueryAsync() != 1) return (false, "Hãy đăng nhập lại.", null);
+                user.PasswordHash = string.Empty;
 
                 return (true, "Đăng nhập thành công!", user);
             }
@@ -452,7 +451,7 @@ public class SqlServerDatabaseService : IDatabaseService
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi kết nối cơ sở dữ liệu: {ex.Message}", null);
+            return (false, $"Lỗi kết nối cơ sở dữ liệu: {ConnectionError(ex)}", null);
         }
     }
 
@@ -496,12 +495,12 @@ public class SqlServerDatabaseService : IDatabaseService
 
             string username = cleanInput.Contains('@') ? cleanInput.Split('@')[0] : cleanInput;
             string email = cleanInput.Contains('@') ? cleanInput : $"{cleanInput}@mocngu.edu.vn";
-            string hash = HashPassword(password);
+            string hash = await Task.Run(() => HashPassword(password));
 
             string insertSql = @"
             INSERT INTO Users (Username, Email, FullName, PasswordHash, AvatarUrl, IsPremium, WordsLearnedCount, ListeningCount, WritingCount, ReadingCount, SentenceCount, StreakDays, CurrentLevel, CreatedAt, LastLoginAt)
             OUTPUT INSERTED.Id
-            VALUES (@Username, @Email, @FullName, @PasswordHash, @AvatarUrl, 1, 0, 0, 0, 0, 0, 1, N'HSK 1', GETDATE(), GETDATE())";
+            VALUES (@Username, @Email, @FullName, @PasswordHash, @AvatarUrl, 1, 0, 0, 0, 0, 0, 0, N'HSK 1', GETDATE(), GETDATE())";
 
             await using var insertCmd = new SqlCommand(insertSql, conn);
             insertCmd.Parameters.AddWithValue("@Username", username);
@@ -518,7 +517,7 @@ public class SqlServerDatabaseService : IDatabaseService
                 Username = username,
                 Email = email,
                 FullName = cleanName,
-                PasswordHash = hash,
+                PasswordHash = string.Empty,
                 AvatarUrl = "Assets/avatar_minhdat.png",
                 IsPremium = true,
                 WordsLearnedCount = 0,
@@ -526,7 +525,7 @@ public class SqlServerDatabaseService : IDatabaseService
                 WritingCount = 0,
                 ReadingCount = 0,
                 SentenceCount = 0,
-                StreakDays = 1,
+                StreakDays = 0,
                 CurrentLevel = "HSK 1",
                 CreatedAt = DateTime.Now,
                 LastLoginAt = DateTime.Now
@@ -536,7 +535,7 @@ public class SqlServerDatabaseService : IDatabaseService
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi cơ sở dữ liệu khi đăng ký: {ex.Message}", null);
+            return (false, $"Lỗi cơ sở dữ liệu khi đăng ký: {ConnectionError(ex)}", null);
         }
     }
 
@@ -574,28 +573,13 @@ public class SqlServerDatabaseService : IDatabaseService
             string sql = @"
             UPDATE Users SET 
                 FullName = @FullName,
-                Email = @Email,
-                CurrentLevel = @CurrentLevel,
-                WordsLearnedCount = @WordsLearnedCount,
-                ListeningCount = @ListeningCount,
-                WritingCount = @WritingCount,
-                ReadingCount = @ReadingCount,
-                SentenceCount = @SentenceCount,
-                StreakDays = @StreakDays
+                Email = @Email
             WHERE Id = @Id";
 
             await using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@Id", user.Id);
             cmd.Parameters.AddWithValue("@FullName", user.FullName);
             cmd.Parameters.AddWithValue("@Email", user.Email);
-            cmd.Parameters.AddWithValue("@CurrentLevel", user.CurrentLevel);
-            cmd.Parameters.AddWithValue("@WordsLearnedCount", user.WordsLearnedCount);
-            cmd.Parameters.AddWithValue("@ListeningCount", user.ListeningCount);
-            cmd.Parameters.AddWithValue("@WritingCount", user.WritingCount);
-            cmd.Parameters.AddWithValue("@ReadingCount", user.ReadingCount);
-            cmd.Parameters.AddWithValue("@SentenceCount", user.SentenceCount);
-            cmd.Parameters.AddWithValue("@StreakDays", user.StreakDays);
-
             return await cmd.ExecuteNonQueryAsync() > 0;
         }
         catch
@@ -611,21 +595,14 @@ public class SqlServerDatabaseService : IDatabaseService
             await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
 
-            string oldHash = HashPassword(oldPassword);
-            string newHash = HashPassword(newPassword);
-
-            string checkSql = "SELECT COUNT(*) FROM Users WHERE Id = @Id AND PasswordHash = @OldHash";
-            await using (var checkCmd = new SqlCommand(checkSql, conn))
-            {
-                checkCmd.Parameters.AddWithValue("@Id", userId);
-                checkCmd.Parameters.AddWithValue("@OldHash", oldHash);
-                int ok = Convert.ToInt32(await checkCmd.ExecuteScalarAsync());
-                if (ok == 0) return false;
-            }
-
-            string updateSql = "UPDATE Users SET PasswordHash = @NewHash WHERE Id = @Id";
+            await using var check = new SqlCommand("SELECT PasswordHash FROM Users WHERE Id=@Id", conn);
+            check.Parameters.AddWithValue("@Id", userId);
+            if (await check.ExecuteScalarAsync() is not string stored || !await Task.Run(() => MatchesPassword(oldPassword, stored))) return false;
+            string newHash = await Task.Run(() => HashPassword(newPassword));
+            const string updateSql = "UPDATE Users SET PasswordHash=@NewHash WHERE Id=@Id AND PasswordHash=@Old";
             await using (var updateCmd = new SqlCommand(updateSql, conn))
             {
+                updateCmd.Parameters.AddWithValue("@Old", stored);
                 updateCmd.Parameters.AddWithValue("@Id", userId);
                 updateCmd.Parameters.AddWithValue("@NewHash", newHash);
                 return await updateCmd.ExecuteNonQueryAsync() > 0;

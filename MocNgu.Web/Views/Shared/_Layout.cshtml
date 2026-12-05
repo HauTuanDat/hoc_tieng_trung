@@ -12,7 +12,7 @@
         @if (User.Identity?.IsAuthenticated == true)
         {
             <nav aria-label="Điều hướng chính">
-                <a asp-controller="Study" asp-action="Index">Khóa học HSK</a>
+                <a asp-controller="Study" asp-action="Index">Tổng quan</a>
                 <a asp-controller="Study" asp-action="Lesson" asp-route-level="1">Học từ vựng</a>
                 <a asp-controller="Listening" asp-action="Index">Luyện nghe</a>
                 <a asp-controller="Practice" asp-action="Speaking">Luyện nói</a>

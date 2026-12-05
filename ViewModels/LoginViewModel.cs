@@ -7,11 +7,11 @@ namespace QuizApp.ViewModels;
 public class LoginViewModel : ViewModelBase
 {
     private readonly IDatabaseService _databaseService;
-    private readonly Action<User> _onLoginSuccess;
+    private readonly Func<User, Task> _onLoginSuccess;
 
     private bool _isMobileMode = false;
     private bool _isLoginTab = true;
-    private string _loginUsername = "minhdat@gmail.com";
+    private string _loginUsername = "";
     private string _loginPassword = "";
     private bool _rememberMe = true;
 
@@ -25,7 +25,7 @@ public class LoginViewModel : ViewModelBase
     private bool _isLoading;
     private bool _isPasswordVisible = false;
 
-    public LoginViewModel(IDatabaseService databaseService, Action<User> onLoginSuccess)
+    public LoginViewModel(IDatabaseService databaseService, Func<User, Task> onLoginSuccess)
     {
         _databaseService = databaseService;
         _onLoginSuccess = onLoginSuccess;
@@ -51,13 +51,6 @@ public class LoginViewModel : ViewModelBase
 
         LoginCommand = new RelayCommand(async () => await ExecuteLoginAsync(), () => !IsLoading);
         RegisterCommand = new RelayCommand(async () => await ExecuteRegisterAsync(), () => !IsLoading);
-        QuickDemoLoginCommand = new RelayCommand(async () =>
-        {
-            LoginUsername = "minhdat@gmail.com";
-            LoginPassword = "123456";
-            await ExecuteLoginAsync();
-        });
-
         SwitchToDesktopModeCommand = new RelayCommand(() => IsMobileMode = false);
         SwitchToMobileModeCommand = new RelayCommand(() => IsMobileMode = true);
         ToggleDeviceModeCommand = new RelayCommand(() => IsMobileMode = !IsMobileMode);
@@ -191,7 +184,6 @@ public class LoginViewModel : ViewModelBase
     public ICommand TogglePasswordVisibilityCommand { get; }
     public ICommand LoginCommand { get; }
     public ICommand RegisterCommand { get; }
-    public ICommand QuickDemoLoginCommand { get; }
     public ICommand SwitchToDesktopModeCommand { get; }
     public ICommand SwitchToMobileModeCommand { get; }
     public ICommand ToggleDeviceModeCommand { get; }
@@ -200,6 +192,7 @@ public class LoginViewModel : ViewModelBase
 
     public async Task ExecuteLoginAsync()
     {
+        if (IsLoading) return;
         ErrorMessage = "";
         SuccessMessage = "";
 
@@ -222,7 +215,7 @@ public class LoginViewModel : ViewModelBase
             if (success && user != null)
             {
                 SuccessMessage = "Đăng nhập thành công! Đang chuyển hướng...";
-                _onLoginSuccess(user);
+                await _onLoginSuccess(user);
             }
             else
             {
@@ -231,6 +224,7 @@ public class LoginViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            SuccessMessage = "";
             ErrorMessage = $"Không thể kết nối cơ sở dữ liệu: {ex.Message}";
         }
         finally
@@ -241,6 +235,7 @@ public class LoginViewModel : ViewModelBase
 
     public async Task ExecuteRegisterAsync()
     {
+        if (IsLoading) return;
         ErrorMessage = "";
         SuccessMessage = "";
 
@@ -276,7 +271,7 @@ public class LoginViewModel : ViewModelBase
             {
                 SuccessMessage = "Đăng ký thành công! Đang đăng nhập...";
                 await Task.Delay(400);
-                _onLoginSuccess(newUser);
+                await _onLoginSuccess(newUser);
             }
             else
             {
@@ -285,7 +280,8 @@ public class LoginViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Lỗi khi đăng ký: {ex.Message}";
+            SuccessMessage = "";
+            ErrorMessage = $"Chưa mở được hồ sơ. Nếu tài khoản đã được tạo, hãy đăng nhập lại. {ex.Message}";
         }
         finally
         {

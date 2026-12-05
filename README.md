@@ -131,6 +131,15 @@ hoặc chạy script có sẵn:
 .\run.ps1
 ```
 
+### Desktop trên máy Windows mới
+
+1. Cài .NET Desktop Runtime 9 x64 và SQL Server Express. Mặc định Mộc Ngữ kết nối `.\SQLEXPRESS` bằng tài khoản Windows.
+2. Giải nén thư mục xuất bản rồi mở `QuizApp.exe`. Mộc Ngữ tạo cơ sở dữ liệu khi đăng ký hoặc đăng nhập nếu tài khoản Windows có quyền. Có thể chạy `DatabaseSetup.sql` bằng tài khoản quản trị SQL để chuẩn bị trước.
+3. Đăng ký và mở **Bài học → HSK 1 → Gia đình và cách xưng hô**. Hai bài đầu có câu mẫu và nút **Nghe người bản xứ** trên các từ có bản thu đi kèm. [Nguồn của bản thu](Assets/Hsk30/ReferenceAudio/NOTICE.md)
+4. Để chấm bản thu micro, cài Python 3.12 x64 và chạy `Install-Pronunciation.ps1` trong thư mục xuất bản. Có thể chọn **Luyện nói sau** trong khi chuẩn bị mô hình.
+
+Tiến độ từ vựng, luyện gõ và lịch sử bài kiểm tra mới được lưu theo tài khoản. Các bản ghi dùng chung từ phiên bản cũ vẫn nằm trong cơ sở dữ liệu để tra cứu.
+
 ### Trợ lý AI Mộc Ngữ
 
 Mở **Trợ lý AI** từ Tổng quan hoặc thanh bên. Ứng dụng gửi câu hỏi và ngữ cảnh gần nhất đến Ollama trên máy qua `127.0.0.1:11434`. Lịch sử chat nằm trong phiên đăng nhập. Bạn có thể xóa đoạn chat ngay trên màn hình.

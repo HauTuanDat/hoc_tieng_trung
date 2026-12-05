@@ -82,6 +82,8 @@
             </Grid>
             <TextBlock Text="{Binding Status}" Margin="0,0,0,12" TextWrapping="Wrap"
                        Visibility="{Binding Status, Converter={StaticResource StringToVisibility}}" />
+            <Button Content="{Binding ReviewLabel}" Command="{Binding ReviewCommand}" Style="{StaticResource RoadmapAction}"
+                    HorizontalAlignment="Left" Visibility="{Binding ReviewLabel, Converter={StaticResource StringToVisibility}}" />
             <Border CornerRadius="15" Margin="0,0,0,15"
                     Visibility="{Binding Selected.Title, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
                 <Border.Background>

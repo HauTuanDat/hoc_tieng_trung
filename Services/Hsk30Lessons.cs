@@ -82,9 +82,12 @@ internal static class Hsk30Lessons
         {
             foreach (var batch in group.Chunk(WordsPerLesson))
             {
-                string title = topic ?? (level == "HSK 1"
-                    ? Hsk1ReviewTitle(batch[0].Word)
-                    : string.Join(" · ", batch.Select(word => word.Word).Distinct().Take(3)));
+                string title = topic ?? (level switch
+                {
+                    "HSK 1" => Hsk1ReviewTitle(batch[0].Word),
+                    "HSK 2" => Hsk2ReviewTitle(batch[0].Word),
+                    _ => $"Ôn từ vựng tổng hợp · Phần {lessons.Count + 1}"
+                });
                 lessons.Add(new VocabularyLesson($"Bài {lessons.Count + 1}: {title}", batch));
             }
         }
@@ -107,7 +110,7 @@ internal static class Hsk30Lessons
             var byCatalogNumber = words.ToLookup(word => word.Hsk30OrderNumber);
             foreach (var topic in Topics.Value)
             {
-                var batch = topic.Words.Keys.SelectMany(number => byCatalogNumber[number]).ToArray();
+                var batch = topic.Words.Keys.SelectMany(number => byCatalogNumber[number]).Select(FamilyLessonContent.WithExample).ToArray();
                 Add(batch, topic.Title);
             }
             var used = lessons.SelectMany(lesson => lesson.Words).Select(word => word.Id).ToHashSet();
@@ -140,6 +143,27 @@ internal static class Hsk30Lessons
         "这儿" => "Nơi ở, đồ vật và việc đang làm",
         "饭馆" => "Chỉ đường và xưng hô lịch sự",
         _ => "Từ vựng tổng hợp"
+    };
+
+    private static string Hsk2ReviewTitle(string firstWord) => firstWord switch
+    {
+        "啊" => "Sở thích, lớp học và lời nhờ giúp",
+        "出去" => "Ra ngoài, gọi xe và đi tàu điện",
+        "点" => "Nhà hàng, dáng người và đón Tết",
+        "黑色" => "Màu sắc, vé máy bay và lớp học",
+        "进来" => "Hướng di chuyển, khách sạn và kỳ thi",
+        "累" => "Vị trí, đường đi và trà xanh",
+        "拿" => "Người thân, chạy bộ và vị trí",
+        "球" => "Sinh nhật, quà tặng và cảm giác",
+        "踢" => "Hoạt động, câu hỏi và việc hằng ngày",
+        "下去" => "Tuổi thơ, họ tên và màu sắc",
+        "阴" => "Thời tiết, bơi lội và vận động",
+        "自己" => "Đi bộ, bóng đá và sinh hoạt",
+        "大家" => "Phòng ở, cân nặng và giá cả",
+        "红" => "Chào hỏi, lớp học và mua bán",
+        "起床" => "Buổi sáng, đi làm và thời gian",
+        "休息" => "Nghỉ ngơi, tuyết và đi xe đạp",
+        _ => "Ôn từ vựng tổng hợp"
     };
 
     private static (string Title, Regex Gloss) Theme(string title, string keywords) =>

@@ -1,0 +1,410 @@
+<UserControl x:Class="QuizApp.Views.FamilyLessonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:QuizApp.Views"
+             Background="#F7F1E6">
+    <UserControl.Resources>
+        <BitmapImage x:Key="InkArt" UriSource="/QuizApp;component/Assets/lesson-ink.png" />
+        <ImageBrush x:Key="Mountains" ImageSource="{StaticResource InkArt}" ViewboxUnits="Absolute"
+                    Viewbox="0,0,1536,509" Stretch="Fill" />
+        <CroppedBitmap x:Key="JadeScene" Source="{StaticResource InkArt}" SourceRect="0,512,1536,254" />
+        <CroppedBitmap x:Key="RoseScene" Source="{StaticResource InkArt}" SourceRect="0,768,1536,256" />
+        <ImageBrush x:Key="JadeTutor" ImageSource="{StaticResource JadeScene}" Stretch="Uniform" AlignmentY="Bottom" />
+        <ImageBrush x:Key="RoseTutor" ImageSource="{StaticResource RoseScene}" Stretch="Uniform" AlignmentY="Bottom" />
+        <DrawingImage x:Key="GoldCloud">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Brush="#FFF3DB"
+                    Geometry="M 0,29 Q 9,26 17,25 C 8,18 17,10 26,13 C 29,0 48,0 53,10 C 61,6 69,10 70,16 C 86,12 89,27 75,28 L 37,28 Q 20,35 0,29 Z M 29,22 C 19,18 34,10 40,17 C 44,23 33,24 34,20 M 47,14 C 59,9 65,23 54,23 L 44,23">
+                    <GeometryDrawing.Pen><Pen Brush="#C89545" Thickness="1.4" /></GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <LinearGradientBrush x:Key="Jade" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#33805D" Offset="0" />
+            <GradientStop Color="#075338" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="Vermilion" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#D64A39" Offset="0" />
+            <GradientStop Color="#A0201A" Offset="1" />
+        </LinearGradientBrush>
+        <Style x:Key="Pill" TargetType="Button">
+            <Setter Property="FontFamily" Value="Georgia" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="20,8" />
+            <Setter Property="Margin" Value="4,3" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#313024" />
+            <Setter Property="Background" Value="#FFF8EF" />
+            <Setter Property="BorderBrush" Value="#CDB697" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="PillFrame" CornerRadius="30" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Opacity="0.16" /></Border.Effect>
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillFrame" Property="BorderBrush" Value="#A47A32" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PillFrame" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PillFrame" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChapterDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Fill" Value="#DCC7B5" />
+        </Style>
+        <Style x:Key="LessonAction" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+            <Setter Property="Margin" Value="0,0,8,6" />
+        </Style>
+        <Style x:Key="LessonText" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="#265441" />
+        </Style>
+        <Style x:Key="AnswerButton" TargetType="Button" BasedOn="{StaticResource LessonAction}">
+            <Setter Property="FontFamily" Value="Georgia" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Background" Value="#FFFCF7" />
+            <Setter Property="BorderBrush" Value="#D7C8AE" />
+            <Setter Property="Foreground" Value="#283D34" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="AnswerFrame" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}" CornerRadius="12">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="AnswerFrame" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsEnabled" Value="True" />
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="AnswerFrame" Property="Background" Value="#EDF4E9" />
+                                <Setter TargetName="AnswerFrame" Property="BorderBrush" Value="#438061" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCorrect}" Value="True">
+                    <Setter Property="Background" Value="#E3EFDC" />
+                    <Setter Property="BorderBrush" Value="#548363" />
+                    <Setter Property="Foreground" Value="#175638" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsWrong}" Value="True">
+                    <Setter Property="Background" Value="#F8DED6" />
+                    <Setter Property="BorderBrush" Value="#BC6F61" />
+                    <Setter Property="Foreground" Value="#892F28" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Border Background="{StaticResource Mountains}" />
+        <Border Height="305" VerticalAlignment="Top" Background="{StaticResource Mountains}">
+            <Border.OpacityMask>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="Black" Offset="0.68" />
+                    <GradientStop Color="Transparent" Offset="1" />
+                </LinearGradientBrush>
+            </Border.OpacityMask>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="820" Margin="20,12,20,24">
+            <WrapPanel>
+                <Button Content="{Binding BackLabel}" Command="{Binding BackCommand}" Style="{StaticResource LessonAction}" />
+                <Button Content="Tra cứu từ trong bài" Command="{Binding BrowseCommand}" Style="{StaticResource LessonAction}" />
+                <Button Content="{Binding ReviewLabel}" Command="{Binding ReviewCommand}" Style="{StaticResource LessonAction}"
+                        Visibility="{Binding HasReviewButton, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Về chặng đang học" Command="{Binding ReturnToLessonCommand}" Style="{StaticResource LessonAction}"
+                        Visibility="{Binding IsSideActivity, Converter={StaticResource BoolToVisibility}}" />
+            </WrapPanel>
+            <DockPanel Margin="0,4,0,30">
+                <Grid Width="87" Height="82" Margin="0,0,14,0">
+                    <Ellipse Fill="#F5FFF5E5" Stroke="#C59646" StrokeThickness="1.5" Margin="1,1,6,1" />
+                    <TextBlock Text="考" FontFamily="KaiTi, SimSun" FontSize="50" Foreground="#30251F"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <Border Background="#B71E18" CornerRadius="4" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="3">
+                        <TextBlock Text="中&#10;文" Foreground="White" FontSize="13" />
+                    </Border>
+                </Grid>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontFamily="Georgia" Foreground="#281F18"
+                               FontSize="28" FontWeight="Bold" Background="#DFFFF5EB" HorizontalAlignment="Left" Padding="5,1" />
+                    <WrapPanel Margin="0,6,0,0">
+                        <Border Background="#F5E1CC" CornerRadius="20" Padding="16,5">
+                            <TextBlock Text="{Binding Section}" Foreground="#36261E" FontFamily="Georgia" FontSize="16" />
+                        </Border>
+                        <Grid Width="86" Margin="14,0" VerticalAlignment="Center">
+                            <Border Height="2" Background="#DCC7B5" />
+                            <Ellipse Style="{StaticResource ChapterDot}" Fill="#136447" HorizontalAlignment="Left" />
+                            <Ellipse>
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse" BasedOn="{StaticResource ChapterDot}">
+                                        <Setter Property="Fill" Value="#136447" />
+                                        <Style.Triggers><DataTrigger Binding="{Binding ChapterNumber}" Value="1"><Setter Property="Fill" Value="#DCC7B5" /></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <Ellipse HorizontalAlignment="Right">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse" BasedOn="{StaticResource ChapterDot}">
+                                        <Style.Triggers><DataTrigger Binding="{Binding ChapterNumber}" Value="3"><Setter Property="Fill" Value="#136447" /></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </Grid>
+                    </WrapPanel>
+                </StackPanel>
+            </DockPanel>
+            <Border Background="#FAFFFAEF" BorderBrush="#B89458" BorderThickness="2" CornerRadius="20" Padding="5">
+            <Border BorderThickness="1" CornerRadius="15" Padding="17">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="#DECAA4" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AnswerIsCorrect}" Value="True">
+                                <Setter Property="BorderBrush" Value="#28815E" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding AnswerIsWrong}" Value="True">
+                                <Setter Property="BorderBrush" Value="#BC4538" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <Border CornerRadius="24" Padding="6,0,32,0" Margin="0,-48,0,12" HorizontalAlignment="Left"
+                            BorderBrush="#D8B66F" BorderThickness="1"
+                            Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#81613B" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AnswerIsCorrect}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Jade}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AnswerIsWrong}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Vermilion}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal" Height="43">
+                            <Border Width="52" Height="52" Margin="0,-5,14,-5" CornerRadius="26" BorderBrush="#FFF5D9"
+                                    BorderThickness="2" Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}}">
+                                <TextBlock Text="{Binding AnswerSymbol}" Foreground="White" FontSize="32" FontWeight="Bold"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding AnswerRibbon}" Foreground="#FFF8E9" FontFamily="Georgia"
+                                       VerticalAlignment="Center" FontSize="23" FontWeight="Bold" />
+                            <Image Source="{StaticResource GoldCloud}" Width="66" Margin="10,7,-47,0" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding Prompt}" Style="{StaticResource LessonText}" FontFamily="Georgia"
+                               FontSize="23" FontWeight="Bold" />
+                    <StackPanel Margin="0,12,0,0" Visibility="{Binding IsLearn, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding Word.Word}" Style="{StaticResource LessonText}" FontSize="44" TextAlignment="Center" />
+                        <TextBlock Text="{Binding Word.Pinyin}" Style="{StaticResource LessonText}" FontSize="20" TextAlignment="Center" />
+                        <TextBlock Text="{Binding Word.Meaning}" Style="{StaticResource LessonText}" FontSize="18" TextAlignment="Center" Margin="0,6" />
+                        <ContentControl Content="{Binding Illustration}" HorizontalAlignment="Center"
+                                        Visibility="{Binding HasIllustration, Converter={StaticResource BoolToVisibility}}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate><views:VocabularyIllustrationView /></DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                        <views:SampleVoicePicker />
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,8">
+                            <Button Content="Nghe từ" Command="{Binding PlayCommand}" Style="{StaticResource LessonAction}" />
+                            <Button Content="Nghe chậm" Command="{Binding PlaySlowCommand}" Style="{StaticResource LessonAction}" />
+                            <Button Content="Nghe người bản xứ" Command="{Binding PlayReferenceCommand}" Style="{StaticResource LessonAction}"
+                                    ToolTip="{Binding ReferenceCredit}"
+                                    Visibility="{Binding HasReferenceAudio, Converter={StaticResource BoolToVisibility}}" />
+                        </WrapPanel>
+                        <Border Background="#EDF4E9" CornerRadius="10" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Word.ExampleHanzi}" Style="{StaticResource LessonText}" FontSize="22" />
+                                <TextBlock Text="{Binding Word.ExamplePinyin}" Style="{StaticResource LessonText}" Margin="0,4" />
+                                <TextBlock Text="{Binding Word.ExampleMeaning}" Style="{StaticResource LessonText}" />
+                                <Button Content="Nghe câu mẫu" Command="{Binding PlayExampleCommand}" Style="{StaticResource LessonAction}"
+                                        HorizontalAlignment="Left" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Margin="0,12,0,0" Visibility="{Binding IsRecall, Converter={StaticResource BoolToVisibility}}">
+                        <WrapPanel Visibility="{Binding IsListening, Converter={StaticResource BoolToVisibility}}">
+                            <Button Command="{Binding PlayCommand}" Style="{StaticResource Pill}">
+                                <TextBlock><Run FontFamily="Segoe MDL2 Assets" Text="&#xE767;" />  Nghe câu hỏi</TextBlock>
+                            </Button>
+                            <Button Command="{Binding PlaySlowCommand}" Style="{StaticResource Pill}">
+                                <TextBlock><Run FontFamily="Segoe MDL2 Assets" Text="&#xE767;" />  Nghe chậm</TextBlock>
+                            </Button>
+
+                        </WrapPanel>
+                        <views:ListeningVocabularyView DataContext="{Binding Vocabulary}"/>
+                        <TextBlock Text="{Binding Word.Word}" Style="{StaticResource LessonText}" FontSize="38"
+                                   Visibility="{Binding IsWrittenRecall, Converter={StaticResource BoolToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding AnswerOptions}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.AnswerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding Text}" Style="{StaticResource AnswerButton}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1*" />
+                                                <ColumnDefinition Width="2*" />
+                                                <ColumnDefinition Width="1*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Label}" FontFamily="Segoe UI" FontSize="14"
+                                                       TextWrapping="Wrap" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="Chưa nhớ" Command="{Binding SkipAnswerCommand}" HorizontalAlignment="Left">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource LessonAction}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasAnswer}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Border CornerRadius="16" MinHeight="128" Margin="0,10,0,0"
+                                Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#F4E7CF" />
+                                    <Setter Property="TextElement.Foreground" Value="#654820" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AnswerIsCorrect}" Value="True">
+                                            <Setter Property="Background" Value="#EAF3D6" />
+                                            <Setter Property="TextElement.Foreground" Value="#095538" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AnswerIsWrong}" Value="True">
+                                            <Setter Property="Background" Value="#FFE1D9" />
+                                            <Setter Property="TextElement.Foreground" Value="#A11D19" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24*" />
+                                    <ColumnDefinition Width="53*" />
+                                    <ColumnDefinition Width="23*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.ColumnSpan="3" CornerRadius="16" IsHitTestVisible="False">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AnswerIsCorrect}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource JadeTutor}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding AnswerIsWrong}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource RoseTutor}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,12">
+                                    <TextBlock Text="{Binding AnswerHeading}" TextWrapping="Wrap"
+                                               FontFamily="Georgia" FontSize="25" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding AnswerDetails}" Foreground="#29241F" FontSize="18" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Margin="0,12,0,0" Visibility="{Binding IsSpeech, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel DataContext="{Binding Speaking}">
+                            <TextBlock Text="{Binding CurrentHanzi}" Style="{StaticResource LessonText}" FontSize="38" />
+                            <TextBlock Text="{Binding CurrentPinyin}" Style="{StaticResource LessonText}" FontSize="20" Margin="0,4" />
+                            <TextBlock Text="{Binding CurrentMeaning}" Style="{StaticResource LessonText}" />
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="Nghe mẫu" Command="{Binding PlayAudioCommand}" Style="{StaticResource LessonAction}" />
+                                <Button Content="Nghe chậm" Command="{Binding PlaySlowSampleCommand}" Style="{StaticResource LessonAction}" />
+                                <Button Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordCommand}"
+                                        Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" />
+                                <Button Content="{Binding PlaybackButtonText}" Command="{Binding PlayUserRecordingCommand}"
+                                        Visibility="{Binding HasRecorded, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LessonAction}" />
+                                <Button Content="Nghe bản thu gốc" Command="{Binding PlayUserRecordingCommand}" CommandParameter="Original"
+                                        Visibility="{Binding HasFilteredRecording, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LessonAction}" />
+                                <Button Content="Hủy phân tích" Command="{Binding CancelAnalysisCommand}"
+                                        Visibility="{Binding CanCancelAnalysis, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LessonAction}" />
+                            </WrapPanel>
+                            <ProgressBar Value="{Binding InputLevel, Mode=OneWay}" Maximum="1" Height="6" Margin="0,4,0,6"
+                                         AutomationProperties.Name="Mức tín hiệu micro"
+                                         Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock Text="{Binding SamplePlaybackStatus}" Style="{StaticResource LessonText}" />
+                            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource LessonText}" />
+                            <TextBlock Text="{Binding PronunciationStatus}" Style="{StaticResource LessonText}" Margin="0,4" />
+                            <TextBlock Text="{Binding PronunciationSummary.Value}" Style="{StaticResource LessonText}" FontWeight="Bold"
+                                       Visibility="{Binding PronunciationSummary.Value, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}" />
+                            <Border Background="#EDF4E9" CornerRadius="10" Padding="12" Margin="0,6,0,0"
+                                    Visibility="{Binding PrioritySyllable.Feedback, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
+                                <StackPanel DataContext="{Binding PrioritySyllable}">
+                                    <TextBlock Text="{Binding Target}" Style="{StaticResource LessonText}" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding Feedback}" Style="{StaticResource LessonText}" Margin="0,3" />
+                                    <TextBlock Text="{Binding PracticeTip}" Style="{StaticResource LessonText}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding RetryComparison}" Style="{StaticResource LessonText}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SpeechSavedStatus}" Style="{StaticResource LessonText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding IsSummary, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding Summary}" Style="{StaticResource LessonText}" FontSize="18" />
+                        <TextBlock Text="{Binding SummaryReview}" Style="{StaticResource LessonText}" Margin="0,5,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding AudioStatus}" Style="{StaticResource LessonText}" Margin="0,8,0,0"
+                               Visibility="{Binding AudioStatus, Converter={StaticResource StringToVisibility}}" />
+                    <TextBlock Text="{Binding StorageStatus}" Foreground="#97352C" TextWrapping="Wrap"
+                               Visibility="{Binding StorageStatus, Converter={StaticResource StringToVisibility}}" />
+                    <WrapPanel Margin="0,12,0,0" HorizontalAlignment="Center">
+                        <Button Content="Thử lại" Command="{Binding RetryAnswerCommand}" Style="{StaticResource Pill}"
+                                Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="↻   Nghe lại" Command="{Binding PlayCommand}" Style="{StaticResource Pill}"
+                                MinWidth="162" MinHeight="46" Foreground="#16563D" BorderBrush="#658264"
+                                Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="{Binding ContinueLabel}" ContentStringFormat="→   {0}"
+                                Command="{Binding ContinueCommand}" Style="{StaticResource Pill}" FontSize="19"
+                                Background="{StaticResource Jade}" Foreground="White" BorderBrush="#24664A" MinHeight="46" MinWidth="180"
+                                Visibility="{Binding ShowContinue, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Sang bài tiếp theo" Command="{Binding NextLessonCommand}" Style="{StaticResource PrimaryButton}"
+                                Margin="0,0,8,6" Visibility="{Binding CanOpenNextLesson, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Luyện nói sau" Command="{Binding DeferSpeechCommand}" Style="{StaticResource LessonAction}"
+                                Visibility="{Binding CanDeferSpeech, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Luyện nói còn lại" Command="{Binding PendingSpeechCommand}" Style="{StaticResource LessonAction}"
+                                Visibility="{Binding HasPendingSpeech, Converter={StaticResource BoolToVisibility}}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            </Border>
+        </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

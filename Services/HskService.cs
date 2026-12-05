@@ -10,10 +10,23 @@ namespace QuizApp.Services;
 public class HskService : IHskService
 {
     private readonly IDatabaseService _databaseService;
+    private readonly LearningProgressStore _progress;
+    private readonly int _userId;
 
-    public HskService(IDatabaseService databaseService)
+    private const string ScopedVocabulary = """
+        (SELECT v.Id, v.Level, v.OrderNumber, v.Word, v.Pinyin, v.Meaning, v.ExampleHanzi,
+            v.ExamplePinyin, v.ExampleMeaning, ISNULL(p.IsMastered, CONVERT(bit, 0)) AS IsMastered,
+            ISNULL(p.PracticeCount, 0) AS PracticeCount, p.LastPracticed, v.CreatedAt
+        FROM dbo.ChineseVocabularies v
+        LEFT JOIN dbo.UserWordProgress p ON p.VocabId = v.Id AND p.UserId = @UserId
+        WHERE v.Level <> N'Cá nhân' OR v.OwnerUserId = @UserId) AS vocabulary
+        """;
+
+    public HskService(IDatabaseService databaseService, int userId = 0)
     {
         _databaseService = databaseService;
+        _userId = userId;
+        _progress = new LearningProgressStore(databaseService, userId);
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
     }
 
@@ -21,11 +34,10 @@ public class HskService : IHskService
     {
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = "SELECT COUNT(*) FROM ChineseVocabularies";
+            await using var conn = await _progress.OpenAsync();
+            string sql = $"SELECT COUNT(*) FROM {ScopedVocabulary}";
             await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             return Convert.ToInt32(await cmd.ExecuteScalarAsync());
         }
         catch
@@ -36,18 +48,19 @@ public class HskService : IHskService
 
     public async Task<int> GetLearnedCountByLevelAsync(string level)
     {
+        if (Hsk30Catalog.SourceLevelFor(level) is not null)
+            return (await GetLearnedVocabulariesAsync(level)).Count;
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = "SELECT COUNT(*) FROM ChineseVocabularies WHERE (IsMastered = 1 OR PracticeCount > 0)";
+            await using var conn = await _progress.OpenAsync();
+            string sql = $"SELECT COUNT(*) FROM {ScopedVocabulary} WHERE (IsMastered = 1 OR PracticeCount > 0)";
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
                 sql += " AND Level = @Level";
             }
 
             await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
                 cmd.Parameters.AddWithValue("@Level", level);
@@ -140,8 +153,7 @@ public class HskService : IHskService
         var list = new List<ChineseVocabulary>();
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync().ConfigureAwait(false);
+            await using var conn = await _progress.OpenAsync().ConfigureAwait(false);
 
             if (importHsk30)
             {
@@ -153,14 +165,14 @@ public class HskService : IHskService
             else if (level is not null && Hsk30Catalog.IsLevel(level))
                 await EnsureHsk30ImportedAsync(conn, level).ConfigureAwait(false);
 
-            var sb = new StringBuilder(progressOnly ? """
+            var sb = new StringBuilder(progressOnly ? $"""
             SELECT TOP (@Limit) Id, Level, Word, Pinyin, IsMastered, PracticeCount
-            FROM ChineseVocabularies WHERE 1=1
-            """ : @"
+            FROM {ScopedVocabulary} WHERE 1=1
+            """ : $@"
             SELECT TOP (@Limit) Id, Level, OrderNumber, Word, Pinyin, Meaning, 
                    ExampleHanzi, ExamplePinyin, ExampleMeaning, IsMastered, PracticeCount, 
                    LastPracticed, CreatedAt 
-            FROM ChineseVocabularies 
+            FROM {ScopedVocabulary}
             WHERE 1=1 ");
 
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
@@ -176,6 +188,7 @@ public class HskService : IHskService
             sb.Append(" ORDER BY Level ASC, OrderNumber ASC, Id ASC");
 
             await using var cmd = new SqlCommand(sb.ToString(), conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             cmd.Parameters.AddWithValue("@Limit", limit);
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
@@ -233,21 +246,21 @@ public class HskService : IHskService
     public async Task<List<ChineseVocabulary>> GetLearnedVocabulariesAsync(string level, string? searchQuery = null)
     {
         var list = new List<ChineseVocabulary>();
+        string? secondLevel = Hsk30Catalog.SourceLevelFor(level);
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
+            await using var conn = await _progress.OpenAsync();
 
-            var sb = new StringBuilder(@"
+            var sb = new StringBuilder($@"
             SELECT Id, Level, OrderNumber, Word, Pinyin, Meaning, 
                    ExampleHanzi, ExamplePinyin, ExampleMeaning, IsMastered, PracticeCount, 
                    LastPracticed, CreatedAt 
-            FROM ChineseVocabularies 
+            FROM {ScopedVocabulary}
             WHERE (IsMastered = 1 OR PracticeCount > 0) ");
 
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
-                sb.Append(" AND Level = @Level ");
+                sb.Append(secondLevel is null ? " AND Level = @Level " : " AND Level IN (@Level, @SecondLevel) ");
             }
 
             if (!string.IsNullOrWhiteSpace(searchQuery))
@@ -258,10 +271,12 @@ public class HskService : IHskService
             sb.Append(" ORDER BY LastPracticed DESC, OrderNumber ASC");
 
             await using var cmd = new SqlCommand(sb.ToString(), conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
                 cmd.Parameters.AddWithValue("@Level", level);
             }
+            if (secondLevel is not null) cmd.Parameters.AddWithValue("@SecondLevel", secondLevel);
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
                 cmd.Parameters.AddWithValue("@Query", $"%{searchQuery}%");
@@ -277,194 +292,144 @@ public class HskService : IHskService
         {
         }
 
-        return list;
+        return secondLevel is null ? list :
+            Hsk30Lessons.MergeWords(level, list).OrderByDescending(word => word.LastPracticed).ToList();
     }
 
-    public async Task MarkMasteredAsync(int id, bool isMastered)
-    {
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = @"
-            UPDATE ChineseVocabularies 
-            SET IsMastered = @IsMastered, 
-                PracticeCount = CASE WHEN @IsMastered = 1 AND PracticeCount = 0 THEN 1 ELSE PracticeCount END,
-                LastPracticed = CASE WHEN @IsMastered = 1 THEN GETDATE() ELSE LastPracticed END
-            WHERE Id = @Id";
-
-            await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@IsMastered", isMastered);
-            cmd.Parameters.AddWithValue("@Id", id);
-            await cmd.ExecuteNonQueryAsync();
-        }
-        catch { }
-    }
+    public Task MarkMasteredAsync(int id, bool isMastered) => ApplyWordProgressAsync([id], isMastered, false);
 
     public async Task UnlearnWordAsync(int id)
     {
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = "UPDATE ChineseVocabularies SET IsMastered = 0, PracticeCount = 0, LastPracticed = NULL WHERE Id = @Id";
-            await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@Id", id);
-            await cmd.ExecuteNonQueryAsync();
-        }
-        catch { }
+        if (_userId <= 0) return;
+        await using var conn = await _progress.OpenAsync();
+        await using var cmd = new SqlCommand("DELETE FROM dbo.UserWordProgress WHERE UserId = @UserId AND VocabId = @Id", conn);
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
+        cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+        await cmd.ExecuteNonQueryAsync();
     }
 
     public async Task ResetLevelProgressAsync(string level)
     {
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = "UPDATE ChineseVocabularies SET IsMastered = 0, PracticeCount = 0, LastPracticed = NULL WHERE Level = @Level";
-            await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@Level", level);
-            await cmd.ExecuteNonQueryAsync();
-        }
-        catch { }
+        if (_userId <= 0) return;
+        await using var conn = await _progress.OpenAsync();
+        await using var cmd = new SqlCommand("""
+            DELETE p FROM dbo.UserWordProgress p JOIN dbo.ChineseVocabularies v ON v.Id = p.VocabId
+            WHERE p.UserId = @UserId AND (v.Level = @Level OR v.Level = @SecondLevel)
+            """, conn);
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
+        cmd.Parameters.Add("@Level", SqlDbType.NVarChar, 20).Value = level;
+        cmd.Parameters.Add("@SecondLevel", SqlDbType.NVarChar, 20).Value =
+            (object?)Hsk30Catalog.SourceLevelFor(level) ?? DBNull.Value;
+        await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task RecordPracticeAsync(int id, string? typedWord = null, string? typedSentence = null, bool markMastered = true)
+    public Task RecordPracticeAsync(int id, string? typedWord = null, string? typedSentence = null, bool markMastered = true) =>
+        ApplyWordProgressAsync([id], markMastered ? true : null, true, typedWord, typedSentence);
+
+    private async Task ApplyWordProgressAsync(IEnumerable<int> ids, bool? mastered, bool increment,
+        string? typedWord = null, string? typedSentence = null)
     {
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
+        if (_userId <= 0) return;
+        string idList = string.Join(",", ids.Distinct());
+        if (idList.Length == 0) return;
 
-            string sql = @"
-            UPDATE ChineseVocabularies 
-            SET PracticeCount = PracticeCount + 1, 
-                IsMastered = CASE WHEN @MarkMastered = 1 THEN 1 ELSE IsMastered END,
-                LastPracticed = GETDATE() 
-            WHERE Id = @Id;
+        await using var conn = await _progress.OpenAsync();
+        const string sql = """
+            SET XACT_ABORT ON;
+            BEGIN TRANSACTION;
+            MERGE dbo.UserWordProgress WITH (HOLDLOCK) AS target
+            USING (
+                SELECT v.Id FROM dbo.ChineseVocabularies v JOIN STRING_SPLIT(@Ids, ',') ids ON v.Id = TRY_CONVERT(int, ids.value)
+                WHERE v.Level <> N'Cá nhân' OR v.OwnerUserId = @UserId
+            ) AS source ON target.VocabId = source.Id AND target.UserId = @UserId
+            WHEN MATCHED THEN UPDATE SET
+                IsMastered = COALESCE(@Mastered, target.IsMastered),
+                PracticeCount = CASE WHEN @Increment = 1 THEN target.PracticeCount + 1
+                    WHEN @Mastered = 1 AND target.PracticeCount = 0 THEN 1 ELSE target.PracticeCount END,
+                LastPracticed = CASE WHEN @Increment = 1 OR @Mastered = 1 THEN GETDATE() ELSE target.LastPracticed END
+            WHEN NOT MATCHED THEN INSERT (UserId, VocabId, IsMastered, PracticeCount, LastPracticed)
+                VALUES (@UserId, source.Id, ISNULL(@Mastered, 0),
+                    CASE WHEN @Increment = 1 OR @Mastered = 1 THEN 1 ELSE 0 END,
+                    CASE WHEN @Increment = 1 OR @Mastered = 1 THEN GETDATE() END);
 
-            SELECT Level, Word FROM ChineseVocabularies WHERE Id = @Id;";
-
-            string vocabLevel = "HSK 1";
-            string vocabWord = string.Empty;
-
-            await using (var cmd = new SqlCommand(sql, conn))
-            {
-                cmd.Parameters.AddWithValue("@Id", id);
-                cmd.Parameters.AddWithValue("@MarkMastered", markMastered ? 1 : 0);
-                await using var reader = await cmd.ExecuteReaderAsync();
-                if (await reader.ReadAsync())
-                {
-                    vocabLevel = reader.GetString(0);
-                    vocabWord = reader.GetString(1);
-                }
-            }
-
-            // Also record in TypingHistory if typed input is provided
-            if (!string.IsNullOrWhiteSpace(typedWord))
-            {
-                string histSql = @"
-                INSERT INTO TypingHistory (VocabId, Level, Word, TypedWord, TypedSentence, IsCorrect, CreatedAt)
-                VALUES (@VocabId, @Level, @Word, @TypedWord, @TypedSentence, 1, GETDATE());";
-
-                await using var histCmd = new SqlCommand(histSql, conn);
-                histCmd.Parameters.AddWithValue("@VocabId", id);
-                histCmd.Parameters.AddWithValue("@Level", vocabLevel);
-                histCmd.Parameters.AddWithValue("@Word", vocabWord);
-                histCmd.Parameters.AddWithValue("@TypedWord", typedWord);
-                histCmd.Parameters.AddWithValue("@TypedSentence", (object?)typedSentence ?? DBNull.Value);
-                await histCmd.ExecuteNonQueryAsync();
-            }
-        }
-        catch { }
+            IF @TypedWord IS NOT NULL
+                INSERT dbo.TypingHistory (UserId, VocabId, Level, Word, TypedWord, TypedSentence, IsCorrect, CreatedAt)
+                SELECT @UserId, Id, Level, Word, @TypedWord, @TypedSentence, 1, GETDATE()
+                FROM dbo.ChineseVocabularies
+                WHERE Id = TRY_CONVERT(int, @Ids) AND (Level <> N'Cá nhân' OR OwnerUserId = @UserId);
+            COMMIT;
+            """;
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
+        cmd.Parameters.Add("@Ids", SqlDbType.NVarChar, -1).Value = idList;
+        cmd.Parameters.Add("@Mastered", SqlDbType.Bit).Value = (object?)mastered ?? DBNull.Value;
+        cmd.Parameters.Add("@Increment", SqlDbType.Bit).Value = increment;
+        cmd.Parameters.Add("@TypedWord", SqlDbType.NVarChar, 200).Value =
+            string.IsNullOrWhiteSpace(typedWord) ? DBNull.Value : typedWord;
+        cmd.Parameters.Add("@TypedSentence", SqlDbType.NVarChar, 1000).Value = (object?)typedSentence ?? DBNull.Value;
+        await cmd.ExecuteNonQueryAsync();
     }
 
     public async Task SaveTypingProgressAsync(string level, int lastIndex, int vocabId)
     {
-        if (string.IsNullOrWhiteSpace(level)) return;
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = @"
-            IF EXISTS (SELECT 1 FROM TypingProgress WHERE Level = @Level)
-                UPDATE TypingProgress SET LastIndex = @LastIndex, LastVocabId = @LastVocabId, UpdatedAt = GETDATE() WHERE Level = @Level
-            ELSE
-                INSERT INTO TypingProgress (Level, LastIndex, LastVocabId, UpdatedAt) VALUES (@Level, @LastIndex, @LastVocabId, GETDATE());";
-
-            await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@Level", level);
-            cmd.Parameters.AddWithValue("@LastIndex", lastIndex);
-            cmd.Parameters.AddWithValue("@LastVocabId", vocabId);
-            await cmd.ExecuteNonQueryAsync();
-        }
-        catch { }
+        if (_userId <= 0 || string.IsNullOrWhiteSpace(level)) return;
+        await using var conn = await _progress.OpenAsync();
+        const string sql = """
+            MERGE dbo.UserTypingProgress WITH (HOLDLOCK) AS target
+            USING (SELECT @UserId AS UserId, @Level AS Level) AS source
+                ON target.UserId = source.UserId AND target.Level = source.Level
+            WHEN MATCHED THEN UPDATE SET LastIndex = @LastIndex, LastVocabId = @LastVocabId, UpdatedAt = GETDATE()
+            WHEN NOT MATCHED THEN INSERT (UserId, Level, LastIndex, LastVocabId, UpdatedAt)
+                VALUES (@UserId, @Level, @LastIndex, @LastVocabId, GETDATE());
+            """;
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
+        cmd.Parameters.Add("@Level", SqlDbType.NVarChar, 20).Value = level;
+        cmd.Parameters.Add("@LastIndex", SqlDbType.Int).Value = lastIndex;
+        cmd.Parameters.Add("@LastVocabId", SqlDbType.Int).Value = vocabId;
+        await cmd.ExecuteNonQueryAsync();
     }
 
     public async Task<(int LastIndex, int LastVocabId)?> GetTypingProgressAsync(string level)
     {
-        if (string.IsNullOrWhiteSpace(level)) return null;
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = "SELECT LastIndex, LastVocabId FROM TypingProgress WHERE Level = @Level";
-            await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@Level", level);
-
-            await using var reader = await cmd.ExecuteReaderAsync();
-            if (await reader.ReadAsync())
-            {
-                int lastIdx = reader.GetInt32(0);
-                int lastVocabId = reader.GetInt32(1);
-                return (lastIdx, lastVocabId);
-            }
-        }
-        catch { }
-        return null;
+        if (_userId <= 0 || string.IsNullOrWhiteSpace(level)) return null;
+        await using var conn = await _progress.OpenAsync();
+        const string sql = "SELECT LastIndex, LastVocabId FROM dbo.UserTypingProgress WHERE UserId = @UserId AND Level = @Level";
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
+        cmd.Parameters.Add("@Level", SqlDbType.NVarChar, 20).Value = level;
+        await using var reader = await cmd.ExecuteReaderAsync();
+        return await reader.ReadAsync() ? (reader.GetInt32(0), reader.GetInt32(1)) : null;
     }
 
     public async Task<(string TypedWord, string? TypedSentence)?> GetLastTypedRecordAsync(int vocabId)
     {
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string sql = "SELECT TOP 1 TypedWord, TypedSentence FROM TypingHistory WHERE VocabId = @VocabId ORDER BY Id DESC";
-            await using var cmd = new SqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@VocabId", vocabId);
-
-            await using var reader = await cmd.ExecuteReaderAsync();
-            if (await reader.ReadAsync())
-            {
-                string tw = reader.GetString(0);
-                string? ts = reader.IsDBNull(1) ? null : reader.GetString(1);
-                return (tw, ts);
-            }
-        }
-        catch { }
-        return null;
+        if (_userId <= 0) return null;
+        await using var conn = await _progress.OpenAsync();
+        const string sql = """
+            SELECT TOP 1 TypedWord, TypedSentence FROM dbo.TypingHistory
+            WHERE UserId = @UserId AND VocabId = @VocabId ORDER BY Id DESC
+            """;
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
+        cmd.Parameters.Add("@VocabId", SqlDbType.Int).Value = vocabId;
+        await using var reader = await cmd.ExecuteReaderAsync();
+        return await reader.ReadAsync() ? (reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1)) : null;
     }
+
 
     public async Task<List<ChineseVocabulary>> GetVocabulariesForTypingAsync(string level, string filterMode = "ALL", int limit = 5000)
     {
         var list = new List<ChineseVocabulary>();
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
+            await using var conn = await _progress.OpenAsync();
 
-            var sb = new StringBuilder(@"
+            var sb = new StringBuilder($@"
             SELECT TOP (@Limit) Id, Level, OrderNumber, Word, Pinyin, Meaning, 
                    ExampleHanzi, ExamplePinyin, ExampleMeaning, IsMastered, PracticeCount, 
                    LastPracticed, CreatedAt 
-            FROM ChineseVocabularies 
+            FROM {ScopedVocabulary}
             WHERE 1=1 ");
 
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
@@ -484,6 +449,7 @@ public class HskService : IHskService
             sb.Append(" ORDER BY Level ASC, OrderNumber ASC");
 
             await using var cmd = new SqlCommand(sb.ToString(), conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             cmd.Parameters.AddWithValue("@Limit", limit);
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
@@ -500,29 +466,8 @@ public class HskService : IHskService
         return list;
     }
 
-    public async Task MarkBatchCompletedAsync(IEnumerable<int> wordIds, bool isMastered = true)
-    {
-        var idList = wordIds.ToList();
-        if (idList.Count == 0) return;
-
-        try
-        {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            string idCsv = string.Join(",", idList);
-            string sql = $@"
-            UPDATE ChineseVocabularies 
-            SET PracticeCount = PracticeCount + 1, 
-                IsMastered = 1,
-                LastPracticed = GETDATE()
-            WHERE Id IN ({idCsv})";
-
-            await using var cmd = new SqlCommand(sql, conn);
-            await cmd.ExecuteNonQueryAsync();
-        }
-        catch { }
-    }
+    public Task MarkBatchCompletedAsync(IEnumerable<int> wordIds, bool isMastered = true) =>
+        ApplyWordProgressAsync(wordIds, isMastered ? true : null, true);
 
     public async Task<(List<Question> Questions, List<int> WordIds, bool IsAllCompleted)> GetNextQuizBatchAsync(
         string level, int batchSize = 20, string mode = "MeaningToHanzi")
@@ -530,7 +475,7 @@ public class HskService : IHskService
         var questions = new List<Question>();
         var wordIds = new List<int>();
 
-        var allLevelWords = await GetVocabulariesAsync(level, limit: 5000);
+        var allLevelWords = await GetQuizVocabularyAsync(level);
         if (allLevelWords.Count < 4)
         {
             allLevelWords = await GetVocabulariesAsync(null, limit: 5000);
@@ -567,7 +512,7 @@ public class HskService : IHskService
         var learnedWords = await GetLearnedVocabulariesAsync(level);
         if (learnedWords.Count < 4) return questions;
 
-        var allWords = await GetVocabulariesAsync(level, limit: 5000);
+        var allWords = await GetQuizVocabularyAsync(level);
 
         var rng = new Random();
         var selected = learnedWords.OrderBy(_ => rng.Next()).Take(count).ToList();
@@ -584,6 +529,14 @@ public class HskService : IHskService
     {
         var (questions, _, _) = await GetNextQuizBatchAsync(level, batchSize: count, mode: mode);
         return questions;
+    }
+
+    private async Task<List<ChineseVocabulary>> GetQuizVocabularyAsync(string level)
+    {
+        level = Hsk30Catalog.StudyLevel(level);
+        string? source = Hsk30Catalog.SourceLevelFor(level);
+        var words = await ReadVocabulariesAsync(level, source, null, int.MaxValue, false);
+        return Hsk30Lessons.MergeWords(level, words);
     }
 
     private static Question BuildQuestionFromWord(ChineseVocabulary word, List<ChineseVocabulary> pool, string mode, Random rng)
@@ -614,7 +567,7 @@ public class HskService : IHskService
             CreatedAt = DateTime.Now
         };
 
-        if (mode == "HanziToMeaning")
+        if (mode is "HanziToMeaning" or "PinyinToMeaning")
         {
             q.Tag = "🔤 NHẬN DIỆN CHỮ HÁN";
             q.Prompt = word.Word;
@@ -624,6 +577,13 @@ public class HskService : IHskService
             q.PartOfSpeech = $"{word.Level} • Từ số {word.OrderNumber}";
             q.QuestionText = "Nghĩa tiếng Việt nào phù hợp nhất với chữ Hán trên?";
 
+            if (mode == "PinyinToMeaning")
+            {
+                q.Prompt = word.Pinyin;
+                q.Tag = "ĐỌC PINYIN";
+                q.QuestionText = "Phiên âm trên có nghĩa gì?";
+                q.Explanation = "Chọn nghĩa tiếng Việt.";
+            }
             q.OptionA = options[0].Meaning;
             q.OptionB = options[1].Meaning;
             q.OptionC = options[2].Meaning;
@@ -721,11 +681,6 @@ public class HskService : IHskService
                 await cmd.ExecuteNonQueryAsync();
             }
 
-            await using (var clearCmd = new SqlCommand("TRUNCATE TABLE ChineseVocabularies", conn))
-            {
-                await clearCmd.ExecuteNonQueryAsync();
-            }
-
             using var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using var reader = ExcelReaderFactory.CreateReader(stream);
             var ds = reader.AsDataSet();
@@ -747,6 +702,7 @@ public class HskService : IHskService
             foreach (DataTable sheet in ds.Tables)
             {
                 string levelName = sheet.TableName.Trim();
+                if (levelName.Equals("Cá nhân", StringComparison.OrdinalIgnoreCase)) continue;
                 if (levelName.Equals("HSK1", StringComparison.OrdinalIgnoreCase)) levelName = "HSK 1";
                 else if (levelName.Equals("HSK2", StringComparison.OrdinalIgnoreCase)) levelName = "HSK 2";
                 else if (levelName.Equals("HSK3", StringComparison.OrdinalIgnoreCase)) levelName = "HSK 3";
@@ -789,8 +745,15 @@ public class HskService : IHskService
 
             progress?.Report((50, 100, $"Đang nạp {totalRows} từ vựng vào SQL Server..."));
 
+            await using (var staging = new SqlCommand("""
+                SELECT TOP (0) Level, OrderNumber, Word, Pinyin, Meaning, ExampleHanzi, ExamplePinyin,
+                    ExampleMeaning, IsMastered, PracticeCount, CreatedAt
+                INTO #VocabularyImport FROM dbo.ChineseVocabularies;
+                """, conn))
+                await staging.ExecuteNonQueryAsync();
+
             using var bulkCopy = new SqlBulkCopy(conn);
-            bulkCopy.DestinationTableName = "ChineseVocabularies";
+            bulkCopy.DestinationTableName = "#VocabularyImport";
             bulkCopy.ColumnMappings.Add("Level", "Level");
             bulkCopy.ColumnMappings.Add("OrderNumber", "OrderNumber");
             bulkCopy.ColumnMappings.Add("Word", "Word");
@@ -803,7 +766,24 @@ public class HskService : IHskService
             bulkCopy.ColumnMappings.Add("PracticeCount", "PracticeCount");
             bulkCopy.ColumnMappings.Add("CreatedAt", "CreatedAt");
 
-            bulkCopy.WriteToServer(dataTable);
+            await bulkCopy.WriteToServerAsync(dataTable);
+            await using (var merge = new SqlCommand("""
+                WITH Incoming AS (
+                    SELECT *, ROW_NUMBER() OVER (PARTITION BY Level, Word, Pinyin ORDER BY OrderNumber) AS Pick
+                    FROM #VocabularyImport
+                )
+                MERGE dbo.ChineseVocabularies WITH (HOLDLOCK) AS target
+                USING (SELECT * FROM Incoming WHERE Pick = 1) AS source
+                ON target.Level = source.Level AND target.Word = source.Word AND target.Pinyin = source.Pinyin
+                WHEN MATCHED THEN UPDATE SET OrderNumber = source.OrderNumber, Meaning = source.Meaning,
+                    ExampleHanzi = COALESCE(source.ExampleHanzi, target.ExampleHanzi),
+                    ExamplePinyin = COALESCE(source.ExamplePinyin, target.ExamplePinyin),
+                    ExampleMeaning = COALESCE(source.ExampleMeaning, target.ExampleMeaning)
+                WHEN NOT MATCHED THEN INSERT (Level, OrderNumber, Word, Pinyin, Meaning, ExampleHanzi, ExamplePinyin, ExampleMeaning)
+                    VALUES (source.Level, source.OrderNumber, source.Word, source.Pinyin, source.Meaning, source.ExampleHanzi,
+                        source.ExamplePinyin, source.ExampleMeaning);
+                """, conn))
+                await merge.ExecuteNonQueryAsync();
             progress?.Report((100, 100, $"Hoàn thành nạp {totalRows} từ vựng!"));
 
             return totalRows;
@@ -843,7 +823,7 @@ public class HskService : IHskService
 
         try
         {
-            const string sql = "SELECT Word, Pinyin FROM ChineseVocabularies WHERE Word IS NOT NULL AND Pinyin IS NOT NULL";
+            const string sql = "SELECT Word, Pinyin FROM ChineseVocabularies WHERE Level <> N'Cá nhân' AND Word IS NOT NULL AND Pinyin IS NOT NULL";
             await using var cmd = new SqlCommand(sql, conn);
             await using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
@@ -881,7 +861,7 @@ public class HskService : IHskService
             string sqlSentences = @"
                 SELECT TOP 120 Id, Level, Word, Pinyin, ExampleHanzi, ExamplePinyin, ExampleMeaning 
                 FROM ChineseVocabularies 
-                WHERE ExampleHanzi IS NOT NULL AND LEN(ExampleHanzi) >= 4 AND ExampleMeaning IS NOT NULL";
+                WHERE Level <> N'Cá nhân' AND ExampleHanzi IS NOT NULL AND LEN(ExampleHanzi) >= 4 AND ExampleMeaning IS NOT NULL";
 
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
@@ -915,7 +895,7 @@ public class HskService : IHskService
             string sqlDistractors = @"
                 SELECT TOP 120 Word, Pinyin 
                 FROM ChineseVocabularies 
-                WHERE LEN(Word) <= 4 AND Pinyin IS NOT NULL";
+                WHERE Level <> N'Cá nhân' AND LEN(Word) <= 4 AND Pinyin IS NOT NULL";
 
             if (!string.IsNullOrWhiteSpace(level) && !level.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
@@ -1066,17 +1046,20 @@ public class HskService : IHskService
 
     public async Task<ChineseVocabulary?> AddVocabularyAsync(string word, string pinyin, string meaning, string level = "Cá nhân")
     {
+        if (level == "Cá nhân" && _userId <= 0) return null;
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
+            await using var conn = await _progress.OpenAsync();
 
             const string sql = @"
-                INSERT INTO ChineseVocabularies (Level, OrderNumber, Word, Pinyin, Meaning, IsMastered, PracticeCount, CreatedAt)
+                INSERT INTO ChineseVocabularies (Level, OrderNumber, Word, Pinyin, Meaning, IsMastered, PracticeCount, CreatedAt, OwnerUserId)
                 OUTPUT INSERTED.Id, INSERTED.CreatedAt
-                VALUES (@Level, ISNULL((SELECT MIN(OrderNumber) FROM ChineseVocabularies WHERE Level = @Level), 1) - 1, @Word, @Pinyin, @Meaning, 0, 0, GETDATE());";
+                VALUES (@Level, ISNULL((SELECT MIN(OrderNumber) FROM ChineseVocabularies WHERE Level = @Level
+                    AND (@Level <> N'Cá nhân' OR OwnerUserId = @UserId)), 1) - 1, @Word, @Pinyin, @Meaning, 0, 0, GETDATE(),
+                    CASE WHEN @Level = N'Cá nhân' THEN @UserId END);";
 
             await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             cmd.Parameters.AddWithValue("@Level", level);
             cmd.Parameters.AddWithValue("@Word", word.Trim());
             cmd.Parameters.AddWithValue("@Pinyin", pinyin.Trim());
@@ -1109,15 +1092,15 @@ public class HskService : IHskService
 
     public async Task<bool> DeleteVocabularyAsync(int id)
     {
-        if (id <= 0) return true;
+        if (id <= 0 || _userId <= 0) return false;
 
         try
         {
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
+            await using var conn = await _progress.OpenAsync();
 
-            const string sql = "DELETE FROM ChineseVocabularies WHERE Id = @Id AND Level = N'Cá nhân'";
+            const string sql = "DELETE FROM ChineseVocabularies WHERE Id = @Id AND Level = N'Cá nhân' AND OwnerUserId = @UserId";
             await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = _userId;
             cmd.Parameters.AddWithValue("@Id", id);
             return await cmd.ExecuteNonQueryAsync() > 0;
         }

@@ -454,7 +454,7 @@
                                               StrokeStartLineCap="Round"
                                               StrokeEndLineCap="Round" />
                                     </Viewbox>
-                                    <TextBlock Text="Biểu đồ học tập (dữ liệu mẫu)"
+                                    <TextBlock Text="Biểu đồ học tập"
                                                FontSize="16.5"
                                                FontWeight="ExtraBold"
                                                Foreground="#263B33" />
@@ -463,11 +463,11 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
                                         <Ellipse Width="9" Height="9" Fill="#299D6B" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Số bài hoàn thành" FontSize="11.5" Foreground="#617068" VerticalAlignment="Center" />
+                                        <TextBlock Text="Số lượt học" FontSize="11.5" Foreground="#617068" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <Ellipse Width="9" Height="9" Fill="#9DD3B4" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Thời gian học (giờ)" FontSize="11.5" Foreground="#617068" VerticalAlignment="Center" />
+                                        <TextBlock Text="Giờ làm bài kiểm tra" FontSize="11.5" Foreground="#617068" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
@@ -602,7 +602,7 @@
                                               StrokeStartLineCap="Round"
                                               StrokeEndLineCap="Round" />
                                     </Viewbox>
-                                    <TextBlock Text="Kỹ năng (dữ liệu mẫu)"
+                                    <TextBlock Text="Kỹ năng"
                                                FontSize="16.5"
                                                FontWeight="ExtraBold"
                                                Foreground="#263B33" />
@@ -739,7 +739,7 @@
                                               StrokeThickness="1.7"
                                               StrokeLineJoin="Round" />
                                     </Viewbox>
-                                    <TextBlock Text="Thành tích (dữ liệu mẫu)"
+                                    <TextBlock Text="Thành tích"
                                                FontSize="16.5"
                                                FontWeight="ExtraBold"
                                                Foreground="#263B33" />

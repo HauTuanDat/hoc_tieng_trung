@@ -50,10 +50,13 @@ public class TypingPracticeViewModel : ViewModelBase
     public ICommand PlayWordAudioCommand { get; }
     public ICommand PlaySentenceAudioCommand { get; }
 
-    public TypingPracticeViewModel(IHskService hskService, Action onBack, string level = "HSK 1")
+    private readonly Action<bool>? _onAnswer;
+
+    public TypingPracticeViewModel(IHskService hskService, Action onBack, string level = "HSK 1", Action<bool>? onAnswer = null)
     {
         _hskService = hskService;
         _onBack = onBack;
+        _onAnswer = onAnswer;
         _selectedLevel = string.IsNullOrWhiteSpace(level) ? "HSK 1" : level;
 
         BackCommand = new RelayCommand(_onBack);
@@ -417,6 +420,7 @@ public class TypingPracticeViewModel : ViewModelBase
 
         bool matchHanzi = string.Equals(rawWordInput, targetHanzi, StringComparison.OrdinalIgnoreCase);
         bool matchPinyin = string.Equals(userWord, targetPinyin, StringComparison.OrdinalIgnoreCase);
+        _onAnswer?.Invoke(matchHanzi || matchPinyin);
 
         if (matchHanzi || matchPinyin)
         {

@@ -9,13 +9,13 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     public string AvatarUrl { get; set; } = string.Empty;
     public bool IsPremium { get; set; } = true;
-    public int WordsLearnedCount { get; set; } = 1248;
-    public int ListeningCount { get; set; } = 18;
-    public int WritingCount { get; set; } = 12;
-    public int ReadingCount { get; set; } = 15;
-    public int SentenceCount { get; set; } = 8;
-    public int StreakDays { get; set; } = 12;
-    public string CurrentLevel { get; set; } = "HSK 3";
+    public int WordsLearnedCount { get; set; }
+    public int ListeningCount { get; set; }
+    public int WritingCount { get; set; }
+    public int ReadingCount { get; set; }
+    public int SentenceCount { get; set; }
+    public int StreakDays { get; set; }
+    public string CurrentLevel { get; set; } = "HSK 1";
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime? LastLoginAt { get; set; }
 }

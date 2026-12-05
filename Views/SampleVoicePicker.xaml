@@ -1,0 +1,12 @@
+<UserControl x:Class="QuizApp.Views.SampleVoicePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:QuizApp.Services"
+             Margin="0,4,0,8">
+    <StackPanel DataContext="{x:Static services:SampleVoiceSettings.Instance}" HorizontalAlignment="Center">
+        <TextBlock Text="Giọng đọc mẫu" Margin="0,0,0,3"/>
+        <ComboBox ItemsSource="{Binding Voices}" DisplayMemberPath="Label" SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedVoice, Mode=TwoWay}" MinWidth="200"
+                  AutomationProperties.Name="Giọng đọc mẫu" ToolTip="{Binding SetupHint}"/>
+    </StackPanel>
+</UserControl>

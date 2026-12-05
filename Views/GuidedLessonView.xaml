@@ -1,0 +1,88 @@
+<UserControl x:Class="QuizApp.Views.GuidedLessonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:QuizApp.Views"
+             Background="#F7F1E6">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="850" Margin="28,24">
+            <WrapPanel>
+                <Button Content="← Bài học" Command="{Binding BackCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,6"/>
+                <Button Content="Tra cứu từ trong bài" Command="{Binding BrowseCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,0,6"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="Bold" Foreground="#103F32" TextWrapping="Wrap" Margin="0,12,0,6"/>
+            <TextBlock Text="{Binding Progress}" Foreground="#285A48" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <Border Background="#FFFBF2" BorderBrush="#DFD5C4" BorderThickness="1" CornerRadius="18" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="{Binding Prompt}" FontSize="21" FontWeight="SemiBold" Foreground="#103F32" TextWrapping="Wrap"/>
+                    <StackPanel Visibility="{Binding IsLearn, Converter={StaticResource BoolToVisibility}}" Margin="0,12,0,0">
+                        <TextBlock Text="{Binding Word.Word}" FontSize="44" Foreground="#103F32" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Word.Pinyin}" FontSize="20" Foreground="#236346" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Word.Meaning}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6"/>
+                        <ContentControl Content="{Binding Illustration}" HorizontalAlignment="Center"
+                                        Visibility="{Binding HasIllustration, Converter={StaticResource BoolToVisibility}}">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate><views:VocabularyIllustrationView /></DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
+                        <views:SampleVoicePicker />
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,8">
+                            <Button Content="Đọc bình thường" Command="{Binding PlayCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,4"/>
+                            <Button Content="Đọc chậm" Command="{Binding PlaySlowCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,4"/>
+                        </WrapPanel>
+                        <Border Visibility="{Binding HasExample, Converter={StaticResource BoolToVisibility}}" Background="#EDF4E9" CornerRadius="10" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Word.ExampleHanzi}" FontSize="20" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Word.ExamplePinyin}" Foreground="#236346" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Word.ExampleMeaning}" TextWrapping="Wrap"/>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button Content="Nghe câu mẫu" Command="{Binding PlayExampleCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,4"/>
+                                    <Button Content="Luyện nói đuổi với AI" Command="{Binding SpeakCommand}" CommandParameter="Sentence"
+                                            Style="{StaticResource OutlineButton}" Margin="0,0,0,4"/>
+                                </WrapPanel>
+                                <TextBlock Text="Nghe mẫu → nói theo → thu âm → đối chiếu → luyện lại" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Luyện phát âm từ" Command="{Binding SpeakCommand}" Style="{StaticResource OutlineButton}"
+                                HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                    </StackPanel>
+                    <Button Content="Phát âm thanh câu hỏi" Command="{Binding PlayCommand}" Style="{StaticResource OutlineButton}"
+                            Visibility="{Binding IsListen, Converter={StaticResource BoolToVisibility}}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                    <views:ListeningVocabularyView DataContext="{Binding Vocabulary}"/>
+                    <ItemsControl ItemsSource="{Binding Choices}" Visibility="{Binding IsChoice, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding DataContext.ChoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Style="{StaticResource OutlineButton}" Margin="0,3">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Visibility="{Binding IsInput, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
+                        <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="34"
+                                 IsReadOnly="{Binding IsAnswered}" AutomationProperties.Name="Nhập chữ Hán">
+                            <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding CheckCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Kiểm tra" Command="{Binding CheckCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,4"/>
+                            <Button Content="Chưa nhớ" Command="{Binding SkipAnswerCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Feedback}" Foreground="#164E37" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Visibility="{Binding IsAnswered, Converter={StaticResource BoolToVisibility}}"/>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Content="Tiếp tục" Command="{Binding ContinueCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,4"
+                                Visibility="{Binding IsFinished, Converter={StaticResource InverseBoolToVisibility}}"/>
+                        <Button Content="Mình nhớ chắc" Command="{Binding ConfidentCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,4"
+                                Visibility="{Binding CanMarkConfident, Converter={StaticResource BoolToVisibility}}"/>
+                        <Button Content="Ôn lại bài" Command="{Binding ReviewCommand}" Style="{StaticResource OutlineButton}" Margin="0,0,8,4"
+                                Visibility="{Binding IsFinished, Converter={StaticResource BoolToVisibility}}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding ReviewWords, StringFormat='Các từ từng trả lời sai · {0}'}" Foreground="#285A48"
+                               Visibility="{Binding HasReviewWords, Converter={StaticResource BoolToVisibility}}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <TextBlock Text="{Binding StorageStatus}" Foreground="#97352C" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

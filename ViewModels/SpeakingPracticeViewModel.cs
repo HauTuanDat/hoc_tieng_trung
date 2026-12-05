@@ -32,6 +32,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
     private readonly string? _roadmapLessonTitle;
     private readonly IHskService _hskService;
     private readonly SpeakingProgressStore? _progressStore;
+    private readonly Action<PronunciationAssessment>? _lessonAssessment;
     private HashSet<string> _practicedKeys = new(StringComparer.Ordinal);
     private bool _progressLoaded;
     private bool _savingProgress;
@@ -97,12 +98,14 @@ public class SpeakingPracticeViewModel : ViewModelBase
     private string _retryComparison = string.Empty;
 
     public SpeakingPracticeViewModel(IHskService hskService, Action onBack, ChineseVocabulary? initialWord = null,
-        SpeakingProgressStore? progressStore = null, IReadOnlyList<ChineseVocabulary>? lessonWords = null, string? lessonTitle = null)
+        SpeakingProgressStore? progressStore = null, IReadOnlyList<ChineseVocabulary>? lessonWords = null, string? lessonTitle = null,
+        bool startInSentenceMode = false, Action<PronunciationAssessment>? lessonAssessment = null)
     {
         _hskService = hskService;
         _wordsPerLesson = Math.Max(1, lessonWords?.Count ?? 5);
         _roadmapLessonTitle = lessonTitle;
         _progressStore = progressStore;
+        _lessonAssessment = lessonAssessment;
         _audioService = new ChineseAudioService { IsMuted = SoundService.Instance.IsMuted };
         _recorderService = new AudioRecorderService();
         _inputLevelTimer.Tick += async (_, _) =>
@@ -139,14 +142,15 @@ public class SpeakingPracticeViewModel : ViewModelBase
             CommandManager.InvalidateRequerySuggested();
         }, () => CanCancelAnalysis);
 
-        PlayUserRecordingCommand = new RelayCommand(() =>
+        PlayUserRecordingCommand = new RelayCommand(mode =>
         {
-            if ((_playbackAudioPath ?? _recordedAudioPath) is string path)
+            string? path = Equals(mode, "Original") ? _recordedAudioPath : _playbackAudioPath ?? _recordedAudioPath;
+            if (path is not null)
             {
                 ClearSamplePlayback();
                 _recorderService.PlayRecording(path);
             }
-        }, () => HasRecorded && CanPlayCurrentSample());
+        }, _ => HasRecorded && CanPlayCurrentSample());
 
         SelectWordCommand = new RelayCommand(index =>
         {
@@ -164,6 +168,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         {
             _vocabPool = [initialWord];
             CurrentLevel = initialWord.Level;
+            IsSentenceMode = startInSentenceMode && !string.IsNullOrWhiteSpace(initialWord.ExampleHanzi);
         }
         DisplayCurrent();
         _pronunciationService.StartWarmUp();
@@ -314,7 +319,17 @@ public class SpeakingPracticeViewModel : ViewModelBase
     }
 
     public bool HasRecorded => _recordedAudioPath != null;
-    public string PlaybackButtonText => _playbackAudioPath is null ? "Nghe bản thu gốc" : "Nghe lại giọng của bạn";
+    public bool IsBusy => IsRecording || _isTranscribing;
+    public bool HasFilteredRecording => _playbackAudioPath is not null;
+    public string PlaybackButtonText => HasFilteredRecording ? "Nghe bản đã lọc" : "Nghe bản thu gốc";
+
+    private void SetPlaybackPath(string? path)
+    {
+        _playbackAudioPath = path;
+        OnPropertyChanged(nameof(HasFilteredRecording));
+        OnPropertyChanged(nameof(PlaybackButtonText));
+        CommandManager.InvalidateRequerySuggested();
+    }
 
     public ICommand SelectLevelCommand { get; }
     public ICommand SelectPracticeModeCommand { get; }
@@ -391,11 +406,15 @@ public class SpeakingPracticeViewModel : ViewModelBase
         _recorderService.StopPlayback();
         int request = ++_sampleRequest;
         SamplePlaybackStatus = string.Empty;
-        bool started = await _audioService.TryPlayAsync(sample, rate: rate, pinyin: pinyin);
-        if (!started && _isActive && request == _sampleRequest)
-            SamplePlaybackStatus = WindowsMandarinSpeech.YaoyaoVoiceId is null
-                ? "Chưa có giọng Yaoyao. Hãy cài giọng tiếng Trung trong cài đặt Windows."
-                : "Chưa phát được giọng Yaoyao. Hãy thử lại.";
+        string? context = _audioService.SelectedVoice == WindowsMandarinSpeech.YaoyaoVoiceId
+            ? WindowsMandarinSpeech.GetYaoyaoContextSample(sample, pinyin) : null;
+        bool started = await _audioService.TryPlayAsync(sample, rate: rate, allowFallback: false, pinyin: pinyin);
+        if (_isActive && request == _sampleRequest)
+            SamplePlaybackStatus = started
+                ? context is null ? string.Empty : $"Mẫu đọc trong ngữ cảnh · {context}"
+                : string.IsNullOrEmpty(_audioService.SelectedVoice)
+                ? "Chưa có giọng khả dụng. Hãy cài giọng tiếng Trung trong Windows."
+                : "Chưa phát được giọng đã chọn. Hãy thử lại hoặc chọn giọng khác.";
     }
 
     private void ClearSamplePlayback()
@@ -470,12 +489,25 @@ public class SpeakingPracticeViewModel : ViewModelBase
         CommandManager.InvalidateRequerySuggested();
         string cleanedPath = Path.Combine(Path.GetTempPath(), $"MocNgu-{Guid.NewGuid():N}.wav");
         string playbackPath = Path.ChangeExtension(cleanedPath, ".playback.wav");
+        string filteredPath = Path.ChangeExtension(cleanedPath, ".drift.wav");
         try
         {
-            var result = await AnalyzeRecordingAsync(audioPath, cleanedPath, playbackPath, request);
+            bool filtered = false;
+            try
+            {
+                filtered = await Task.Run(() => MicrophoneSignal.TryRemoveDrift(audioPath, filteredPath), request.Token);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                Debug.WriteLine(error);
+            }
+            request.Token.ThrowIfCancellationRequested();
+            if (filtered) SetPlaybackPath(filteredPath);
+            var result = await AnalyzeRecordingAsync(filtered ? filteredPath : audioPath, cleanedPath, playbackPath, request, filtered);
             request.Token.ThrowIfCancellationRequested();
 
             ApplyAssessment(result);
+            _lessonAssessment?.Invoke(result);
             await SaveSpeakingProgressAsync(result);
         }
         catch (Exception ex) when (request.IsCancellationRequested)
@@ -498,6 +530,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         finally
         {
             DeleteAudioFile(cleanedPath);
+            if (_playbackAudioPath != filteredPath) DeleteAudioFile(filteredPath);
             if (_playbackAudioPath != playbackPath) DeleteAudioFile(playbackPath);
             if (!_isActive) DeleteAudioFile(audioPath);
             _transcription = null;
@@ -550,7 +583,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
             "ok" or "model_disagreement" when result.Scores is PronunciationScores partial => PartialAssessmentMessage(partial),
             "model_disagreement" => "Hai mô hình chưa thống nhất về âm đọc. Hãy thử thu lại.",
             "noise_only" => "Không tách được giọng nói khỏi tiếng nền. Hãy giảm tiếng quạt hoặc tiếng xung quanh rồi thu lại.",
-            "low_frequency_noise" => "Tiếng rung trầm che mất phần giọng cần đo. Hãy nghe lại bản thu, nói gần mic hơn và tránh chạm vào máy khi thu lại.",
+            "low_frequency_noise" => "Bản thu có nhiều âm trầm. Sau khi lọc, ứng dụng vẫn chưa nhận rõ âm tiết. Hãy nghe lại và thử đưa mic gần hơn.",
             "ipa_uncertain" when TranscribedText.Length > 0 => "Ứng dụng có văn bản nhận dạng nhưng chưa đủ tín hiệu để xác định âm tiết hoặc thanh điệu. Hãy đọc lại bằng giọng bình thường.",
             "ipa_uncertain" => "Bộ chấm chưa xác định chắc các âm tiết trong bản thu.",
             "no_speech" => "Không phát hiện tiếng nói trong bản thu. Kiểm tra mic và bắt đầu đọc sau khi bấm Thu âm.",
@@ -661,7 +694,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
     }
 
     private async Task<PronunciationAssessment> AnalyzeRecordingAsync(string audioPath, string cleanedPath, string playbackPath,
-        CancellationTokenSource request)
+        CancellationTokenSource request, bool driftRemoved)
     {
         StatusMessage = _pronunciationService.IsWarmingUp
             ? "Đang chuẩn bị bộ chấm phát âm lần đầu…"
@@ -677,12 +710,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
             preparation = new("filter_error");
         }
         request.Token.ThrowIfCancellationRequested();
-        if (preparation.PlaybackReady)
-        {
-            _playbackAudioPath = playbackPath;
-            OnPropertyChanged(nameof(PlaybackButtonText));
-            CommandManager.InvalidateRequerySuggested();
-        }
+        if (preparation.PlaybackReady) SetPlaybackPath(playbackPath);
         if (preparation.Status != "ok")
         {
             StatusMessage = string.Empty;
@@ -707,7 +735,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
             };
         });
         var result = await _pronunciationService.AssessAsync(cleanedPath, CurrentHanzi, CurrentPinyin, progress, request.Token,
-            transcription.Candidates, audioPath, preparation.TrimStartSeconds, preparation.RumbleDominant);
+            transcription.Candidates, audioPath, preparation.TrimStartSeconds, driftRemoved || preparation.RumbleDominant);
         request.Token.ThrowIfCancellationRequested();
         ApplyRecognition(transcription, result);
         return result;
@@ -959,8 +987,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         _recorderService.StopPlayback();
         if (_playbackAudioPath is string playbackPath)
         {
-            _playbackAudioPath = null;
-            OnPropertyChanged(nameof(PlaybackButtonText));
+            SetPlaybackPath(null);
             DeleteAudioFile(playbackPath);
         }
         TranscribedText = string.Empty;

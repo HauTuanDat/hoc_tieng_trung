@@ -170,6 +170,7 @@ public class VocabListViewModel : ViewModelBase
             if (SetProperty(ref _filterMode, value))
             {
                 OnPropertyChanged(nameof(IsFilterAll));
+                OnPropertyChanged(nameof(IsFilterPersonal));
                 OnPropertyChanged(nameof(IsFilterLearned));
                 OnPropertyChanged(nameof(IsFilterUnlearned));
                 CurrentPage = 1;
@@ -178,6 +179,7 @@ public class VocabListViewModel : ViewModelBase
         }
     }
 
+    public bool IsFilterPersonal => FilterMode == "Personal";
     public bool IsFilterAll => FilterMode == "All";
     public bool IsFilterLearned => FilterMode == "Learned";
     public bool IsFilterUnlearned => FilterMode == "Unlearned";
@@ -381,7 +383,8 @@ public class VocabListViewModel : ViewModelBase
                 w.Meaning.Contains(keyword, StringComparison.OrdinalIgnoreCase));
         }
 
-        if (FilterMode == "Learned")
+        if (FilterMode == "Personal") query = query.Where(w => w.IsPersonal);
+        else if (FilterMode == "Learned")
         {
             query = query.Where(w => w.IsMastered);
         }

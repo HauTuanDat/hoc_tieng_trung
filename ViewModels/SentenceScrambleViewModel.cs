@@ -77,8 +77,11 @@ public class SentenceScrambleViewModel : ViewModelBase
 
     public List<SentenceScrambleQuestion> Questions { get; private set; } = new();
 
-    public SentenceScrambleViewModel(IHskService hskService, Action onBack, string initialLevel = "HSK 1")
+    private readonly Action<bool>? _onAnswer;
+
+    public SentenceScrambleViewModel(IHskService hskService, Action onBack, string initialLevel = "HSK 1", Action<bool>? onAnswer = null)
     {
+        _onAnswer = onAnswer;
         _hskService = hskService;
         _onBack = onBack;
         _selectedLevel = string.IsNullOrWhiteSpace(initialLevel) ? "HSK 1" : initialLevel;
@@ -466,6 +469,7 @@ public class SentenceScrambleViewModel : ViewModelBase
 
         IsChecked = true;
         IsCorrect = string.Equals(userSentence, targetSentence, StringComparison.OrdinalIgnoreCase);
+        _onAnswer?.Invoke(IsCorrect);
 
         if (IsCorrect)
         {

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="QuizApp.Views.ProfileSettingsView"
+<UserControl x:Class="QuizApp.Views.ProfileSettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -362,7 +362,7 @@
 
                                     <!-- User Name, Email & Edit Profile Button -->
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding FullName, TargetNullValue='Minh Đạt'}"
+                                        <TextBlock Text="{Binding FullName}"
                                                    FontSize="24"
                                                    FontWeight="Bold"
                                                    Foreground="#0F172A"
@@ -378,13 +378,14 @@
                                                       StrokeEndLineCap="Round"
                                                       StrokeLineJoin="Round" />
                                             </Viewbox>
-                                            <TextBlock Text="{Binding Email, TargetNullValue='minhdat@gmail.com'}"
+                                            <TextBlock Text="{Binding Email}"
                                                        FontSize="14.5"
                                                        Foreground="#64748B"
                                                        TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center" />
                                         </StackPanel>
 
+                                        <TextBlock Text="{Binding LearningSummary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
                                         <Button Content="Chỉnh sửa hồ sơ"
                                                 Style="{StaticResource EditProfilePillStyle}"
                                                 Command="{Binding ToggleEditProfileCommand}" />
@@ -699,8 +700,13 @@
                                 <Slider Value="{Binding VolumeLevel}" Minimum="0" Maximum="100"
                                         AutomationProperties.Name="Âm lượng" Margin="0,0,0,16" />
 
+                                <TextBlock Text="Đồng bộ bài học và sổ tay" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding DataContext.SyncStatus, RelativeSource={RelativeSource AncestorType=Window}}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Đăng nhập lại để nhận thay đổi từ máy khác." TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                <Button Command="{Binding DataContext.RetrySyncCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Content="Gửi lại thay đổi đang chờ" Style="{StaticResource OutlineButton}" HorizontalAlignment="Left" Margin="0,0,0,16"/>
                                 <TextBlock Text="Cơ sở dữ liệu SQL Server" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                <TextBox Text="{Binding ConnectionString, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox IsReadOnly="True" Text="{Binding ConnectionString, Mode=OneWay}"
                                          Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Chuỗi kết nối SQL Server"
                                          Margin="0,0,0,8" />
                                 <Button Command="{Binding TestDbConnectionCommand}" Content="Kiểm tra kết nối SQL"

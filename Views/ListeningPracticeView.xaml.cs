@@ -122,6 +122,7 @@ public partial class ListeningPracticeView : UserControl
         }
 
         _finished = true;
+        if (DataContext is ListeningPracticeScreen screen) screen.OnCompleted?.Invoke(_score, _lesson.Questions.Length);
         ProgressText.Text = "Kết quả";
         QuestionText.Text = $"Bạn trả lời đúng {_score}/{_lesson.Questions.Length} câu.";
         Answers.Visibility = Visibility.Collapsed;

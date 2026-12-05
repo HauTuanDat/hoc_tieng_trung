@@ -96,7 +96,8 @@ public class VocabularyReviewViewModel : ViewModelBase
     private readonly Action? _onGoToCourses;
     private readonly Action<VocabularyReviewViewModel, string, int, int> _onQuiz;
     private readonly User? _currentUser;
-    private readonly HashSet<int> _bookmarked = new();
+    private readonly HashSet<int> _bookmarked;
+    private readonly NotebookStore _notebook;
     private int _loadRequest;
 
     private readonly List<StudyWordEntry> _allLevelWords = new();
@@ -138,6 +139,8 @@ public class VocabularyReviewViewModel : ViewModelBase
         _onQuiz = onQuiz;
         _onGoToCourses = onGoToCourses;
         _currentUser = currentUser;
+        _notebook = new NotebookStore(currentUser?.Id);
+        _bookmarked = _notebook.Load<int>("favorites").ToHashSet();
         _currentLevel = initialLevel;
 
         Tabs = new ObservableCollection<StudyTabItem>();
@@ -201,7 +204,7 @@ public class VocabularyReviewViewModel : ViewModelBase
         QuizWordCommand = new RelayCommand(() =>
         {
             if (CurrentWordEntry is { } word)
-                _onQuiz(this, CurrentLevel, CurrentLessonNumber, word.DbId);
+                _onQuiz(this, CurrentLevel, word.LessonNumber, word.DbId);
         });
         ReturnToNewTabCommand = new RelayCommand(() => ActiveTab = "new");
         GoToCoursesCommand = new RelayCommand(() =>
@@ -423,7 +426,13 @@ public class VocabularyReviewViewModel : ViewModelBase
     public string ProgressSummaryText => $"{KnownCount} / {TotalWordsCount} từ hoàn thành";
     public string TotalWordsLabel => $"{TotalWordsCount} từ";
     public string KnownWordsLabel => $"{KnownCount} từ";
-    public string StreakDaysLabel => $"{_currentUser?.StreakDays ?? 0} ngày";
+    public string StreakDaysLabel { get; private set; } = "—";
+    internal async Task RefreshStreakAsync(LearningProgressStore store)
+    {
+        try { StreakDaysLabel = $"{(await store.GetDailyAsync()).Streak} ngày"; }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex.GetType().Name); }
+        OnPropertyChanged(nameof(StreakDaysLabel));
+    }
     public string DailyTipText => ReviewWordsCount > 0
         ? $"Ôn lại {Math.Min(ReviewWordsCount, 5)} từ cũ để ghi nhớ lâu hơn nhé!"
         : "Hãy đọc to chữ Hán và nghe phát âm ít nhất 3 lần để ghi nhớ lâu hơn nhé!";
@@ -433,7 +442,6 @@ public class VocabularyReviewViewModel : ViewModelBase
         "new" => "Bạn đã học hết từ mới trong bài này!",
         "marked" => "Chưa có từ được đánh dấu",
         "learned" => "Chưa có từ nào đã nhớ trong bài này",
-        "review" => "Chưa có từ cần ôn tập",
         _ => "Không tìm thấy từ vựng phù hợp"
     });
 
@@ -474,12 +482,6 @@ public class VocabularyReviewViewModel : ViewModelBase
         });
         Tabs.Add(new StudyTabItem
         {
-            Key = "review",
-            Label = "Ôn tập",
-            IconPathData = "M 3,12 A 9,9 0 0 1 18.36,5.64 L 21,8 M 21,3 V 8 H 16 M 21,12 A 9,9 0 0 1 5.64,18.36 L 3,16 M 3,21 V 16 H 8"
-        });
-        Tabs.Add(new StudyTabItem
-        {
             Key = "learned",
             Label = "Đã học",
             IconPathData = "M 9,11 L 12,14 L 22,4 M 21,12 V 19 A 2,2 0 0 1 19,21 H 5 A 2,2 0 0 1 3,19 V 5 A 2,2 0 0 1 5,3 H 16"
@@ -487,7 +489,7 @@ public class VocabularyReviewViewModel : ViewModelBase
         Tabs.Add(new StudyTabItem
         {
             Key = "marked",
-            Label = "Từ đánh dấu",
+            Label = "Yêu thích",
             IconPathData = "M 12,2 L 15.09,8.26 L 22,9.27 L 17,14.14 L 18.18,21.02 L 12,17.77 L 5.82,21.02 L 7,14.14 L 2,9.27 L 8.91,8.26 Z"
         });
     }
@@ -600,8 +602,7 @@ public class VocabularyReviewViewModel : ViewModelBase
         {
             "new" => query.Where(w => !w.IsKnown),
             "learned" => query.Where(w => w.IsKnown),
-            "review" => query.Where(w => w.IsKnown),
-            "marked" => query.Where(w => w.IsBookmarked),
+            "marked" => _allLevelWords.Where(w => w.IsBookmarked),
             _ => query
         };
 
@@ -696,6 +697,8 @@ public class VocabularyReviewViewModel : ViewModelBase
         CurrentWordEntry.IsBookmarked = !CurrentWordEntry.IsBookmarked;
         if (CurrentWordEntry.IsBookmarked) _bookmarked.Add(CurrentWordEntry.DbId);
         else _bookmarked.Remove(CurrentWordEntry.DbId);
+        if (!_notebook.Save("favorites", _bookmarked) && _currentUser?.Id > 0)
+            System.Windows.MessageBox.Show("Chưa lưu được từ yêu thích trên máy.", "Mộc Ngữ");
         OnPropertyChanged(nameof(IsCurrentBookmarked));
 
         if (ActiveTab == "marked" && !CurrentWordEntry.IsBookmarked)

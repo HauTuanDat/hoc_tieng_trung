@@ -92,14 +92,18 @@ public class VocabStudyViewModel : ViewModelBase
     private int _vocabIndex = 0;
     private int _loadVersion;
     private string _studyStatus = string.Empty;
+    private readonly Action<bool>? _onAnswer;
+    private readonly HashSet<int> _needsReview = [];
 
     public VocabStudyViewModel(IHskService hskService, IDatabaseService databaseService, Action onBack,
-        string initialLevel = "HSK 1", int initialLesson = 1, int? initialWordId = null, bool startQuiz = false)
+        string initialLevel = "HSK 1", int initialLesson = 1, int? initialWordId = null, bool startQuiz = false,
+        Action<bool>? onAnswer = null)
     {
         _hskService = hskService;
         _databaseService = databaseService;
         _audioService = new ChineseAudioService();
         _onBack = onBack;
+        _onAnswer = onAnswer;
         _currentLevel = initialLevel;
 
         Lessons = new ObservableCollection<LessonItem>();
@@ -317,6 +321,22 @@ public class VocabStudyViewModel : ViewModelBase
 
     internal static bool HasPracticed(ChineseVocabulary word) => word.IsMastered || word.PracticeCount > 0;
 
+    private int PracticedCount => _vocabList.Count(HasPracticed);
+    public string PracticedPercent => _vocabList.Count == 0 ? "—" : $"{Math.Round(100.0 * PracticedCount / _vocabList.Count)}%";
+    public string PracticedSummary => $"{PracticedCount}/{_vocabList.Count} từ đã luyện";
+    public string PracticedToday => $"Đã luyện hôm nay · {_vocabList.Count(word => word.LastPracticed?.Date == DateTime.Today)} từ";
+    public string CurrentReviewCount => $"Cần ôn trong lượt này · {_needsReview.Count} từ";
+
+    private void RefreshProgress()
+    {
+        foreach (var lesson in Lessons)
+            lesson.ProgressText = $"{_vocabList.Skip(lesson.FirstWordIndex).Take(lesson.WordCount).Count(HasPracticed)}/{lesson.WordCount}";
+        OnPropertyChanged(nameof(PracticedPercent));
+        OnPropertyChanged(nameof(PracticedSummary));
+        OnPropertyChanged(nameof(PracticedToday));
+        OnPropertyChanged(nameof(CurrentReviewCount));
+    }
+
     private async Task LoadVocabAsync(string level, int lesson = 1, int? wordId = null, bool startQuiz = false)
     {
         level = Hsk30Catalog.StudyLevel(level);
@@ -326,6 +346,7 @@ public class VocabStudyViewModel : ViewModelBase
         LessonHeaderTitle = level;
         StudyStatus = "Đang tải từ vựng…";
         _vocabList = [];
+        _needsReview.Clear();
         Lessons.Clear();
         Options.Clear();
         IsQuizVisible = false;
@@ -334,6 +355,7 @@ public class VocabStudyViewModel : ViewModelBase
         QuestionPrompt = QuestionNumberText = ProgressStepText = string.Empty;
         ProgressStepValue = 0;
         HasAnswered = false;
+        RefreshProgress();
         CommandManager.InvalidateRequerySuggested();
         try
         {
@@ -347,6 +369,7 @@ public class VocabStudyViewModel : ViewModelBase
 
             _vocabList = units.SelectMany(unit => unit.Words).ToList();
             PopulateLessons(units);
+            RefreshProgress();
             int wordIndex = wordId is int id ? _vocabList.FindIndex(word => word.Id == id) : -1;
             int firstWordOfLesson = Lessons[Math.Clamp(lesson, 1, Lessons.Count) - 1].FirstWordIndex;
             DisplayWordAt(wordIndex >= 0 ? wordIndex : firstWordOfLesson);
@@ -435,8 +458,10 @@ public class VocabStudyViewModel : ViewModelBase
 
         var correctOpt = Options.FirstOrDefault(o => o.Text.Equals(CurrentMeaning, StringComparison.OrdinalIgnoreCase));
         if (correctOpt != null) correctOpt.IsCorrect = true;
+        bool correct = opt.Text.Equals(CurrentMeaning, StringComparison.OrdinalIgnoreCase);
+        _onAnswer?.Invoke(correct);
 
-        if (opt.Text.Equals(CurrentMeaning, StringComparison.OrdinalIgnoreCase))
+        if (correct)
         {
             opt.IsCorrect = true;
             IsAnswerCorrect = true;
@@ -447,12 +472,15 @@ public class VocabStudyViewModel : ViewModelBase
 
             if (_vocabList.Count > _vocabIndex)
             {
-                Task save = _hskService.MarkMasteredAsync(_vocabList[_vocabIndex].Id, true);
+                var word = _vocabList[_vocabIndex];
+                _needsReview.Remove(word.Id);
+                Task save = SaveMasteredAsync(word);
                 PendingProgress = PendingProgress.IsCompleted ? save : Task.WhenAll(PendingProgress, save);
             }
         }
         else
         {
+            if (_vocabIndex < _vocabList.Count) _needsReview.Add(_vocabList[_vocabIndex].Id);
             opt.IsWrong = true;
             IsAnswerCorrect = false;
             AnswerFeedbackIcon = "❌";
@@ -460,6 +488,22 @@ public class VocabStudyViewModel : ViewModelBase
             string correctKey = correctOpt?.Key ?? "A";
             AnswerFeedbackMessage = $"Bạn chọn {opt.Key}. Đáp án đúng là: {correctKey}. {CurrentMeaning}. Hãy bấm 'Nghe lại' hoặc ghi nhớ từ này nhé!";
             SoundService.Instance.PlayIncorrect();
+        }
+        RefreshProgress();
+    }
+
+    private async Task SaveMasteredAsync(ChineseVocabulary word)
+    {
+        try
+        {
+            await _hskService.MarkMasteredAsync(word.Id, true);
+            word.IsMastered = true;
+            word.LastPracticed = DateTime.Now;
+            RefreshProgress();
+        }
+        catch (Microsoft.Data.SqlClient.SqlException)
+        {
+            StudyStatus = "Chưa lưu được kết quả. Hãy kiểm tra kết nối cơ sở dữ liệu.";
         }
     }
 

@@ -14,11 +14,8 @@ public class ProfileSettingsViewModel : ViewModelBase
 
     private string _fullName = "";
     private string _email = "";
-    private string _currentLevel = "HSK 3";
-    private int _wordsCount = 1248;
-    private int _listeningCount = 18;
-    private int _writingCount = 12;
-    private int _readingCount = 15;
+    private string _currentLevel = "HSK 1";
+    private int _wordsCount, _listeningCount, _writingCount, _readingCount;
 
     // Password change fields
     private string _oldPassword = "";
@@ -61,12 +58,8 @@ public class ProfileSettingsViewModel : ViewModelBase
         FullName = currentUser.FullName;
         Email = currentUser.Email;
         CurrentLevel = currentUser.CurrentLevel;
-        WordsCount = currentUser.WordsLearnedCount;
-        ListeningCount = currentUser.ListeningCount;
-        WritingCount = currentUser.WritingCount;
-        ReadingCount = currentUser.ReadingCount;
-
-        ConnectionString = _databaseService.ConnectionString;
+        var target = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(_databaseService.ConnectionString);
+        ConnectionString = $"{target.DataSource} · {target.InitialCatalog}";
 
         SaveProfileCommand = new RelayCommand(async () => await SaveProfileAsync());
         ToggleEditProfileCommand = new RelayCommand(() =>
@@ -281,13 +274,38 @@ public class ProfileSettingsViewModel : ViewModelBase
     public ICommand LogoutCommand { get; }
     public ICommand BackCommand { get; }
 
+    public string LearningSummary { get; private set; } = "Đang tải tiến độ…";
+    internal async Task LoadSummaryAsync(LearningProgressStore store, IHskService service)
+    {
+        try
+        {
+            int words = await service.GetLearnedCountByLevelAsync("ALL");
+            var daily = await store.GetDailyAsync();
+            var counts = await store.GetPracticeCountsAsync();
+            WordsCount = words;
+            ListeningCount = counts.GetValueOrDefault("Listening");
+            ReadingCount = counts.GetValueOrDefault("Reading");
+            WritingCount = counts.GetValueOrDefault("Typing") + counts.GetValueOrDefault("Handwriting");
+            LearningSummary = $"{words} từ đã học · Chuỗi {daily.Streak} ngày · {daily.Exercises} lượt luyện hôm nay";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
+            LearningSummary = "Chưa tải được tiến độ.";
+        }
+        OnPropertyChanged(nameof(LearningSummary));
+    }
+
+    internal Action? ProfileSaved { get; set; }
     private async Task SaveProfileAsync()
     {
+        var previous = (_currentUser.FullName, _currentUser.Email);
         _currentUser.FullName = FullName;
         _currentUser.Email = Email;
         bool ok = await _databaseService.UpdateUserProfileAsync(_currentUser);
         if (ok)
         {
+            ProfileSaved?.Invoke();
             ProfileMessage = "Cập nhật hồ sơ thành công!";
             PasswordMessage = "Cập nhật hồ sơ thành công!";
             HasPasswordSuccess = true;
@@ -296,6 +314,7 @@ public class ProfileSettingsViewModel : ViewModelBase
         }
         else
         {
+            (_currentUser.FullName, _currentUser.Email) = previous;
             ProfileMessage = "Không thể lưu thay đổi lúc này.";
         }
     }
@@ -345,7 +364,6 @@ public class ProfileSettingsViewModel : ViewModelBase
 
     private async Task TestDbConnectionAsync()
     {
-        _databaseService.ConnectionString = ConnectionString;
         var (ok, msg) = await _databaseService.TestConnectionAsync();
         IsDbConnected = ok;
         DbStatusMessage = msg;

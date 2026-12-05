@@ -61,6 +61,8 @@ public partial class HandwritingPracticeView : UserControl
         }
 
         _accepted++;
+        if (_accepted == _character.Strokes.Length && DataContext is HandwritingPracticeScreen screen)
+            screen.Completed?.Invoke(true);
         UpdateGuide();
         Feedback.Text = _accepted == _character.Strokes.Length
             ? "Hoàn thành! Bạn đã viết đúng thứ tự nét."

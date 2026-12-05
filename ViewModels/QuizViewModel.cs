@@ -51,10 +51,14 @@ public class QuizViewModel : ViewModelBase
     public ICommand RetryLoadingCommand { get; }
     public ICommand PlayAudioCommand { get; }
 
-    public QuizViewModel(IDatabaseService databaseService, Action<QuizResult> onQuizCompleted, Action onExit, IHskService? hskService = null)
+    private readonly int _userId;
+
+    public QuizViewModel(IDatabaseService databaseService, Action<QuizResult> onQuizCompleted, Action onExit,
+        IHskService? hskService = null, int userId = 0)
     {
         _databaseService = databaseService;
         _hskService = hskService;
+        _userId = userId;
         _onQuizCompleted = onQuizCompleted;
         _onExit = onExit;
 
@@ -213,7 +217,7 @@ public class QuizViewModel : ViewModelBase
 
     public bool HasSelectedOption => SelectedOptionKey != null;
 
-    public bool CanExecuteCheckOrNext => !IsAnswerChecked ? HasSelectedOption : true;
+    public bool CanExecuteCheckOrNext => !_finished && !_inactive && (IsAnswerChecked || HasSelectedOption);
 
     public string CheckButtonText
     {
@@ -246,6 +250,7 @@ public class QuizViewModel : ViewModelBase
         ErrorMessage = string.Empty;
         OnPropertyChanged(nameof(HasError));
 
+        _finished = false;
         _initialBatchQuestions = new List<Question>(questions);
         _questions = new List<Question>(questions);
         _wordIds = new List<int>(wordIds);
@@ -353,7 +358,11 @@ public class QuizViewModel : ViewModelBase
     public void PlayCurrentAudio()
     {
         if (CurrentQuestion == null) return;
-        if (_mode == "HanziToMeaning")
+        if (_mode == "PinyinToMeaning")
+        {
+            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.AudioPinyin ?? "");
+        }
+        else if (_mode == "HanziToMeaning")
         {
             _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.Prompt, pinyin: CurrentQuestion.AudioPinyin);
         }
@@ -509,8 +518,19 @@ public class QuizViewModel : ViewModelBase
         }
     }
 
-    private void FinishQuiz()
+    private bool _finished, _inactive;
+    internal void Deactivate()
     {
+        _inactive = true;
+        _timer.Stop();
+        _stopwatch.Stop();
+    }
+
+    private async void FinishQuiz()
+    {
+        if (_finished || _inactive) return;
+        _finished = true;
+        CommandManager.InvalidateRequerySuggested();
         _timer.Stop();
         _stopwatch.Stop();
 
@@ -538,7 +558,13 @@ public class QuizViewModel : ViewModelBase
         }
 
         // Asynchronously save history to DB
-        _ = _databaseService.SaveQuizResultAsync(result);
+        try { await _databaseService.SaveQuizResultAsync(result, _userId); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
+            if (!_inactive) System.Windows.MessageBox.Show("Không lưu được kết quả vào bảng điểm. Hãy kiểm tra kết nối SQL.", "Mộc Ngữ");
+        }
+        if (_inactive) return;
 
         _onQuizCompleted(result);
     }

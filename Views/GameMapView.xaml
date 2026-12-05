@@ -259,62 +259,6 @@
                                 </Grid>
                             </StackPanel>
 
-                            <!-- Right: Current Season Glass Card -->
-                            <Border HorizontalAlignment="Right"
-                                    VerticalAlignment="Top"
-                                    Margin="0,24,24,0"
-                                    Width="262"
-                                    CornerRadius="18"
-                                    Padding="18,14"
-                                    Background="#EBFFFFFF"
-                                    BorderBrush="#FFFFFF"
-                                    BorderThickness="1.5"
-                                    Effect="{StaticResource ArenaPanelShadow}">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,4">
-                                        <Viewbox Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center">
-                                            <Path Data="{StaticResource LucideCrown}"
-                                                  Fill="#FBBF24"
-                                                  Stroke="#D97706"
-                                                  StrokeThickness="1.8"
-                                                  StrokeLineJoin="Round" />
-                                        </Viewbox>
-                                        <TextBlock Text="Mùa giải hiện tại"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#546B8C"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
-
-                                    <TextBlock Text="{Binding SeasonTitle}"
-                                               FontSize="20"
-                                               FontWeight="ExtraBold"
-                                               Foreground="#14325C"
-                                               HorizontalAlignment="Center"
-                                               Margin="0,0,0,10" />
-
-                                    <Border Height="1" Background="#E4ECF7" Margin="0,0,0,10" />
-
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
-                                            <Path Data="{StaticResource LucideClock}"
-                                                  Stroke="#5A7292"
-                                                  StrokeThickness="2"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round" />
-                                        </Viewbox>
-                                        <TextBlock Text="Còn lại: "
-                                                   FontSize="12"
-                                                   Foreground="#5A7292"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding SeasonCountdownText}"
-                                                   FontSize="12.5"
-                                                   FontWeight="ExtraBold"
-                                                   Foreground="#DF591C"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
                         </Grid>
                     </Border>
 
@@ -356,47 +300,8 @@
                                                    Foreground="#173258"
                                                    VerticalAlignment="Center"
                                                    Margin="0,0,8,0" />
-                                        <Border CornerRadius="11" Padding="10,3" VerticalAlignment="Center">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                    <GradientStop Color="#4CA3F9" Offset="0" />
-                                                    <GradientStop Color="#257AE0" Offset="1" />
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                            <TextBlock Text="{Binding PlayerLevel, StringFormat='{}Cấp {0}'}"
-                                                       FontSize="11.5"
-                                                       FontWeight="Bold"
-                                                       Foreground="White" />
-                                        </Border>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <ProgressBar Width="120"
-                                                     Height="7"
-                                                     Minimum="0"
-                                                     Maximum="100"
-                                                     Value="{Binding ExpPercent, Mode=OneWay}"
-                                                     Background="#DCE7F5"
-                                                     Foreground="#2A84EA"
-                                                     BorderThickness="0"
-                                                     Margin="0,0,10,0"
-                                                     VerticalAlignment="Center">
-                                            <ProgressBar.Template>
-                                                <ControlTemplate TargetType="ProgressBar">
-                                                    <Grid>
-                                                        <Border Background="{TemplateBinding Background}" CornerRadius="3.5" />
-                                                        <Border x:Name="PART_Track" CornerRadius="3.5" ClipToBounds="True">
-                                                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="3.5" />
-                                                        </Border>
-                                                    </Grid>
-                                                </ControlTemplate>
-                                            </ProgressBar.Template>
-                                        </ProgressBar>
-                                        <TextBlock Text="{Binding ExpProgressText}"
-                                                   FontSize="12"
-                                                   FontWeight="Bold"
-                                                   Foreground="#486082"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Points, StringFormat='{}{0} điểm'}" Foreground="#186A54"/>
                                 </StackPanel>
                             </StackPanel>
 
@@ -420,12 +325,6 @@
                                                    FontSize="17"
                                                    FontWeight="ExtraBold"
                                                    Foreground="#163258"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding RankDeltaText, StringFormat='{} ▲ {0}'}"
-                                                   FontSize="11.5"
-                                                   FontWeight="Bold"
-                                                   Foreground="#159A63"
-                                                   Margin="6,0,0,0"
                                                    VerticalAlignment="Center" />
                                     </StackPanel>
                                 </StackPanel>
@@ -468,7 +367,7 @@
                                     </Viewbox>
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Tỷ lệ thắng" FontSize="11.5" Foreground="#6B809D" />
+                                    <TextBlock Text="Tỷ lệ đúng" FontSize="11.5" Foreground="#6B809D" />
                                     <TextBlock Text="{Binding WinRateText}"
                                                FontSize="18"
                                                FontWeight="ExtraBold"
@@ -533,7 +432,7 @@
                         <!-- 3 Gradient Mode Cards -->
                         <UniformGrid Columns="3" Margin="-7,0,-7,18">
 
-                            <!-- Mode 1: Thi đấu nhanh (Blue) -->
+                            <!-- Mode 1: Nhận diện chữ Hán (Blue) -->
                             <Button Style="{StaticResource ArenaModeCardButtonStyle}"
                                     Command="{Binding OpenModeModalCommand}"
                                     CommandParameter="quick"
@@ -552,7 +451,7 @@
                                             </Border.Background>
                                             <Grid Margin="18,16">
                                                 <!-- Decorative Stopwatch Art on Right -->
-                                                <Canvas Width="95" Height="95" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-4,0" Opacity="0.92" IsHitTestVisible="False">
+                                                <Canvas Width="95" Height="95" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-24,-4,0" Opacity="0.68" IsHitTestVisible="False">
                                                     <Ellipse Canvas.Left="22" Canvas.Top="14" Width="64" Height="64" Fill="#36FFFFFF" Stroke="#99FFFFFF" StrokeThickness="3" />
                                                     <Rectangle Canvas.Left="49" Canvas.Top="6" Width="10" Height="9" RadiusX="3" RadiusY="3" Fill="#E0F2FE" />
                                                     <Path Stroke="#FFFFFF" StrokeThickness="3" StrokeStartLineCap="Round" Data="M 54,46 V 30 M 54,46 L 66,52" />
@@ -574,8 +473,8 @@
                                                     </Border>
 
                                                     <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,0">
-                                                        <TextBlock Text="Thi đấu nhanh" FontSize="18" FontWeight="ExtraBold" Foreground="White" />
-                                                        <TextBlock Text="Thử thách trong 3 phút" FontSize="12.5" Foreground="#E6F2FF" Margin="0,3,0,0" />
+                                                        <TextBlock Text="Đọc chữ Hán" FontSize="18" FontWeight="ExtraBold" Foreground="White" />
+                                                        <TextBlock Text="Chọn nghĩa tiếng Việt" FontSize="12.5" Foreground="#E6F2FF" Margin="0,3,0,0" />
                                                     </StackPanel>
 
                                                     <Grid Grid.Row="2" Margin="0,8,0,0">
@@ -583,7 +482,7 @@
                                                             <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
                                                                 <Path Data="{StaticResource LucideClock}" Stroke="#E0F2FE" StrokeThickness="2" StrokeStartLineCap="Round" />
                                                             </Viewbox>
-                                                            <TextBlock Text="3 phút/trận" FontSize="12" FontWeight="SemiBold" Foreground="#EAF5FF" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Chữ Hán" FontSize="12" FontWeight="SemiBold" Foreground="#EAF5FF" VerticalAlignment="Center" />
                                                         </StackPanel>
 
                                                         <Border Width="32" Height="32" CornerRadius="16" Background="White" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -599,7 +498,7 @@
                                 </Button.Template>
                             </Button>
 
-                            <!-- Mode 2: Chế độ giải đấu (Purple) -->
+                            <!-- Mode 2: Tìm chữ Hán (Purple) -->
                             <Button Style="{StaticResource ArenaModeCardButtonStyle}"
                                     Command="{Binding OpenModeModalCommand}"
                                     CommandParameter="tournament"
@@ -618,7 +517,7 @@
                                             </Border.Background>
                                             <Grid Margin="18,16">
                                                 <!-- Decorative Podium Art on Right -->
-                                                <Canvas Width="98" Height="92" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,-4,0" Opacity="0.9" IsHitTestVisible="False">
+                                                <Canvas Width="98" Height="92" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-23,-4,0" Opacity="0.68" IsHitTestVisible="False">
                                                     <Rectangle Canvas.Left="10" Canvas.Top="48" Width="24" Height="32" RadiusX="4" RadiusY="4" Fill="#35FFFFFF" />
                                                     <Rectangle Canvas.Left="36" Canvas.Top="28" Width="28" Height="52" RadiusX="4" RadiusY="4" Fill="#55FFFFFF" />
                                                     <Rectangle Canvas.Left="66" Canvas.Top="56" Width="24" Height="24" RadiusX="4" RadiusY="4" Fill="#35FFFFFF" />
@@ -640,8 +539,8 @@
                                                     </Border>
 
                                                     <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,0">
-                                                        <TextBlock Text="Chế độ giải đấu" FontSize="18" FontWeight="ExtraBold" Foreground="White" />
-                                                        <TextBlock Text="Tranh tài xếp hạng" FontSize="12.5" Foreground="#F1E7FF" Margin="0,3,0,0" />
+                                                        <TextBlock Text="Tìm chữ Hán" FontSize="18" FontWeight="ExtraBold" Foreground="White" />
+                                                        <TextBlock Text="Đọc nghĩa, chọn chữ" FontSize="12.5" Foreground="#F1E7FF" Margin="0,3,0,0" />
                                                     </StackPanel>
 
                                                     <Grid Grid.Row="2" Margin="0,8,0,0">
@@ -649,7 +548,7 @@
                                                             <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
                                                                 <Path Data="{StaticResource LucideClock}" Stroke="#F1E7FF" StrokeThickness="2" StrokeStartLineCap="Round" />
                                                             </Viewbox>
-                                                            <TextBlock Text="5 phút/trận" FontSize="12" FontWeight="SemiBold" Foreground="#F5EEFF" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Theo cấp HSK" FontSize="12" FontWeight="SemiBold" Foreground="#F5EEFF" VerticalAlignment="Center" />
                                                         </StackPanel>
 
                                                         <Border Width="32" Height="32" CornerRadius="16" Background="White" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -665,7 +564,7 @@
                                 </Button.Template>
                             </Button>
 
-                            <!-- Mode 3: Thử thách đặc biệt (Amber-Orange) -->
+                            <!-- Mode 3: Đọc Pinyin (Amber-Orange) -->
                             <Button Style="{StaticResource ArenaModeCardButtonStyle}"
                                     Command="{Binding OpenModeModalCommand}"
                                     CommandParameter="special"
@@ -684,7 +583,7 @@
                                             </Border.Background>
                                             <Grid Margin="18,16">
                                                 <!-- Decorative Scroll Art on Right -->
-                                                <Canvas Width="95" Height="92" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,-4,0" Opacity="0.9" IsHitTestVisible="False">
+                                                <Canvas Width="95" Height="92" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-23,-4,0" Opacity="0.68" IsHitTestVisible="False">
                                                     <Path Fill="#48FFFFFF" Data="M 22,18 H 82 V 68 H 22 Z" />
                                                     <Ellipse Canvas.Left="16" Canvas.Top="14" Width="12" Height="58" Fill="#80FFFFFF" />
                                                     <Ellipse Canvas.Left="76" Canvas.Top="14" Width="12" Height="58" Fill="#80FFFFFF" />
@@ -706,8 +605,8 @@
                                                     </Border>
 
                                                     <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,0">
-                                                        <TextBlock Text="Thử thách đặc biệt" FontSize="18" FontWeight="ExtraBold" Foreground="White" />
-                                                        <TextBlock Text="Vượt qua các chủ đề khó" FontSize="12.5" Foreground="#FFF4DF" Margin="0,3,0,0" />
+                                                        <TextBlock Text="Đọc Pinyin" FontSize="18" FontWeight="ExtraBold" Foreground="White" />
+                                                        <TextBlock Text="Đọc phiên âm, chọn nghĩa" FontSize="12.5" Foreground="#FFF4DF" Margin="0,3,0,0" />
                                                     </StackPanel>
 
                                                     <Grid Grid.Row="2" Margin="0,8,0,0">
@@ -715,7 +614,7 @@
                                                             <Viewbox Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
                                                                 <Path Data="{StaticResource LucideClock}" Stroke="#FFF4DF" StrokeThickness="2" StrokeStartLineCap="Round" />
                                                             </Viewbox>
-                                                            <TextBlock Text="5 phút/trận" FontSize="12" FontWeight="SemiBold" Foreground="#FFF9EE" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Theo cấp HSK" FontSize="12" FontWeight="SemiBold" Foreground="#FFF9EE" VerticalAlignment="Center" />
                                                         </StackPanel>
 
                                                         <Border Width="32" Height="32" CornerRadius="16" Background="White" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -732,151 +631,7 @@
                             </Button>
                         </UniformGrid>
 
-                        <!-- Section 2: Thành tích của bạn (4 Metric Cards + Line Chart) -->
-                        <Border Style="{StaticResource ArenaWhitePanelStyle}">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,14">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center">
-                                            <Path Data="{StaticResource LucideBarChart}"
-                                                  Stroke="#2C7BE5"
-                                                  StrokeThickness="2.2"
-                                                  StrokeStartLineCap="Round"
-                                                  StrokeEndLineCap="Round"
-                                                  StrokeLineJoin="Round" />
-                                        </Viewbox>
-                                        <TextBlock Text="Thành tích của bạn"
-                                                   FontSize="17"
-                                                   FontWeight="ExtraBold"
-                                                   Foreground="#173258"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
-
-                                    <Button Command="{Binding OpenRewardsModalCommand}"
-                                            Cursor="Hand"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"
-                                            FocusVisualStyle="{StaticResource ArenaFocusVisual}">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <StackPanel x:Name="badgeLink" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="Huy hiệu &amp; Thành tích" FontSize="12.5" FontWeight="Bold" Foreground="#2C7BE5" VerticalAlignment="Center" />
-                                                    <Viewbox Width="14" Height="14" Margin="5,1,0,0" VerticalAlignment="Center">
-                                                        <Path Data="{StaticResource LucideArrowRight}" Stroke="#2C7BE5" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeLineJoin="Round" />
-                                                    </Viewbox>
-                                                </StackPanel>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="badgeLink" Property="Opacity" Value="0.75" />
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                </Grid>
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.65*" />
-                                        <ColumnDefinition Width="16" />
-                                        <ColumnDefinition Width="1*" MinWidth="200" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- 4 Metric Tiles -->
-                                    <UniformGrid Grid.Column="0" Columns="4" Margin="-5,0,-5,0">
-                                        <!-- 1. Tổng trận đấu -->
-                                        <Border Background="#F2F7FF" BorderBrush="#E1ECFC" BorderThickness="1" CornerRadius="16" Padding="10,14" Margin="5,0">
-                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Viewbox Width="20" Height="20" Margin="0,0,0,7">
-                                                    <Path Data="{StaticResource LucideSwords}" Stroke="#3B82F6" StrokeThickness="2" StrokeStartLineCap="Round" StrokeLineJoin="Round" />
-                                                </Viewbox>
-                                                <TextBlock Text="Tổng trận đấu" FontSize="11.5" Foreground="#607696" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding MatchesPlayed}" FontSize="22" FontWeight="ExtraBold" Foreground="#173258" HorizontalAlignment="Center" Margin="0,3,0,0" />
-                                            </StackPanel>
-                                        </Border>
-
-                                        <!-- 2. Tỷ lệ thắng -->
-                                        <Border Background="#FFF9EC" BorderBrush="#FDECC8" BorderThickness="1" CornerRadius="16" Padding="10,14" Margin="5,0">
-                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Viewbox Width="20" Height="20" Margin="0,0,0,7">
-                                                    <Path Data="{StaticResource LucideTrophy}" Fill="#FBBF24" Stroke="#D97706" StrokeThickness="1.7" StrokeLineJoin="Round" />
-                                                </Viewbox>
-                                                <TextBlock Text="Tỷ lệ thắng" FontSize="11.5" Foreground="#7A6B4A" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding WinRateText}" FontSize="22" FontWeight="ExtraBold" Foreground="#173258" HorizontalAlignment="Center" Margin="0,3,0,0" />
-                                            </StackPanel>
-                                        </Border>
-
-                                        <!-- 3. Chuỗi thắng cao nhất -->
-                                        <Border Background="#FFF3EE" BorderBrush="#FCDFD3" BorderThickness="1" CornerRadius="16" Padding="10,14" Margin="5,0">
-                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Viewbox Width="20" Height="20" Margin="0,0,0,7">
-                                                    <Path Data="{StaticResource LucideFlame}" Fill="#FB923C" Stroke="#EA580C" StrokeThickness="1.7" />
-                                                </Viewbox>
-                                                <TextBlock Text="Chuỗi thắng cao nhất" FontSize="11.5" Foreground="#7D5A4C" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding BestWinStreakText}" FontSize="20" FontWeight="ExtraBold" Foreground="#173258" HorizontalAlignment="Center" Margin="0,4,0,0" />
-                                            </StackPanel>
-                                        </Border>
-
-                                        <!-- 4. Điểm hiện tại -->
-                                        <Border Background="#F5F3FF" BorderBrush="#E5E0FF" BorderThickness="1" CornerRadius="16" Padding="10,14" Margin="5,0">
-                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Viewbox Width="20" Height="20" Margin="0,0,0,7">
-                                                    <Path Data="{StaticResource LucideStar}" Fill="#FACC15" Stroke="#CA8A04" StrokeThickness="1.6" StrokeLineJoin="Round" />
-                                                </Viewbox>
-                                                <TextBlock Text="Điểm hiện tại" FontSize="11.5" Foreground="#645B8A" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding CurrentScoreText}" FontSize="22" FontWeight="ExtraBold" Foreground="#173258" HorizontalAlignment="Center" Margin="0,3,0,0" />
-                                            </StackPanel>
-                                        </Border>
-                                    </UniformGrid>
-
-                                    <!-- Score Progression Line Chart -->
-                                    <Border Grid.Column="2" Background="#F9FBFF" BorderBrush="#E6EEF9" BorderThickness="1" CornerRadius="16" Padding="12,10">
-                                        <Viewbox Stretch="Uniform">
-                                            <Canvas Width="260" Height="110">
-                                                <!-- Subtle Horizontal & Vertical Gridlines -->
-                                                <Line X1="14" Y1="20" X2="248" Y2="20" Stroke="#E6EEF8" StrokeThickness="1" />
-                                                <Line X1="14" Y1="45" X2="248" Y2="45" Stroke="#E6EEF8" StrokeThickness="1" />
-                                                <Line X1="14" Y1="70" X2="248" Y2="70" Stroke="#E6EEF8" StrokeThickness="1" />
-                                                <Line X1="14" Y1="95" X2="248" Y2="95" Stroke="#DCE6F5" StrokeThickness="1.2" />
-
-                                                <Line X1="52" Y1="12" X2="52" Y2="95" Stroke="#EEF3FB" StrokeThickness="1" />
-                                                <Line X1="100" Y1="12" X2="100" Y2="95" Stroke="#EEF3FB" StrokeThickness="1" />
-                                                <Line X1="148" Y1="12" X2="148" Y2="95" Stroke="#EEF3FB" StrokeThickness="1" />
-                                                <Line X1="196" Y1="12" X2="196" Y2="95" Stroke="#EEF3FB" StrokeThickness="1" />
-                                                <Line X1="244" Y1="12" X2="244" Y2="95" Stroke="#EEF3FB" StrokeThickness="1" />
-
-                                                <!-- Area Fill Under Trend Line -->
-                                                <Polygon Points="18,86 56,74 94,68 132,44 170,48 208,32 244,24 244,95 18,95">
-                                                    <Polygon.Fill>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                            <GradientStop Color="#402C7BE5" Offset="0" />
-                                                            <GradientStop Color="#052C7BE5" Offset="1" />
-                                                        </LinearGradientBrush>
-                                                    </Polygon.Fill>
-                                                </Polygon>
-
-                                                <!-- Trend Line -->
-                                                <Polyline Points="18,86 56,74 94,68 132,44 170,48 208,32 244,24"
-                                                          Stroke="#2C7BE5"
-                                                          StrokeThickness="2.5"
-                                                          StrokeLineJoin="Round" />
-
-                                                <!-- Data Point Nodes -->
-                                                <Ellipse Canvas.Left="14" Canvas.Top="82" Width="8" Height="8" Fill="#2C7BE5" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Canvas.Left="52" Canvas.Top="70" Width="8" Height="8" Fill="#2C7BE5" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Canvas.Left="90" Canvas.Top="64" Width="8" Height="8" Fill="#2C7BE5" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Canvas.Left="128" Canvas.Top="40" Width="8" Height="8" Fill="#2C7BE5" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Canvas.Left="166" Canvas.Top="44" Width="8" Height="8" Fill="#2C7BE5" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Canvas.Left="204" Canvas.Top="28" Width="8" Height="8" Fill="#2C7BE5" Stroke="#FFFFFF" StrokeThickness="1.5" />
-                                                <Ellipse Canvas.Left="240" Canvas.Top="20" Width="9" Height="9" Fill="#16A34A" Stroke="#FFFFFF" StrokeThickness="1.8" />
-                                            </Canvas>
-                                        </Viewbox>
-                                    </Border>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
+                        <Border Style="{StaticResource ArenaWhitePanelStyle}"><StackPanel><TextBlock Text="Cách tính điểm" FontSize="20" FontWeight="Bold"/><TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Text="Bảng điểm tính các bài trắc nghiệm đã hoàn thành trong kỳ được chọn. Mỗi câu đúng ở lượt đầu được một điểm. Các lượt sửa sai trong cùng bài không cộng thêm điểm."/></StackPanel></Border>
                     </StackPanel>
 
                     <!-- RIGHT COLUMN: LEADERBOARD + ATTRACTIVE REWARDS CARD -->
@@ -893,7 +648,7 @@
                                               StrokeThickness="1.8"
                                               StrokeLineJoin="Round" />
                                     </Viewbox>
-                                    <TextBlock Text="Bảng xếp hạng"
+                                    <TextBlock Text="Bảng điểm"
                                                FontSize="17"
                                                FontWeight="ExtraBold"
                                                Foreground="#173258"
@@ -951,6 +706,7 @@
                                     </UniformGrid>
                                 </Border>
 
+                            <TextBlock Text="{Binding RankingStatus}" TextWrapping="Wrap" Margin="0,4,0,10"/>
                                 <!-- Top 5 Entries -->
                                 <ItemsControl ItemsSource="{Binding LeaderboardEntries}">
                                     <ItemsControl.ItemTemplate>
@@ -1020,94 +776,6 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
-                        </Border>
-
-                        <!-- 2. Phần thưởng hấp dẫn Banner Card -->
-                        <Border CornerRadius="20"
-                                BorderBrush="#D0E1FC"
-                                BorderThickness="1.2"
-                                Padding="16,14"
-                                Effect="{StaticResource ArenaPanelShadow}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#EEF5FF" Offset="0" />
-                                    <GradientStop Color="#E0ECFF" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Vector 3D-style Gift Box Illustration -->
-                                <Viewbox Grid.Column="0" Width="62" Height="62" Margin="0,0,12,0" VerticalAlignment="Center">
-                                    <Canvas Width="80" Height="80">
-                                        <!-- Soft shadow -->
-                                        <Ellipse Canvas.Left="14" Canvas.Top="64" Width="52" Height="10" Fill="#A5BCE0" Opacity="0.45" />
-                                        <!-- Box base -->
-                                        <Rectangle Canvas.Left="16" Canvas.Top="34" Width="48" Height="34" RadiusX="6" RadiusY="6" Fill="#F45B84" />
-                                        <!-- Vertical Ribbon -->
-                                        <Rectangle Canvas.Left="35" Canvas.Top="34" Width="10" Height="34" Fill="#FACC15" />
-                                        <!-- Lid -->
-                                        <Rectangle Canvas.Left="12" Canvas.Top="24" Width="56" Height="12" RadiusX="5" RadiusY="5" Fill="#FB7195" />
-                                        <Rectangle Canvas.Left="35" Canvas.Top="24" Width="10" Height="12" Fill="#FDE047" />
-                                        <!-- Bow Loops -->
-                                        <Path Fill="#FACC15" Data="M 40,24 C 30,10 20,16 26,24 Z" />
-                                        <Path Fill="#FACC15" Data="M 40,24 C 50,10 60,16 54,24 Z" />
-                                        <!-- Sparkles -->
-                                        <Ellipse Canvas.Left="10" Canvas.Top="12" Width="6" Height="6" Fill="#FBBF24" />
-                                        <Ellipse Canvas.Left="64" Canvas.Top="14" Width="5" Height="5" Fill="#60A5FA" />
-                                    </Canvas>
-                                </Viewbox>
-
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="Phần thưởng hấp dẫn"
-                                               FontSize="14.5"
-                                               FontWeight="ExtraBold"
-                                               Foreground="#173258"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="Đang chờ bạn!"
-                                               FontSize="12.5"
-                                               Foreground="#5B7396"
-                                               Margin="0,2,0,0" />
-                                </StackPanel>
-
-                                <Button Grid.Column="2"
-                                        Command="{Binding OpenRewardsModalCommand}"
-                                        Cursor="Hand"
-                                        VerticalAlignment="Center"
-                                        FocusVisualStyle="{StaticResource ArenaFocusVisual}">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="btnJoin" CornerRadius="16" Padding="13,9">
-                                                <Border.Background>
-                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                        <GradientStop Color="#FDE047" Offset="0" />
-                                                        <GradientStop Color="#FBBF24" Offset="1" />
-                                                    </LinearGradientBrush>
-                                                </Border.Background>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="Tham gia ngay" FontSize="12" FontWeight="ExtraBold" Foreground="#3E2C04" VerticalAlignment="Center" />
-                                                    <Viewbox Width="13" Height="13" Margin="5,1,0,0" VerticalAlignment="Center">
-                                                        <Path Data="{StaticResource LucideArrowRight}" Stroke="#3E2C04" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeLineJoin="Round" />
-                                                    </Viewbox>
-                                                </StackPanel>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="btnJoin" Property="Opacity" Value="0.92" />
-                                                </Trigger>
-                                                <Trigger Property="IsPressed" Value="True">
-                                                    <Setter TargetName="btnJoin" Property="Opacity" Value="0.82" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                </Button>
-                            </Grid>
                         </Border>
 
                     </StackPanel>
@@ -1244,128 +912,4 @@
                 </StackPanel>
             </Border>
         </Border>
-
-        <!-- ================================================================ -->
-        <!-- 4. SEASON REWARDS & ACHIEVEMENT BADGES MODAL                      -->
-        <!-- ================================================================ -->
-        <Border Visibility="{Binding IsRewardsModalOpen, Converter={StaticResource BoolToVisibility}}"
-                Background="#7A0F172A"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch">
-            <Border Background="#FFFFFF"
-                    BorderBrush="#DCE7F7"
-                    BorderThickness="1.5"
-                    CornerRadius="24"
-                    Width="500"
-                    Padding="28"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Effect="{StaticResource ArenaHeroShadow}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,16">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="42" Height="42" CornerRadius="14" Background="#FFF6DF" Margin="0,0,12,0">
-                                <Viewbox Width="22" Height="22">
-                                    <Path Data="{StaticResource LucideTrophy}" Fill="#FBBF24" Stroke="#D97706" StrokeThickness="1.7" StrokeLineJoin="Round" />
-                                </Viewbox>
-                            </Border>
-                            <StackPanel>
-                                <TextBlock Text="MÙA 7 • THÁCH ĐẤU" FontSize="10.5" FontWeight="ExtraBold" Foreground="#D97706" />
-                                <TextBlock Text="Phần thưởng &amp; Huy hiệu" FontSize="20" FontWeight="ExtraBold" Foreground="#173258" />
-                            </StackPanel>
-                        </StackPanel>
-
-                        <Button Command="{Binding CloseRewardsModalCommand}"
-                                Cursor="Hand"
-                                Width="34" Height="34"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="#F1F5F9" CornerRadius="17">
-                                        <Viewbox Width="16" Height="16">
-                                            <Path Data="{StaticResource LucideX}" Stroke="#64748B" StrokeThickness="2.2" StrokeStartLineCap="Round" />
-                                        </Viewbox>
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-                    </Grid>
-
-                    <!-- Season Top 100 Highlight -->
-                    <Border CornerRadius="16" Padding="16,14" BorderBrush="#FDE68A" BorderThickness="1.2" Margin="0,0,0,16">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#FFF8E2" Offset="0" />
-                                <GradientStop Color="#FFEFCA" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <StackPanel>
-                            <TextBlock Text="Chinh phục Top 100 Mùa 7" FontSize="15" FontWeight="ExtraBold" Foreground="#78350F" />
-                            <TextBlock Text="Nhận ngay Huy hiệu Chiến Binh Mùa 7 độc quyền + 500 Kim Cương + 1,000 EXP thưởng cuối mùa." FontSize="12.5" Foreground="#92400E" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <TextBlock Text="Huy hiệu của bạn" FontSize="14" FontWeight="Bold" Foreground="#173258" Margin="0,0,0,10" />
-                    <ItemsControl ItemsSource="{Binding Badges}" Margin="0,0,0,18">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="#F8FAFD" BorderBrush="#E4ECF7" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="10" Background="{Binding TintBg}" Margin="0,0,12,0">
-                                            <Viewbox Width="18" Height="18">
-                                                <Path Data="{StaticResource LucideMedal}" Stroke="{Binding IconColor}" StrokeThickness="2" StrokeLineJoin="Round" />
-                                            </Viewbox>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Bold" Foreground="#173258" />
-                                            <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="#64748B" />
-                                        </StackPanel>
-                                        <Border Grid.Column="2" CornerRadius="10" Padding="9,4" VerticalAlignment="Center"
-                                                Background="#DCFCE7"
-                                                Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="Đã mở" FontSize="11" FontWeight="Bold" Foreground="#15803D" />
-                                        </Border>
-                                        <Border Grid.Column="2" CornerRadius="10" Padding="9,4" VerticalAlignment="Center"
-                                                Background="#F1F5F9"
-                                                Visibility="{Binding IsUnlocked, Converter={StaticResource InverseBoolToVisibility}}">
-                                            <TextBlock Text="Chưa mở" FontSize="11" FontWeight="SemiBold" Foreground="#64748B" />
-                                        </Border>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <Button Command="{Binding StartArenaMatchCommand}" Height="44" Cursor="Hand" FocusVisualStyle="{StaticResource ArenaFocusVisual}">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="14">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                            <GradientStop Color="#FDE047" Offset="0" />
-                                            <GradientStop Color="#F59E0B" Offset="1" />
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock Text="Thi đấu ngay để tích điểm" FontSize="14" FontWeight="ExtraBold" Foreground="#3E2C04" VerticalAlignment="Center" />
-                                        <Viewbox Width="16" Height="16" Margin="8,1,0,0" VerticalAlignment="Center">
-                                            <Path Data="{StaticResource LucideArrowRight}" Stroke="#3E2C04" StrokeThickness="2.3" StrokeStartLineCap="Round" StrokeLineJoin="Round" />
-                                        </Viewbox>
-                                    </StackPanel>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-                </StackPanel>
-            </Border>
-        </Border>
-    </Grid>
-</UserControl>
+    </Grid></UserControl>

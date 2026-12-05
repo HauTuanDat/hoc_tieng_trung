@@ -17,8 +17,6 @@ public sealed record DashboardLesson(int Number, string Title, int PracticedWord
 
 public sealed record DashboardRoutePage(DashboardLesson Lesson, DashboardLesson? Previous, DashboardLesson? Next);
 
-public sealed record LeaderboardEntry(int Rank, string Name, int StreakDays, string AvatarKind, string RankColor);
-
 public sealed record DashboardStudy(string Level, int PracticedWords, int TotalWords,
     IReadOnlyList<DashboardLesson> AllLessons, DashboardLesson CurrentLesson, ChineseVocabulary Word)
 {
@@ -35,7 +33,7 @@ public sealed record DashboardStudy(string Level, int PracticedWords, int TotalW
     public string ActionLabel => PracticedWords == TotalWords ? "Ôn tập" : "Tiếp tục học";
 }
 
-public class DashboardViewModel : ViewModelBase
+public class DashboardViewModel : StandingsViewModel
 {
     private readonly IHskService _hskService;
     private readonly string _preferredLevel;
@@ -48,7 +46,8 @@ public class DashboardViewModel : ViewModelBase
     private bool _hasOverallProgress;
     private string _statusMessage = string.Empty;
     private int _overallProgressPercent;
-    private string _selectedLeaderboardPeriod = "Tuần này";
+    private (int Streak, int Words, int Exercises) _daily;
+
 
     public DashboardViewModel(IHskService hskService, string? preferredLevel,
         User? currentUser, bool showStudyRoute,
@@ -97,14 +96,23 @@ public class DashboardViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(HasStudy));
                 OnPropertyChanged(nameof(CurrentLessonHeading));
+                OnPropertyChanged(nameof(ResumeLabel));
+                OnPropertyChanged(nameof(ResumeDetail));
             }
         }
     }
 
+    private string _step = "";
+    public string ResumeLabel => Study is not { } study ? "Mở bài học"
+        : _step.Length > 0 || study.CurrentLesson.PracticedWords > 0 ? "Tiếp tục bài đang học"
+        : study.PracticedWords > 0 ? "Học bài tiếp theo" : $"Bắt đầu {study.Level}";
+    public string ResumeDetail => _step.Length > 0 ? $"{CurrentLessonHeading} · {_step}" : CurrentLessonHeading;
+
     public bool HasStudy => Study is not null;
     public bool ShowStudyRoute { get; }
     public User CurrentUser { get; }
-    public int CurrentStreak => CurrentUser.StreakDays;
+    public int CurrentStreak => _daily.Streak;
+
     public string CurrentLessonHeading => Study is { } study
         ? $"{study.Level} · {study.CurrentLesson.Title}"
         : "Bài học hiện tại";
@@ -117,42 +125,8 @@ public class DashboardViewModel : ViewModelBase
 
     public string OverallProgressText => _hasOverallProgress ? $"{OverallProgressPercent}%" : "…";
 
-    public string[] LeaderboardPeriods { get; } = ["Tuần này", "Tháng này", "Tất cả"];
-
-    public string SelectedLeaderboardPeriod
-    {
-        get => _selectedLeaderboardPeriod;
-        set
-        {
-            if (SetProperty(ref _selectedLeaderboardPeriod, value))
-                OnPropertyChanged(nameof(LeaderboardEntries));
-        }
-    }
-
-    public IReadOnlyList<LeaderboardEntry> LeaderboardEntries
-    {
-        get
-        {
-            int bonus = SelectedLeaderboardPeriod switch
-            {
-                "Tháng này" => 24,
-                "Tất cả" => 65,
-                _ => 0
-            };
-            return
-            [
-                new(1, "HauTuanDat", 152 + bonus, "panda", "#F0A51F"),
-                new(2, "LyVanThuan", 128 + bonus, "panda", "#8795A9"),
-                new(3, "NgocThang", 97 + bonus, "panda", "#C47B4D"),
-                new(4, "MaiDat", 91 + bonus, "girl", "#536780"),
-                new(5, "DatK22", 76 + bonus, "boy", "#536780")
-            ];
-        }
-    }
-
-    private int GoalVocabularyCount => Math.Clamp(CurrentUser.WordsLearnedCount, 0, 10);
-    private int GoalExerciseCount => Math.Clamp(CurrentUser.ListeningCount + CurrentUser.WritingCount +
-        CurrentUser.ReadingCount + CurrentUser.SentenceCount, 0, 3);
+    private int GoalVocabularyCount => Math.Clamp(_daily.Words, 0, 10);
+    private int GoalExerciseCount => Math.Clamp(_daily.Exercises, 0, 3);
     public string DailyGoalVocabText => $"{GoalVocabularyCount}/10";
     public string DailyGoalExerciseText => $"{GoalExerciseCount}/3";
     public int DailyGoalPercent => (int)Math.Round(50 * (GoalVocabularyCount / 10.0 + GoalExerciseCount / 3.0));
@@ -187,6 +161,7 @@ public class DashboardViewModel : ViewModelBase
     {
         if (_isRefreshing) return;
         _isRefreshing = true;
+        _ = RefreshStandingsAsync();
         IsLoading = true;
         StatusMessage = "Đang tải bài học…";
         try
@@ -205,6 +180,15 @@ public class DashboardViewModel : ViewModelBase
             OverallProgressPercent = await _hskService.GetOverallStudyProgressAsync();
             _hasOverallProgress = true;
             OnPropertyChanged(nameof(OverallProgressText));
+            if (ProgressStore is not null)
+            {
+                _daily = await ProgressStore.GetDailyAsync();
+                OnPropertyChanged(nameof(CurrentStreak));
+                OnPropertyChanged(nameof(DailyGoalVocabText));
+                OnPropertyChanged(nameof(DailyGoalExerciseText));
+                OnPropertyChanged(nameof(DailyGoalPercent));
+                OnPropertyChanged(nameof(DailyGoalStatusText));
+            }
 
             if (lessons.Length == 0)
             {
@@ -237,10 +221,48 @@ public class DashboardViewModel : ViewModelBase
         if (Study is { } study) action(study.Level);
     }, () => Study is not null && !IsLoading);
 
-    private static DashboardStudy BuildStudy(string level, VocabularyLesson[] units)
+    private DashboardStudy BuildStudy(string level, VocabularyLesson[] units)
     {
         int currentIndex = Math.Max(0, Array.FindIndex(units,
             lesson => lesson.Words.Any(word => !VocabStudyViewModel.HasPracticed(word))));
+        _step = "";
+        DateTime last = DateTime.MinValue;
+        if (CurrentUser.Id > 0)
+        {
+            for (int i = 0; i < units.Length; i++)
+            {
+                var unit = units[i];
+                string path = GuidedLessonSession.PathFor(CurrentUser.Id, unit.Words);
+                bool family = FamilyLessonContent.Matches(level, unit.Title, unit.Words);
+                string file = family ? FamilyLessonSession.PathFor(CurrentUser.Id, unit.Words) : path;
+                if (!System.IO.File.Exists(file)) continue;
+                var changed = System.IO.File.GetLastWriteTimeUtc(file);
+                if (changed <= last) continue;
+                if (family)
+                {
+                    var saved = FamilyLessonSession.Load(file, path, unit.Words.Length, DateOnly.FromDateTime(DateTime.Today));
+                    if (!saved.Started || saved.Finished) continue;
+                    string step = saved.CurrentCard().Exercise switch
+                    {
+                        FamilyExercise.Learn => "Học từ mới", FamilyExercise.Recall => "Nhớ nghĩa",
+                        FamilyExercise.Speak => "Luyện nói", _ => "Tổng kết"
+                    };
+                    _step = $"Chặng {saved.Chapter + 1}/{FamilyLessonContent.ChapterCount} · {step}";
+                }
+                else
+                {
+                    var saved = GuidedLessonSession.Load(path, unit.Words.Length);
+                    if (saved.Exercise == LessonExercise.Finished || !saved.Words.Any(w => w.Seen)) continue;
+                    _step = saved.Exercise switch
+                    {
+                        LessonExercise.Learn => "Học từ mới", LessonExercise.Listen => "Luyện nghe",
+                        LessonExercise.Final => "Bài tổng hợp", _ => "Ôn từ"
+                    };
+                }
+                currentIndex = i;
+                last = changed;
+            }
+        }
         var lessons = units.Select((unit, index) => new DashboardLesson(index + 1, unit.Title,
                 unit.Words.Count(VocabStudyViewModel.HasPracticed), unit.Words.Length, index == currentIndex)
             {

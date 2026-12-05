@@ -1,8 +1,11 @@
 using System.IO;
 using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 
@@ -20,11 +23,19 @@ public class ChineseAudioService : IChineseAudioService
     private CancellationTokenSource? _currentCts;
 
     public bool IsMuted { get; set; } = false;
-    public string SelectedVoice { get; set; } = WindowsMandarinSpeech.YaoyaoVoiceId ?? string.Empty;
+    public string SelectedVoice
+    {
+        get => SampleVoiceSettings.Instance.SelectedVoice;
+        set => SampleVoiceSettings.Instance.SelectedVoice = value;
+    }
     public string SelectedSpeed { get; set; } = "+0%"; // "+0%", "-15%", "-30%", "+15%"
 
     private static readonly string? SpeechKey = Environment.GetEnvironmentVariable("SPEECH_KEY")?.Trim();
     private static readonly string? SpeechRegion = Environment.GetEnvironmentVariable("SPEECH_REGION")?.Trim();
+    private static readonly string? GoogleToken = Environment.GetEnvironmentVariable("GOOGLE_TTS_ACCESS_TOKEN")?.Trim();
+    private static readonly string? GoogleProject = Environment.GetEnvironmentVariable("GOOGLE_TTS_PROJECT")?.Trim();
+    internal static bool IsGoogleSpeechConfigured => !string.IsNullOrEmpty(GoogleToken)
+        && !string.IsNullOrEmpty(GoogleProject);
     internal static bool IsMicrosoftSpeechConfigured => !string.IsNullOrEmpty(SpeechKey)
         && SpeechRegion is { Length: > 0 and <= 40 }
         && SpeechRegion.All(character => char.IsAsciiLetterOrDigit(character) || character == '-');
@@ -47,6 +58,14 @@ public class ChineseAudioService : IChineseAudioService
         await TryPlayAsync(text, voice, rate, pinyin: pinyin);
     }
 
+    internal bool TryPlayReference(string file, string? rate = null)
+    {
+        if (IsMuted || !File.Exists(file)) return false;
+        _currentCts?.Cancel();
+        _currentCts = new CancellationTokenSource();
+        return PlayLocalFile(file, _currentCts.Token, rate);
+    }
+
     public async Task<bool> TryPlayAsync(string text, string? voice = null, string? rate = null,
         bool allowFallback = true, string? pinyin = null)
     {
@@ -57,6 +76,7 @@ public class ChineseAudioService : IChineseAudioService
         rate ??= SelectedSpeed;
 
         bool useWindows = WindowsMandarinSpeech.IsWindowsVoice(voice);
+        bool useGoogle = voice.StartsWith("cmn-CN-", StringComparison.Ordinal);
         string cleanText = text.Trim();
         if (useWindows && voice == WindowsMandarinSpeech.YaoyaoVoiceId)
             cleanText = WindowsMandarinSpeech.ResolveYaoyaoSampleText(cleanText, pinyin);
@@ -91,16 +111,28 @@ public class ChineseAudioService : IChineseAudioService
                 return PlayLocalFile(cacheFile, ct);
             }
 
-            byte[]? audioBytes = IsMicrosoftSpeechConfigured
+            byte[]? audioBytes = useGoogle
+                ? await FetchGoogleCloudAudioAsync(cleanText, voice, rate, ct)
+                : IsMicrosoftSpeechConfigured
                 ? await FetchAzureTtsAudioAsync(cleanText, voice, rate, ct)
                 : allowFallback ? await FetchEdgeTtsAudioAsync(cleanText, voice, rate, ct) : null;
             if (audioBytes is { Length: > 200 } && !ct.IsCancellationRequested)
             {
-                await File.WriteAllBytesAsync(cacheFile, audioBytes, ct);
+                string temporaryFile = cacheFile + $".{Guid.NewGuid():N}.tmp";
+                try
+                {
+                    await File.WriteAllBytesAsync(temporaryFile, audioBytes, ct);
+                    ct.ThrowIfCancellationRequested();
+                    File.Move(temporaryFile, cacheFile, overwrite: true);
+                }
+                finally
+                {
+                    File.Delete(temporaryFile);
+                }
                 return PlayLocalFile(cacheFile, ct);
             }
 
-            if (!allowFallback || ct.IsCancellationRequested) return false;
+            if (useGoogle || IsMicrosoftSpeechConfigured || !allowFallback || ct.IsCancellationRequested) return false;
             string fallbackFile = GetCacheFilePath(cleanText, "google-zh-CN", "+0%");
             if (File.Exists(fallbackFile) && new FileInfo(fallbackFile).Length > 200)
                 return PlayLocalFile(fallbackFile, ct, rate);
@@ -121,6 +153,26 @@ public class ChineseAudioService : IChineseAudioService
             // Non-critical, ignore playback errors
         }
         return false;
+    }
+
+    private async Task<byte[]?> FetchGoogleCloudAudioAsync(string text, string voice, string rate, CancellationToken token)
+    {
+        if (!IsGoogleSpeechConfigured) return null;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://texttospeech.googleapis.com/v1/text:synthesize");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", GoogleToken);
+        request.Headers.Add("x-goog-user-project", GoogleProject!);
+        request.Content = JsonContent.Create(new
+        {
+            input = new { text },
+            voice = new { languageCode = "cmn-CN", name = voice },
+            audioConfig = new { audioEncoding = "MP3", speakingRate = GetSpeedRatio(rate) }
+        });
+        using var response = await _httpClient.SendAsync(request, timeout.Token);
+        if (!response.IsSuccessStatusCode) return null;
+        using var json = await response.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: timeout.Token);
+        return json?.RootElement.GetProperty("audioContent").GetBytesFromBase64();
     }
 
     public void Stop()

@@ -4,10 +4,11 @@ using QuizApp.Services;
 
 namespace QuizApp.ViewModels;
 
-public class MainViewModel : ViewModelBase
+public partial class MainViewModel : ViewModelBase
 {
     private readonly IDatabaseService _databaseService;
-    private readonly IHskService _hskService;
+    private IHskService _hskService;
+    private LearningProgressStore? _studyEvents;
     private readonly IDictionaryApiService _dictionaryApiService;
 
     private ViewModelBase? _currentViewModel;
@@ -21,20 +22,18 @@ public class MainViewModel : ViewModelBase
     private bool _isLoggedIn = false;
     private bool _isSidebarVisible = true;
 
-    // Track active quiz batch for retrying
-    private List<Question> _lastBatchQuestions = new();
-    private List<int> _lastBatchWordIds = new();
-
     public MainViewModel()
     {
         _databaseService = new SqlServerDatabaseService();
         _hskService = new HskService(_databaseService);
         _dictionaryApiService = new DictionaryApiService(_databaseService);
 
+        RetrySyncCommand = new RelayCommand(async () => { if (_sync != null) await _sync.FlushAsync(); });
+        NavigateToReviewCommand = new RelayCommand(OpenReview);
         // Navigation Commands
         NavigateToDashboardCommand = new RelayCommand(NavigateToDashboard);
         NavigateToStudyRouteCommand = new RelayCommand(NavigateToStudyRoute);
-        NavigateToLessonsCommand = new RelayCommand(() => NavigateToLessons(_lastStudyLevel ?? CurrentUser?.CurrentLevel ?? "HSK 1"));
+        NavigateToLessonsCommand = new RelayCommand(value => NavigateToLessons(value as string ?? StudyLevel));
         NavigateToCoursesCommand = new RelayCommand(NavigateToCourseSelection);
         NavigateToPracticeCenterCommand = new RelayCommand(NavigateToPracticeCenter);
         NavigateToGameMapCommand = new RelayCommand(NavigateToGameMap);
@@ -45,7 +44,7 @@ public class MainViewModel : ViewModelBase
             string q = param as string ?? GlobalSearchQuery;
             NavigateToDictionary(q);
         });
-        NavigateToLearnedVocabCommand = new RelayCommand(() => NavigateToLearnedVocab("HSK 1"));
+        NavigateToLearnedVocabCommand = new RelayCommand(() => NavigateToLearnedVocab(StudyLevel));
         NavigateToStatisticsCommand = new RelayCommand(NavigateToStatistics);
         NavigateToProfileSettingsCommand = new RelayCommand(NavigateToProfileSettings);
 
@@ -99,9 +98,12 @@ public class MainViewModel : ViewModelBase
             if (!ReferenceEquals(_currentViewModel, value))
             {
                 (_currentViewModel as SpeakingPracticeViewModel)?.Deactivate();
-                (_currentViewModel as GameMapViewModel)?.Deactivate();
+                (_currentViewModel as QuizViewModel)?.Deactivate();
                 (_currentViewModel as DashboardViewModel)?.StopAudio();
+                (_currentViewModel as DrillViewModel)?.StopAudio();
                 (_currentViewModel as LessonVocabularyViewModel)?.StopAudio();
+                (_currentViewModel as GuidedLessonViewModel)?.StopAudio();
+                (_currentViewModel as FamilyLessonViewModel)?.Deactivate();
                 (_currentViewModel as VocabularyReviewViewModel)?.StopAudio();
                 if (IsLoggedIn && _currentViewModel is VocabStudyViewModel study)
                     _lastStudyLevel = study.CurrentLevel;
@@ -109,6 +111,7 @@ public class MainViewModel : ViewModelBase
 
             if (SetProperty(ref _currentViewModel, value))
             {
+                OnPropertyChanged(nameof(SectionLinks));
                 OnPropertyChanged(nameof(IsOnLoginView));
                 OnPropertyChanged(nameof(IsOnQuizView));
                 OnPropertyChanged(nameof(IsOnDashboard));
@@ -119,7 +122,12 @@ public class MainViewModel : ViewModelBase
     public string ActiveViewName
     {
         get => _activeViewName;
-        private set => SetProperty(ref _activeViewName, value);
+        private set
+        {
+            SetProperty(ref _activeViewName, value);
+            OnPropertyChanged(nameof(ActiveSection));
+            OnPropertyChanged(nameof(SectionLinks));
+        }
     }
 
     public string CurrentTopicTitle
@@ -172,6 +180,7 @@ public class MainViewModel : ViewModelBase
             {
                 SoundService.Instance.IsMuted = value;
                 (CurrentViewModel as SpeakingPracticeViewModel)?.SetSoundMuted(value);
+                (CurrentViewModel as FamilyLessonViewModel)?.SetSoundMuted(value);
                 if (CurrentViewModel is ProfileSettingsViewModel settings)
                     settings.IsSoundEnabled = !value;
                 OnPropertyChanged(nameof(SoundToggleIcon));
@@ -189,7 +198,10 @@ public class MainViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _isSidebarVisible, value))
+            {
                 OnPropertyChanged(nameof(SidebarToggleTooltip));
+                OnPropertyChanged(nameof(SidebarHidden));
+            }
         }
     }
 
@@ -229,17 +241,48 @@ public class MainViewModel : ViewModelBase
         CurrentViewModel = new LoginViewModel(_databaseService, OnLoginSuccess);
     }
 
-    private void OnLoginSuccess(User user)
+    private AccountSync? _sync;
+    public ICommand RetrySyncCommand { get; }
+    public string SyncStatus { get; private set; } = "";
+    private void ShowSync(string text)
     {
-        _lastStudyLevel = null;
+        SyncStatus = text;
+        OnPropertyChanged(nameof(SyncStatus));
+    }
+
+    private async Task OnLoginSuccess(User user)
+    {
+        var login = CurrentViewModel;
+        AccountSync sync;
+        try { sync = await AccountSync.ConnectAsync(_databaseService, user.Id); }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Đã xác thực tài khoản nhưng chưa đồng bộ được hồ sơ. Hãy thử đăng nhập lại. " + ex.Message, ex);
+        }
+        if (!ReferenceEquals(login, CurrentViewModel)) return;
+        _sync = sync;
+        _sync.Changed += ShowSync;
+        ShowSync(sync.Status);
+        string? savedLevel = new NotebookStore(user.Id).Load<string>("last-course").FirstOrDefault();
+        _lastStudyLevel = LessonsViewModel.CourseLevels.Contains(savedLevel) ? savedLevel : null;
         CurrentUser = user;
+        _hskService = new HskService(_databaseService, user.Id);
+        _studyEvents = new LearningProgressStore(_databaseService, user.Id);
         IsLoggedIn = true;
+        RefreshDue();
         NavigateToDashboard();
     }
 
     public void Logout()
     {
+        if (_sync != null) { _sync.Changed -= ShowSync; _ = _sync.FlushAsync(); _sync = null; }
+        ShowSync("");
+        _lastStudyLevel = null;
         CurrentUser = null;
+        GlobalSearchQuery = "";
+        RefreshDue();
+        _studyEvents = null;
+        _hskService = new HskService(_databaseService);
         NavigateToLogin();
     }
 
@@ -249,17 +292,18 @@ public class MainViewModel : ViewModelBase
 
     private void OpenDashboard(bool showStudyRoute)
     {
+        RefreshDue();
         var lastStudy = CurrentViewModel as VocabStudyViewModel;
         var vm = new DashboardViewModel(
             _hskService, lastStudy?.CurrentLevel ?? _lastStudyLevel ?? CurrentUser?.CurrentLevel,
             CurrentUser, showStudyRoute,
-            openLesson: NavigateToVocabStudy,
+            openLesson: (level, lesson, _) => NavigateToLessons(level, lesson, openSelected: true),
             openCourses: NavigateToCourseSelection,
             openSpeaking: NavigateToSpeakingPractice,
             openListening: NavigateToListeningPractice,
             openTyping: NavigateToHandwritingPractice,
             openScramble: NavigateToSentenceScramble
-        );
+        ) { ProgressStore = _studyEvents };
         CurrentViewModel = vm;
         ActiveViewName = showStudyRoute ? "StudyRoute" : "Dashboard";
         CurrentTopicTitle = showStudyRoute ? "Lộ trình HSK • Mộc Ngữ" : "Tổng quan • Mộc Ngữ";
@@ -287,33 +331,33 @@ public class MainViewModel : ViewModelBase
                 switch (skill)
                 {
                     case "Speaking": NavigateToSpeakingPractice(); break;
-                    case "VocabStudy": NavigateToVocabStudy("HSK 1"); break;
+                    case "VocabStudy": NavigateToVocabStudy(StudyLevel); break;
                     case "Listening": NavigateToListeningPractice(); break;
-                    case "Typing": NavigateToHandwritingPractice(); break;
-                    case "Reading": StartHskQuiz("HSK 1", "MeaningToHanzi"); break;
-                    case "Scramble": NavigateToSentenceScramble("HSK 1"); break;
+                    case "Typing": NavigateToHandwritingPractice(StudyLevel); break;
+                    case "Reading": OpenDrill("Reading"); break;
+                    case "Scramble": NavigateToSentenceScramble(StudyLevel); break;
                     default: NavigateToDashboard(); break;
                 }
             },
             onGoToCourses: NavigateToCourseSelection,
             onGoToLeaderboard: NavigateToGameMap
-        );
-        vm.SearchQuery = GlobalSearchQuery;
+        ) { ProgressStore = _studyEvents, Level = StudyLevel };
         CurrentViewModel = vm;
         ActiveViewName = "PracticeCenter";
         CurrentTopicTitle = "Trung tâm luyện tập • Mộc Ngữ";
         _ = vm.InitializeAsync();
     }
 
-    private void NavigateToLessons(string level, int? selectedLesson = null)
+    private void NavigateToLessons(string level, int? selectedLesson = null, bool openSelected = false)
     {
         level = Hsk30Catalog.StudyLevel(level);
+        IReadOnlyList<LessonRow> loadedLessons = [];
 
         void OpenListening(LessonRow row, Action back)
         {
             ActiveViewName = "Lessons";
             CurrentTopicTitle = "Luyện nghe theo bài";
-            CurrentViewModel = new ListeningPracticeScreen(row.Title, row.Words, back);
+            CurrentViewModel = new ListeningPracticeScreen(row.Title, row.Words, back, ListeningRecorder());
         }
 
         void OpenVocabulary(LessonRow row, ChineseVocabulary? initialWord = null)
@@ -321,36 +365,84 @@ public class MainViewModel : ViewModelBase
             ActiveViewName = "Lessons";
             CurrentTopicTitle = row.Title;
             CurrentViewModel = new LessonVocabularyViewModel(row,
-                () => NavigateToLessons(level, row.Number),
+                () => OpenGuided(row),
                 () => OpenListening(row, () => OpenVocabulary(row, initialWord)),
                 word => NavigateToSpeakingPractice(word, () => OpenVocabulary(row, word), row.Words, row.Title),
                 word => NavigateToVocabStudy(level, row.Number, word.Id, () => OpenVocabulary(row, word)), initialWord);
         }
 
-        var vm = new LessonsViewModel(level, next => NavigateToLessons(next), row => OpenVocabulary(row),
+        void OpenGuided(LessonRow row, bool review = false)
+        {
+            if (row.IsFamilyLesson)
+            {
+                ActiveViewName = "Lessons";
+                CurrentTopicTitle = row.Title;
+                var next = loadedLessons.FirstOrDefault(lesson => lesson.Number == row.Number + 1 && lesson.IsFamilyLesson);
+                CurrentViewModel = new FamilyLessonViewModel(row, CurrentUser?.Id, _hskService,
+                    () => NavigateToLessons(level, row.Number), () => OpenVocabulary(row), review, _studyEvents,
+                    next is null ? null : () => NavigateToLessons(level, next.Number, openSelected: true)) { ProgressSaved = RefreshDue };
+                return;
+            }
+
+            GuidedLessonViewModel? session = null;
+            void Resume()
+            {
+                ActiveViewName = "Lessons";
+                CurrentTopicTitle = row.Title;
+                CurrentViewModel = session!;
+            }
+            var hsk = _hskService;
+            var events = _studyEvents;
+            session = new GuidedLessonViewModel(row, CurrentUser?.Id, () => NavigateToLessons(level, row.Number),
+                (word, sentence) => NavigateToSpeakingPractice(word, Resume, row.Words, row.Title, sentence),
+                () => OpenVocabulary(row), (word, correct, listening, final) =>
+                {
+                    if (events is not null) _ = events.RecordAsync(listening ? "Listening" : "Vocabulary", correct ? 1 : 0, 1);
+                    if (correct && final) _ = hsk.MarkMasteredAsync(word.Id, true);
+                },
+                key => { if (events is not null) _ = events.RecordAsync("Lesson", key: key); });
+            Resume();
+        }
+
+        var vm = new LessonsViewModel(level, next => NavigateToLessons(next), row => OpenGuided(row),
             row => OpenListening(row, () => NavigateToLessons(level, row.Number)),
-            row => NavigateToSpeakingPractice(row.Words[0], () => NavigateToLessons(level, row.Number), row.Words, row.Title));
+            row => NavigateToSpeakingPractice(row.Words[0], () => NavigateToLessons(level, row.Number), row.Words, row.Title),
+            row => OpenGuided(row, review: true));
         _lastStudyLevel = vm.Level;
+        if (CurrentUser is { Id: > 0 } user) new NotebookStore(user.Id).Save("last-course", new[] { vm.Level });
         CurrentViewModel = vm;
         ActiveViewName = "Lessons";
         CurrentTopicTitle = vm.Heading;
-        _ = vm.LoadAsync(_hskService, selectedLesson);
+        _ = LoadLessonsAsync();
+
+        async Task LoadLessonsAsync()
+        {
+            await vm.LoadAsync(_hskService, selectedLesson, CurrentUser?.Id);
+            loadedLessons = vm.Lessons;
+            if (openSelected && ReferenceEquals(CurrentViewModel, vm) && vm.Selected is { } row)
+                OpenGuided(row);
+        }
     }
 
-    public void NavigateToVocabStudy(string level = "HSK 1")
+    public void NavigateToVocabStudy(string level = "HSK 1") => OpenCards(level, false);
+
+    private void OpenCards(string level, bool favorites)
     {
-        var vm = new VocabularyReviewViewModel(_hskService, NavigateToDashboard,
+        string page = favorites ? "Favorites" : "VocabStudy";
+        var vm = new VocabularyReviewViewModel(_hskService, favorites ? () => NavigateToDictionary() : NavigateToPracticeCenter,
             (review, selectedLevel, lesson, wordId) => NavigateToVocabStudy(selectedLevel, lesson, wordId, () =>
             {
                 var pending = (CurrentViewModel as VocabStudyViewModel)?.PendingProgress ?? Task.CompletedTask;
                 CurrentViewModel = review;
-                ActiveViewName = "VocabStudy";
+                ActiveViewName = page;
                 CurrentTopicTitle = $"Học từ vựng • {selectedLevel}";
                 _ = review.RefreshProgressAsync(pending);
             }),
             initialLevel: Hsk30Catalog.StudyLevel(level), onGoToCourses: NavigateToCourseSelection, currentUser: CurrentUser);
+        if (_studyEvents != null) _ = vm.RefreshStreakAsync(_studyEvents);
+        if (favorites) vm.ActiveTab = "marked";
         CurrentViewModel = vm;
-        ActiveViewName = "VocabStudy";
+        ActiveViewName = page;
         CurrentTopicTitle = $"Học từ vựng • {level}";
     }
 
@@ -359,9 +451,10 @@ public class MainViewModel : ViewModelBase
     private void NavigateToVocabStudy(string level, int lesson, int? wordId, Action? onBack)
     {
         var vm = new VocabStudyViewModel(_hskService, _databaseService, onBack: onBack ?? NavigateToDashboard,
-            initialLevel: level, initialLesson: lesson, initialWordId: wordId, startQuiz: onBack is not null);
+            initialLevel: level, initialLesson: lesson, initialWordId: wordId, startQuiz: onBack is not null,
+            onAnswer: AnswerRecorder("Vocabulary"));
         CurrentViewModel = vm;
-        ActiveViewName = onBack is null ? "VocabStudy" : "Lessons";
+        ActiveViewName = ActiveSection == "Notebook" ? "Favorites" : ActiveSection == "Courses" && onBack != null ? "Lessons" : "VocabStudy";
         CurrentTopicTitle = $"Học từ vựng • {level}";
     }
 
@@ -369,13 +462,20 @@ public class MainViewModel : ViewModelBase
 
     private void NavigateToSpeakingPractice(ChineseVocabulary? word) => NavigateToSpeakingPractice(word, null, null, null);
 
-    private void NavigateToSpeakingPractice(ChineseVocabulary? word, Action? onBack, IReadOnlyList<ChineseVocabulary>? lessonWords, string? lessonTitle)
+    private void NavigateToSpeakingPractice(ChineseVocabulary? word, Action? onBack, IReadOnlyList<ChineseVocabulary>? lessonWords, string? lessonTitle,
+        bool startInSentenceMode = false)
     {
         var progress = CurrentUser is { Id: > 0 } user
             ? new SpeakingProgressStore(_databaseService, user.Id)
             : null;
-        var vm = new SpeakingPracticeViewModel(_hskService, onBack: onBack ?? NavigateToDashboard,
-            initialWord: word, progressStore: progress, lessonWords: lessonWords, lessonTitle: lessonTitle);
+        var events = _studyEvents;
+        var vm = new SpeakingPracticeViewModel(_hskService, onBack: onBack ?? NavigateToPracticeCenter,
+            initialWord: word, progressStore: progress, lessonWords: lessonWords, lessonTitle: lessonTitle,
+            startInSentenceMode: startInSentenceMode, lessonAssessment: result =>
+            {
+                if (events is not null && SpeakingPracticeViewModel.CountsAsWordPractice(result, sentenceMode: false))
+                    _ = events.RecordAsync("Speaking");
+            });
         CurrentViewModel = vm;
         ActiveViewName = onBack is null ? "Speaking" : "Lessons";
         CurrentTopicTitle = "Luyện nói tiếng Trung • Mộc Ngữ";
@@ -392,10 +492,10 @@ public class MainViewModel : ViewModelBase
 
     public void NavigateToDictionary(string query = "")
     {
-        var vm = new DictionaryViewModel(_dictionaryApiService, onBack: NavigateToDashboard);
+        var vm = new DictionaryViewModel(_dictionaryApiService, NavigateToDashboard, CurrentUser?.Id);
         CurrentViewModel = vm;
         ActiveViewName = "Dictionary";
-        CurrentTopicTitle = "Tra cứu Từ điển Tiếng Trung";
+        CurrentTopicTitle = "Sổ tay từ vựng";
         _ = vm.InitializeWithQueryAsync(string.IsNullOrWhiteSpace(query) ? null : query);
     }
 
@@ -418,7 +518,7 @@ public class MainViewModel : ViewModelBase
     public void NavigateToStatistics()
     {
         var vm = new StatisticsViewModel(_databaseService, _hskService, CurrentUser,
-            onOpenSkillDetails: () => NavigateToLearnedVocab("HSK 1"));
+            onOpenSkillDetails: () => NavigateToLearnedVocab(StudyLevel));
         CurrentViewModel = vm;
         ActiveViewName = "Statistics";
         CurrentTopicTitle = "Thống kê • Mộc Ngữ";
@@ -427,9 +527,11 @@ public class MainViewModel : ViewModelBase
 
     public void NavigateToProfileSettings()
     {
-        var user = CurrentUser ?? new User { FullName = "Minh Đạt", Email = "minhdat@gmail.com", CurrentLevel = "HSK 3" };
+        if (CurrentUser is not { } user) return;
         var vm = new ProfileSettingsViewModel(_databaseService, user, onLogout: Logout, onBack: NavigateToDashboard,
             onSoundEnabledChanged: enabled => IsSoundMuted = !enabled);
+        if (_studyEvents != null) _ = vm.LoadSummaryAsync(_studyEvents, _hskService);
+        vm.ProfileSaved = () => { OnPropertyChanged(nameof(UserDisplayName)); OnPropertyChanged(nameof(CurrentUser)); };
         CurrentViewModel = vm;
         ActiveViewName = "Settings";
         CurrentTopicTitle = "Hồ sơ cá nhân & Cài đặt";
@@ -437,7 +539,8 @@ public class MainViewModel : ViewModelBase
 
     public void NavigateToSentenceScramble(string level = "HSK 1")
     {
-        var vm = new SentenceScrambleViewModel(_hskService, onBack: NavigateToDashboard, initialLevel: level);
+        var vm = new SentenceScrambleViewModel(_hskService, onBack: NavigateToPracticeCenter,
+            initialLevel: level, onAnswer: AnswerRecorder("Sentence"));
         CurrentViewModel = vm;
         ActiveViewName = "SentenceScramble";
         CurrentTopicTitle = $"Xếp câu phản xạ • {level}";
@@ -448,24 +551,31 @@ public class MainViewModel : ViewModelBase
     {
         ActiveViewName = "Listening";
         CurrentTopicTitle = "Luyện nghe hội thoại";
-        CurrentViewModel = new ListeningPracticeScreen();
+        CurrentViewModel = new ListeningPracticeScreen(onCompleted: ListeningRecorder());
     }
 
     public void NavigateToHandwritingPractice(string level = "HSK 1")
     {
         ActiveViewName = "Handwriting";
         CurrentTopicTitle = "Luyện viết chữ Hán";
-        CurrentViewModel = new HandwritingPracticeScreen(() => NavigateToTypingPractice(level));
+        CurrentViewModel = new HandwritingPracticeScreen(() => NavigateToTypingPractice(level), AnswerRecorder("Handwriting"));
     }
 
     public void NavigateToTypingPractice(string level = "HSK 1")
     {
-        var vm = new TypingPracticeViewModel(_hskService, onBack: NavigateToDashboard, level: level);
+        var vm = new TypingPracticeViewModel(_hskService, onBack: NavigateToPracticeCenter,
+            level: level, onAnswer: AnswerRecorder("Typing"));
         CurrentViewModel = vm;
         ActiveViewName = "Typing";
         CurrentTopicTitle = $"Luyện viết & gõ HSK • {level}";
         _ = vm.InitializeAsync();
     }
+
+    private Action<bool>? AnswerRecorder(string skill) => _studyEvents is { } events
+        ? correct => { _ = events.RecordAsync(skill, correct ? 1 : 0, 1); } : null;
+
+    private Action<int, int>? ListeningRecorder() => _studyEvents is { } events
+        ? (correct, total) => { _ = events.RecordAsync("Listening", correct, total); } : null;
 
     public void NavigateToQuestionManagement()
     {
@@ -477,36 +587,41 @@ public class MainViewModel : ViewModelBase
 
     private void NavigateToGameMap()
     {
-        CurrentViewModel = new GameMapViewModel(StartHskQuiz, NavigateToDashboard, CurrentUser);
+        var arena = new GameMapViewModel(StartHskQuiz, NavigateToDashboard, CurrentUser) { ProgressStore = _studyEvents };
+        CurrentViewModel = arena;
+        _ = arena.RefreshStandingsAsync();
         ActiveViewName = "GameMap";
         CurrentTopicTitle = "Đấu trường HSK • Mộc Ngữ";
     }
 
     public void StartHskQuiz(string level, string mode)
     {
-        var quizVm = new QuizViewModel(_databaseService, OnQuizCompleted, OnQuizExit, _hskService);
+        _quizSection = ActiveSection is "PracticeCenter" or "Notebook" ? ActiveSection : "GameMap";
+        var hsk = _hskService;
+        var quizVm = new QuizViewModel(_databaseService, OnQuizCompleted, OnQuizExit, hsk, CurrentUser?.Id ?? 0);
         CurrentViewModel = quizVm;
         ActiveViewName = "Quiz";
         CurrentTopicTitle = $"Trắc nghiệm • {level}";
 
-        _ = Task.Run(async () =>
+        _ = LoadAsync();
+        async Task LoadAsync()
         {
-            var (batchQuestions, batchWordIds, isAllCompleted) = await _hskService.GetNextQuizBatchAsync(level, batchSize: 20, mode: mode);
-            _lastBatchQuestions = new List<Question>(batchQuestions);
-            _lastBatchWordIds = new List<int>(batchWordIds);
-
-            App.Current.Dispatcher.Invoke(() =>
+            try
             {
-                if (batchQuestions.Count > 0)
+                var (questions, ids, completed) = await hsk.GetNextQuizBatchAsync(level, 20, mode);
+                if (completed)
                 {
-                    quizVm.StartWithBatch(batchQuestions, batchWordIds, level, mode);
+                    questions = await hsk.GenerateReviewQuizForLearnedWordsAsync(level, 20, mode);
+                    ids = questions.Select(q => q.Id).ToList();
                 }
-                else
-                {
-                    _ = quizVm.StartQuizAsync();
-                }
-            });
-        });
+                if (ReferenceEquals(CurrentViewModel, quizVm)) quizVm.StartWithBatch(questions, ids, level, mode);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.GetType().Name);
+                if (ReferenceEquals(CurrentViewModel, quizVm)) quizVm.StartWithBatch([], [], level, mode);
+            }
+        }
     }
 
     private void OnQuizCompleted(QuizResult result)

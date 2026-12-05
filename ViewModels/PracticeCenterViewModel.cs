@@ -63,8 +63,8 @@ public class PracticeSkillItem : ViewModelBase
         ? Math.Clamp((int)Math.Round((double)CompletedCount / TotalCount * 100.0), 0, 100)
         : 0;
 
-    public string ProgressText => $"{CompletedCount}/{TotalCount} {UnitLabel}";
-    public string PercentText => $"{ProgressPercent}%";
+    public string ProgressText => TotalCount > 0 ? $"{CompletedCount}/{TotalCount} {UnitLabel}" : $"{CompletedCount} lượt đã ghi nhận";
+    public string PercentText => TotalCount > 0 ? $"{ProgressPercent}%" : "";
 
     public Brush CardBackgroundBrush { get; set; } = Brushes.Transparent;
     public Brush CardBorderBrush { get; set; } = Brushes.Transparent;
@@ -79,6 +79,7 @@ public class PracticeSkillItem : ViewModelBase
 public class PracticeCenterViewModel : ViewModelBase
 {
     private readonly IHskService _hskService;
+    internal LearningProgressStore? ProgressStore { get; init; }
     private readonly Action<string> _onNavigateToSkill;
     private readonly Action _onGoToCourses;
     private readonly Action? _onGoToLeaderboard;
@@ -182,17 +183,28 @@ public class PracticeCenterViewModel : ViewModelBase
     public ICommand GoToCoursesCommand { get; }
     public ICommand GoToLeaderboardCommand { get; }
 
+    internal string Level { get; init; } = "HSK 1";
+
     public async Task InitializeAsync()
     {
         IsLoading = true;
         try
         {
-            var lessons = await _hskService.GetStudyLessonsAsync("HSK 1");
+            var lessons = await _hskService.GetStudyLessonsAsync(Level);
             var vocabCard = _allSkills.FirstOrDefault(s => s.SkillKey == "VocabStudy");
             if (vocabCard is not null)
             {
                 vocabCard.TotalCount = lessons.Length;
                 vocabCard.CompletedCount = lessons.Count(lesson => lesson.Words.All(VocabStudyViewModel.HasPracticed));
+            }
+            if (ProgressStore is not null)
+            {
+                var counts = await ProgressStore.GetPracticeCountsAsync();
+                foreach (var skill in _allSkills.Where(skill => skill.SkillKey != "VocabStudy"))
+                {
+                    string key = skill.SkillKey switch { "Scramble" => "Sentence", _ => skill.SkillKey };
+                    skill.CompletedCount = counts.GetValueOrDefault(key) + (key == "Typing" ? counts.GetValueOrDefault("Handwriting") : 0);
+                }
             }
         }
         catch
@@ -229,6 +241,11 @@ public class PracticeCenterViewModel : ViewModelBase
         });
         Filters.Add(new PracticeFilterItem
         {
+            Key = "Ngữ pháp", Label = "Ngữ pháp",
+            IconPathData = "M 3,5 H 21 M 3,12 H 15 M 3,19 H 19"
+        });
+        Filters.Add(new PracticeFilterItem
+        {
             Key = "Đọc hiểu",
             Label = "Đọc hiểu",
             IconPathData = "M 2,3 H 8 A 4,4 0 0 1 12,7 V 21 A 3,3 0 0 0 9,18 H 2 Z M 22,3 H 16 A 4,4 0 0 0 12,7 V 21 A 3,3 0 0 1 15,18 H 22 Z"
@@ -254,7 +271,7 @@ public class PracticeCenterViewModel : ViewModelBase
             id: 1,
             skillKey: "VocabStudy",
             title: "Luyện từ vựng",
-            description: "Ghi nhớ từ vựng qua nhiều hình thức",
+            description: "Thẻ từ, chọn nghĩa và ghép từ",
             category: "Từ vựng",
             unitLabel: "bài",
             totalCount: 0,
@@ -271,10 +288,10 @@ public class PracticeCenterViewModel : ViewModelBase
             id: 2,
             skillKey: "Listening",
             title: "Luyện nghe",
-            description: "Nghe và chọn đáp án đúng",
+            description: "Nghe từ, câu và hội thoại",
             category: "Nghe",
             unitLabel: "bài",
-            totalCount: 15,
+            totalCount: 0,
             iconKind: "Listening",
             gradStartHex: "#EFF5FF",
             gradEndHex: "#DCE8FF",
@@ -288,10 +305,10 @@ public class PracticeCenterViewModel : ViewModelBase
             id: 3,
             skillKey: "Reading",
             title: "Đọc hiểu",
-            description: "Đọc đoạn văn và trả lời câu hỏi",
+            description: "Đọc đoạn văn HSK 1 và trả lời câu hỏi",
             category: "Đọc hiểu",
             unitLabel: "bài",
-            totalCount: 10,
+            totalCount: 0,
             iconKind: "Reading",
             gradStartHex: "#EFFAF1",
             gradEndHex: "#D9F2DF",
@@ -305,10 +322,10 @@ public class PracticeCenterViewModel : ViewModelBase
             id: 4,
             skillKey: "Typing",
             title: "Luyện viết",
-            description: "Viết chữ và câu tiếng Trung",
+            description: "Viết theo thứ tự nét và luyện gõ",
             category: "Viết",
             unitLabel: "bài",
-            totalCount: 12,
+            totalCount: 0,
             iconKind: "Writing",
             gradStartHex: "#FFF5EA",
             gradEndHex: "#FFE5C9",
@@ -325,7 +342,7 @@ public class PracticeCenterViewModel : ViewModelBase
             description: "Luyện phát âm từ và câu mẫu với AI",
             category: "Nói",
             unitLabel: "lượt",
-            totalCount: 15,
+            totalCount: 0,
             iconKind: "Speaking",
             gradStartHex: "#F6F0FF",
             gradEndHex: "#E8DCFF",
@@ -338,11 +355,11 @@ public class PracticeCenterViewModel : ViewModelBase
         _allSkills.Add(CreateSkillItem(
             id: 6,
             skillKey: "Scramble",
-            title: "Sắp xếp câu",
-            description: "Sắp xếp các từ để tạo câu đúng",
-            category: "Tất cả",
+            title: "Ngữ pháp",
+            description: "Sắp xếp câu và điền từ còn thiếu",
+            category: "Ngữ pháp",
             unitLabel: "bài",
-            totalCount: 8,
+            totalCount: 0,
             iconKind: "Scramble",
             gradStartHex: "#E9F9FA",
             gradEndHex: "#D4F1F2",

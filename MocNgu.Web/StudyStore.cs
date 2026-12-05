@@ -4,6 +4,8 @@ using Microsoft.Data.SqlClient;
 namespace MocNgu.Web;
 
 public sealed record WebAccount(int Id, string Username, string PasswordHash);
+public sealed record StudyPosition(int Level, int Page, int WordId, bool Quiz);
+public sealed record StudyActivity(StudyPosition? LastLearned, IReadOnlyList<DateOnly> Days);
 public sealed record Word(int Id, string Hanzi, string Pinyin, string Meaning,
     string? Example, string? Translation, bool Learned);
 public sealed record Lesson(int Level, int Page, int Total, IReadOnlyList<Word> Words)
@@ -18,6 +20,7 @@ public interface IStudyStore
     Task<bool> CreateAccountAsync(string username, string hash, CancellationToken token);
     Task<Lesson> GetLessonAsync(int userId, int level, int page, CancellationToken token);
     Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token);
+    Task<StudyActivity> GetActivityAsync(int userId, CancellationToken token);
 }
 
 public sealed class StudyStore(IConfiguration configuration) : IStudyStore
@@ -49,6 +52,39 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
         command.Parameters.Add("@Hash", SqlDbType.NVarChar, 256).Value = hash;
         try { await command.ExecuteNonQueryAsync(token); return true; }
         catch (SqlException ex) when (ex.Number is 2601 or 2627) { return false; }
+    }
+
+    public async Task<StudyActivity> GetActivityAsync(int userId, CancellationToken token)
+    {
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(token);
+        using var command = new SqlCommand("""
+            WITH OrderedWords AS (
+                SELECT Id, Level, Word, Pinyin,
+                       ROW_NUMBER() OVER (PARTITION BY Level ORDER BY OrderNumber, Id) AS Position
+                FROM dbo.ChineseVocabularies
+                WHERE Level IN (N'HSK 1', N'HSK 2', N'HSK 3', N'HSK 4', N'HSK 5', N'HSK 6')
+            )
+            SELECT TOP (1) CONVERT(int, RIGHT(v.Level, 1)),
+                   CONVERT(int, (v.Position - 1) / @PageSize + 1), v.Id
+            FROM dbo.WebVocabularyProgress p
+            JOIN OrderedWords v ON p.Level = v.Level AND p.Word = v.Word AND p.Pinyin = v.Pinyin
+            WHERE p.UserId = @UserId
+            ORDER BY p.LearnedAt DESC, v.Id;
+
+            SELECT DISTINCT CONVERT(date, DATEADD(hour, 7, LearnedAt))
+            FROM dbo.WebVocabularyProgress WHERE UserId = @UserId;
+            """, connection);
+        command.Parameters.Add("@PageSize", SqlDbType.Int).Value = Lesson.PageSize;
+        command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+        await using var reader = await command.ExecuteReaderAsync(token);
+        StudyPosition? last = await reader.ReadAsync(token)
+            ? new(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), false) : null;
+        await reader.NextResultAsync(token);
+        var days = new List<DateOnly>();
+        while (await reader.ReadAsync(token))
+            days.Add(DateOnly.FromDateTime(reader.GetDateTime(0)));
+        return new(last, days);
     }
 
     public async Task<Lesson> GetLessonAsync(int userId, int level, int page, CancellationToken token)

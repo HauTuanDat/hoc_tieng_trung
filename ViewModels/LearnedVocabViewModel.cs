@@ -77,19 +77,31 @@ public class LearnedVocabViewModel : ViewModelBase
         {
             if (param is ChineseVocabulary vocab)
             {
-                await _hskService.UnlearnWordAsync(vocab.Id);
-                LearnedWords.Remove(vocab);
-                TotalLearnedCount = LearnedWords.Count;
-                CalculateProgress();
-                StatusMessage = $"Đã bỏ đánh dấu từ '{vocab.Word}'. Từ này sẽ xuất hiện lại trong các lượt học mới.";
+                try
+                {
+                    await _hskService.UnlearnWordAsync(vocab.Id);
+                    await LoadLearnedWordsAsync();
+                    StatusMessage = $"Đã bỏ đánh dấu từ '{vocab.Word}'.";
+                }
+                catch (Microsoft.Data.SqlClient.SqlException)
+                {
+                    StatusMessage = "Chưa bỏ được đánh dấu. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+                }
             }
         });
 
         ResetLevelProgressCommand = new RelayCommand(async () =>
         {
-            await _hskService.ResetLevelProgressAsync(SelectedLevel);
-            await LoadLearnedWordsAsync();
-            StatusMessage = $"Đã đặt lại toàn bộ tiến độ của {SelectedLevel}. Bạn có thể bắt đầu học lại từ đầu!";
+            try
+            {
+                await _hskService.ResetLevelProgressAsync(SelectedLevel);
+                await LoadLearnedWordsAsync();
+                StatusMessage = $"Đã đặt lại danh sách từ đã luyện của {SelectedLevel}.";
+            }
+            catch (Microsoft.Data.SqlClient.SqlException)
+            {
+                StatusMessage = "Chưa đặt lại được tiến độ. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+            }
         });
 
         TogglePinyinCommand = new RelayCommand(() =>

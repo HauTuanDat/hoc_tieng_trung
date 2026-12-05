@@ -1,9 +1,48 @@
+@model DashboardScreen
 @{
-    ViewData["Title"] = "Khóa học HSK";
+    ViewData["Title"] = "Tổng quan";
     string[] topics = ["Khởi đầu", "Giao tiếp cơ bản", "Hội thoại hằng ngày", "Mở rộng chủ đề", "Đọc hiểu", "Từ vựng nâng cao"];
+    var position = Model.Position;
 }
-<h1>Khóa học HSK</h1>
-<p class="intro">Chọn cấp độ để học từ vựng và đánh dấu những từ bạn đã nhớ.</p>
+<h1>Tổng quan</h1>
+<section class="dashboard-hero" aria-labelledby="current-lesson">
+    <div>
+        <p class="dashboard-eyebrow">HSK @(position?.Level ?? 1) · Bài @(position?.Page ?? 1)</p>
+        <h2 id="current-lesson">Từ vựng HSK @(position?.Level ?? 1) — Bài @(position?.Page ?? 1)</h2>
+        @if (position is null)
+        {
+            <p>Nghe mẫu, xem nghĩa và tập nhớ những từ đầu tiên.</p>
+        }
+        else
+        {
+            <p>Đang dở: @(position.Quiz ? "Chọn nghĩa đúng" : "Học từ vựng")
+                · <span lang="zh-Hans">@Model.CurrentWord</span></p>
+        }
+        <a class="dashboard-primary" asp-action="Lesson" asp-route-level="@(position?.Level ?? 1)"
+           asp-route-page="@(position?.Page ?? 1)" asp-route-wordId="@position?.WordId"
+           asp-route-quiz="@(position?.Quiz == true ? "true" : null)">
+            @(position is null ? "Bắt đầu HSK 1" : "Tiếp tục bài đang học")
+        </a>
+    </div>
+</section>
+<div class="dashboard-secondary">
+    <section class="paper dashboard-streak" aria-labelledby="streak-title">
+        <h2 id="streak-title">Chuỗi ngày học</h2>
+        <p class="dashboard-streak-count"><strong>@Model.Streak</strong> ngày</p>
+        <p>@(Model.StudiedToday ? "Bạn đã học từ mới hôm nay." : "Đánh dấu một từ mới đã học để ghi nhận hôm nay.")</p>
+    </section>
+    <section class="paper dashboard-practice" aria-labelledby="quick-practice">
+        <h2 id="quick-practice">Luyện nhanh</h2>
+        <div class="dashboard-practice-links">
+            <a asp-controller="Listening" asp-action="Index">Luyện nghe</a>
+            <a asp-controller="Practice" asp-action="Speaking">Luyện nói</a>
+            <a asp-controller="Practice" asp-action="Writing">Viết tay</a>
+            <a asp-controller="Practice" asp-action="Sentences">Xếp câu</a>
+        </div>
+    </section>
+</div>
+<section class="dashboard-courses" aria-labelledby="course-title">
+<h2 id="course-title">Khóa học HSK</h2>
 <div class="courses">
     @for (int i = 1; i <= topics.Length; i++)
     {
@@ -13,3 +52,4 @@
         </a>
     }
 </div>
+</section>

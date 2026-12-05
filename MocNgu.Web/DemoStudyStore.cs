@@ -17,7 +17,7 @@ public sealed class DemoStudyStore : IStudyStore
     ];
 
     private readonly ConcurrentDictionary<string, WebAccount> _accounts = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<(int UserId, int WordId), byte> _progress = new();
+    private readonly ConcurrentDictionary<(int UserId, int WordId), DateTimeOffset> _progress = new();
     private int _lastId;
 
     public Task<WebAccount?> FindAccountAsync(string username, CancellationToken token) =>
@@ -38,9 +38,19 @@ public sealed class DemoStudyStore : IStudyStore
     {
         if (level == 1 && StarterWords.Any(word => word.Id == wordId))
         {
-            if (learned) _progress.TryAdd((userId, wordId), 0);
+            if (learned) _progress.TryAdd((userId, wordId), DateTimeOffset.UtcNow);
             else _progress.TryRemove((userId, wordId), out _);
         }
         return Task.CompletedTask;
+    }
+
+    public Task<StudyActivity> GetActivityAsync(int userId, CancellationToken token)
+    {
+        var entries = _progress.Where(entry => entry.Key.UserId == userId)
+            .OrderByDescending(entry => entry.Value).ToArray();
+        StudyPosition? last = entries.Length == 0 ? null : new(1, 1, entries[0].Key.WordId, false);
+        var days = entries.Select(entry => DateOnly.FromDateTime(entry.Value.UtcDateTime.AddHours(7)))
+            .Distinct().ToArray();
+        return Task.FromResult(new StudyActivity(last, days));
     }
 }

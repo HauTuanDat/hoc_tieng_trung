@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="QuizApp.Views.DictionaryView"
+<UserControl x:Class="QuizApp.Views.DictionaryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -139,6 +139,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
@@ -153,7 +154,7 @@
                               StrokeEndLineCap="Round"
                               StrokeLineJoin="Round" />
                     </Viewbox>
-                    <TextBlock Text="Từ điển"
+                    <TextBlock Text="Sổ tay từ vựng"
                                FontSize="27"
                                FontWeight="Bold"
                                Foreground="#243B34"
@@ -259,8 +260,31 @@
                 </Grid>
             </Border>
 
-            <!-- Row 2: Two-Column Split (Left Results Card + Right Word Detail Card) -->
-            <Grid Grid.Row="2">
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding RecentSearches}" ToolTip="Lịch sử tra cứu gần đây">
+                <ItemsControl.Style>
+                    <Style TargetType="ItemsControl">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ItemsControl">
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock Text="Tra gần đây" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <ItemsPresenter/>
+                                    </DockPanel>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers><Trigger Property="HasItems" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+                    </Style>
+                </ItemsControl.Style>
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding}" MaxWidth="150" Margin="0,2,6,2" Padding="10,4" Style="{DynamicResource OutlineButton}"
+                                Command="{Binding DataContext.QuickSearchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid Grid.Row="3">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="320" />
                     <ColumnDefinition Width="16" />

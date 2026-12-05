@@ -6,11 +6,38 @@ namespace MocNgu.Web;
 
 public sealed record LessonScreen(Lesson Lesson, Word? Current, int? PreviousId, int? NextId,
     IReadOnlyList<Word> Choices, bool Quiz, bool? Correct = null);
+public sealed record DashboardScreen(StudyPosition? Position, string? CurrentWord, int Streak, bool StudiedToday);
 
 [Authorize]
 public sealed class StudyController(IStudyStore store) : Controller
 {
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index(CancellationToken token)
+    {
+        if (!TryGetUserId(out int userId)) return Challenge();
+        var activity = await store.GetActivityAsync(userId, token);
+        var position = ReadPosition(userId) ?? activity.LastLearned;
+        string? currentWord = null;
+        if (position is not null)
+        {
+            var lesson = await store.GetLessonAsync(userId, position.Level, position.Page, token);
+            var screen = BuildScreen(lesson, position.WordId, position.Quiz);
+            position = screen.Current is { } word
+                ? new(lesson.Level, lesson.Page, word.Id, screen.Quiz) : null;
+            currentWord = screen.Current?.Hanzi;
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
+        var days = activity.Days.ToHashSet();
+        bool studiedToday = days.Contains(today);
+        var day = studiedToday ? today : today.AddDays(-1);
+        int streak = 0;
+        while (days.Contains(day))
+        {
+            streak++;
+            day = day.AddDays(-1);
+        }
+        return View(new DashboardScreen(position, currentWord, streak, studiedToday));
+    }
 
     [HttpGet]
     public async Task<IActionResult> Lesson(int level = 1, int page = 1, int? wordId = null, bool quiz = false,
@@ -19,7 +46,14 @@ public sealed class StudyController(IStudyStore store) : Controller
         if (!ModelState.IsValid || level is < 1 or > 6) return BadRequest();
         if (!TryGetUserId(out int userId)) return Challenge();
         var lesson = await store.GetLessonAsync(userId, level, page, token);
-        return View(BuildScreen(lesson, wordId, quiz));
+        var screen = BuildScreen(lesson, wordId, quiz);
+        if (screen.Current is { } word)
+        {
+            Response.Cookies.Append(PositionCookie(userId), $"{lesson.Level}.{lesson.Page}.{word.Id}.{(screen.Quiz ? 1 : 0)}",
+                new CookieOptions { HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Lax,
+                    MaxAge = TimeSpan.FromDays(90), Path = Url.Content("~/") });
+        }
+        return View(screen);
     }
 
     [HttpPost]
@@ -51,6 +85,20 @@ public sealed class StudyController(IStudyStore store) : Controller
 
     private bool TryGetUserId(out int id) =>
         int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out id) && id > 0;
+
+    private static string PositionCookie(int userId) => $"MocNgu.StudyPosition.{userId}";
+
+    private StudyPosition? ReadPosition(int userId)
+    {
+        var parts = Request.Cookies[PositionCookie(userId)]?.Split('.');
+        if (parts is not { Length: 4 } ||
+            !int.TryParse(parts[0], out int level) || level is < 1 or > 6 ||
+            !int.TryParse(parts[1], out int page) || page < 1 ||
+            !int.TryParse(parts[2], out int wordId) || wordId < 1 ||
+            parts[3] is not ("0" or "1"))
+            return null;
+        return new(level, page, wordId, parts[3] == "1");
+    }
 
     private static LessonScreen BuildScreen(Lesson lesson, int? wordId, bool quiz)
     {

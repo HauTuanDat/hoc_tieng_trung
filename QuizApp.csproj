@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <DefaultItemExcludes>$(DefaultItemExcludes);MocNgu.Web/**;qz-interface-login-review/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);MocNgu.Web/**;qz-interface-login-review/**;DesktopChecks/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,6 +25,9 @@
     </None>
     <None Update="Pronunciation\assess.py;Pronunciation\acoustics.py;Pronunciation\recording.py;Pronunciation\silero_vad.jit;Pronunciation\silero-vad-LICENSE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="DatabaseSetup.sql;Install-Pronunciation.ps1;Pronunciation\install_assets.py">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>

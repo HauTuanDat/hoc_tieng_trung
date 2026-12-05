@@ -32,8 +32,11 @@ public class DictionaryViewModel : ViewModelBase
         "你好", "学习", "谢谢", "朋友", "工作", "中国"
     };
 
-    public DictionaryViewModel(IDictionaryApiService dictionaryService, Action onBack)
+    private readonly NotebookStore _notebook;
+    public DictionaryViewModel(IDictionaryApiService dictionaryService, Action onBack, int? userId = null)
     {
+        _notebook = new NotebookStore(userId);
+        foreach (string word in _notebook.Load<string>("recent").Take(8)) RecentSearches.Add(word);
         _dictionaryService = dictionaryService;
         _onBack = onBack;
 
@@ -222,7 +225,8 @@ public class DictionaryViewModel : ViewModelBase
     public async Task InitializeWithQueryAsync(string? query = null)
     {
         _searchCts?.Cancel();
-        string initial = string.IsNullOrWhiteSpace(query) ? "你好" : query.Trim();
+        if (string.IsNullOrWhiteSpace(query)) return;
+        string initial = query.Trim();
         _searchQuery = initial;
         OnPropertyChanged(nameof(SearchQuery));
         OnPropertyChanged(nameof(ShowInitialPlaceholder));
@@ -278,7 +282,7 @@ public class DictionaryViewModel : ViewModelBase
         try
         {
             var list = await _dictionaryService.LookupAsync(q, ct);
-            if (ct.IsCancellationRequested) return;
+            if (ct.IsCancellationRequested || q != SearchQuery.Trim()) return;
 
             SearchResults.Clear();
             foreach (var item in list)
@@ -290,11 +294,10 @@ public class DictionaryViewModel : ViewModelBase
             {
                 SelectWord(SearchResults[0]);
 
-                if (!RecentSearches.Contains(q))
-                {
-                    RecentSearches.Insert(0, q);
-                    if (RecentSearches.Count > 8) RecentSearches.RemoveAt(RecentSearches.Count - 1);
-                }
+                RecentSearches.Remove(q);
+                RecentSearches.Insert(0, q);
+                if (RecentSearches.Count > 8) RecentSearches.RemoveAt(RecentSearches.Count - 1);
+                _notebook.Save("recent", RecentSearches);
             }
             else
             {

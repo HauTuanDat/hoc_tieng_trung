@@ -12,7 +12,7 @@ public interface IDatabaseService
     Task<int> AddQuestionAsync(Question question);
     Task<bool> UpdateQuestionAsync(Question question);
     Task<bool> DeleteQuestionAsync(int id);
-    Task SaveQuizResultAsync(QuizResult result);
+    Task SaveQuizResultAsync(QuizResult result, int userId);
 
     // Authentication & User Management
     Task<(bool Success, string Message, User? User)> LoginAsync(string usernameOrEmail, string password);

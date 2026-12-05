@@ -29,14 +29,14 @@ public class ChartBarPoint
     public double Hours { get; set; }
     public double BarHeight { get; set; }
     public double CurveDotTop { get; set; }
-    public string TooltipText => $"{Label}: {Lessons} bài · {Hours:0.#} giờ học";
+    public string TooltipText => $"{Label} · {Lessons} lượt học · {Hours:0.##} giờ làm bài kiểm tra";
 }
 
 public class SkillStatItem
 {
     public string Name { get; set; } = string.Empty;
     public int Percent { get; set; }
-    public string PercentText => $"{Percent}%";
+    public string PercentText { get; set; } = "";
     public Brush ColorBrush { get; set; } = Brushes.Transparent;
     public Brush SoftBgBrush { get; set; } = Brushes.Transparent;
     public Geometry? DonutArcGeometry { get; set; }
@@ -72,7 +72,7 @@ public class StatisticsViewModel : ViewModelBase
     private string _selectedPeriod = "7 ngày";
     private bool _showAllAchievements;
     private bool _showAllActivities;
-    private int _overallSkillPercent = 78;
+    private int _overallSkillPercent = -1;
     private Geometry _hoursCurveGeometry = Geometry.Empty;
     private int _yTick1 = 5;
     private int _yTick2 = 10;
@@ -84,6 +84,8 @@ public class StatisticsViewModel : ViewModelBase
     private double _dbAverageScore;
     private int _dbMasteredWords;
     private readonly List<RecentActivityItem> _dbActivities = new();
+    private sealed record StudyEntry(DateTime CompletedAt, string Skill, int Correct, int Total, int Seconds, bool IsQuiz);
+    private readonly List<StudyEntry> _entries = new();
 
     public StatisticsViewModel(
         IDatabaseService databaseService,
@@ -177,7 +179,7 @@ public class StatisticsViewModel : ViewModelBase
         }
     }
 
-    public string OverallSkillText => $"{OverallSkillPercent}%";
+    public string OverallSkillText => OverallSkillPercent >= 0 ? $"{OverallSkillPercent}%" : "—";
 
     public Geometry HoursCurveGeometry
     {
@@ -199,63 +201,77 @@ public class StatisticsViewModel : ViewModelBase
 
     public async Task InitializeAsync()
     {
+        if (_currentUser is not { Id: > 0 } user) return;
         try
         {
-            _dbMasteredWords = await _hskService.GetLearnedCountByLevelAsync("ALL");
-
-            await using var conn = new SqlConnection(_databaseService.ConnectionString);
-            await conn.OpenAsync();
-
-            const string countSql = "SELECT COUNT(*), ISNULL(AVG(ScorePercentage), 0), ISNULL(SUM(CAST(TimeTakenSeconds AS bigint)), 0) FROM QuizHistory";
-            await using (var cmd = new SqlCommand(countSql, conn))
+            await using var conn = await new LearningProgressStore(_databaseService, user.Id).OpenAsync();
+            const string sql = """
+                SELECT CompletedAt, N'Vocabulary' AS Skill, CorrectCount AS Correct, TotalQuestions AS Total,
+                    TimeTakenSeconds AS Seconds, CONVERT(bit, 1) AS IsQuiz
+                FROM dbo.QuizHistory WHERE UserId = @UserId
+                UNION ALL
+                SELECT CompletedAt, Skill, Correct, Total, 0, CONVERT(bit, 0)
+                FROM dbo.UserStudyEvents WHERE UserId = @UserId
+                ORDER BY CompletedAt DESC
+                """;
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.Add("@UserId", System.Data.SqlDbType.Int).Value = user.Id;
             await using (var reader = await cmd.ExecuteReaderAsync())
             {
-                if (await reader.ReadAsync())
-                {
-                    _dbQuizCount = reader.GetInt32(0);
-                    _dbAverageScore = Convert.ToDouble(reader.GetValue(1));
-                    _dbQuizSeconds = reader.GetInt64(2);
-                }
-            }
-
-            const string recentSql = @"
-                SELECT TOP 5 TotalQuestions, CorrectCount, ScorePercentage, CompletedAt
-                FROM QuizHistory
-                ORDER BY CompletedAt DESC";
-            await using (var cmd = new SqlCommand(recentSql, conn))
-            await using (var reader = await cmd.ExecuteReaderAsync())
-            {
-                _dbActivities.Clear();
+                _entries.Clear();
                 while (await reader.ReadAsync())
-                {
-                    int totalQ = reader.GetInt32(0);
-                    int correct = reader.GetInt32(1);
-                    double pct = reader.GetDouble(2);
-                    DateTime when = reader.GetDateTime(3);
-                    _dbActivities.Add(new RecentActivityItem
-                    {
-                        Title = $"Bạn đạt {Math.Round(pct)}% ({correct}/{totalQ} câu) trong bài kiểm tra HSK",
-                        TimeText = FormatRelativeTime(when)
-                    });
-                }
+                    _entries.Add(new StudyEntry(reader.GetDateTime(0), reader.GetString(1),
+                        reader.IsDBNull(2) ? 0 : reader.GetInt32(2), reader.IsDBNull(3) ? 0 : reader.GetInt32(3),
+                        reader.GetInt32(4), reader.GetBoolean(5)));
             }
-
+            _streak = (await new LearningProgressStore(_databaseService, user.Id).GetDailyAsync()).Streak;
+            _dbMasteredWords = await _hskService.GetLearnedCountByLevelAsync("ALL");
+            var quiz = _entries.Where(entry => entry.IsQuiz).ToArray();
+            _dbQuizCount = quiz.Length;
+            _dbQuizSeconds = quiz.Sum(entry => (long)entry.Seconds);
+            _dbAverageScore = quiz.Length == 0 ? 0 : quiz.Average(entry => entry.Total == 0 ? 0 : 100.0 * entry.Correct / entry.Total);
+            _dbActivities.Clear();
+            foreach (var entry in _entries.Take(12))
+            {
+                string label = entry.IsQuiz ? "Trắc nghiệm từ vựng" : entry.Skill switch
+                {
+                    "Vocabulary" => "Ôn từ vựng",
+                    "Listening" => "Luyện nghe",
+                    "Typing" => "Luyện gõ",
+                    "Sentence" => "Ngữ pháp",
+                    "Reading" => "Đọc hiểu",
+                    "Handwriting" => "Viết theo nét",
+                    "Speaking" => "Luyện nói",
+                    _ => "Hoàn thành bài học"
+                };
+                _dbActivities.Add(new RecentActivityItem
+                {
+                    Title = entry.Total > 0 ? $"{label} · {entry.Correct}/{entry.Total} đúng" : label,
+                    TimeText = FormatRelativeTime(entry.CompletedAt)
+                });
+            }
             BuildOverviewCards();
+            BuildChartData();
             BuildSkills();
             BuildAchievements();
             BuildActivities();
         }
-        catch
+        catch (SqlException)
         {
-            // Keep baseline statistics if database is offline
+            VisibleActivities.Clear();
+            VisibleActivities.Add(new RecentActivityItem { Title = "Chưa tải được dữ liệu học. Hãy kiểm tra kết nối cơ sở dữ liệu." });
         }
     }
+
+    private int _streak;
+    private int StudyStreak() => _streak;
+
 
     private void BuildOverviewCards()
     {
         OverviewCards.Clear();
 
-        int streak = _currentUser?.StreakDays ?? 0;
+        int streak = StudyStreak();
         int baseLessons = _dbQuizCount;
         double studyHours = _dbQuizSeconds / 3600.0;
 
@@ -325,42 +341,37 @@ public class StatisticsViewModel : ViewModelBase
     {
         ChartPoints.Clear();
 
-        List<(string Label, int Lessons, double Hours)> raw = SelectedPeriod switch
+        var today = DateTime.Today;
+        var month = new DateTime(today.Year, today.Month, 1);
+        var buckets = SelectedPeriod switch
         {
-            "30 ngày" => new()
+            "30 ngày" => Enumerable.Range(0, 5).Select(index =>
             {
-                ("Tuần 1", 35, 7.0),
-                ("Tuần 2", 42, 8.8),
-                ("Tuần 3", 38, 7.9),
-                ("Tuần 4", 50, 10.6)
-            },
-            "3 tháng" => new()
+                var start = today.AddDays(-29 + 7 * index);
+                return (Label: start.ToString("dd/MM"), Start: start, End: start.AddDays(7));
+            }).ToArray(),
+            "3 tháng" => Enumerable.Range(-2, 3).Select(index =>
             {
-                ("Tháng 1", 85, 18.0),
-                ("Tháng 2", 110, 23.0),
-                ("Tháng 3", 128, 27.0)
-            },
-            "Tất cả" => new()
+                var start = month.AddMonths(index);
+                return (Label: start.ToString("MM/yyyy"), Start: start, End: start.AddMonths(1));
+            }).ToArray(),
+            "Tất cả" => _entries.Select(entry => entry.CompletedAt.Year).Append(today.Year).Distinct().Order()
+                .Select(year => (Label: year.ToString(), Start: new DateTime(year, 1, 1), End: new DateTime(year + 1, 1, 1))).ToArray(),
+            _ => Enumerable.Range(-6, 7).Select(index =>
             {
-                ("Quý 1", 85, 18.0),
-                ("Quý 2", 110, 23.0),
-                ("Quý 3", 128, 27.0),
-                ("Quý 4", 140, 30.0)
-            },
-            _ => new()
-            {
-                ("T2", 8, 1.5),
-                ("T3", 10, 2.0),
-                ("T4", 12, 2.5),
-                ("T5", 9, 1.8),
-                ("T6", 14, 3.0),
-                ("T7", 16, 3.5),
-                ("CN", 12, 2.5)
-            }
+                var start = today.AddDays(index);
+                return (Label: start.ToString("dd/MM"), Start: start, End: start.AddDays(1));
+            }).ToArray()
         };
+        var raw = buckets.Select(bucket =>
+        {
+            var entries = _entries.Where(entry => entry.CompletedAt >= bucket.Start && entry.CompletedAt < bucket.End).ToArray();
+            return (bucket.Label, Lessons: entries.Length, Hours: entries.Sum(entry => (long)entry.Seconds) / 3600.0);
+        }).ToList();
+
 
         int maxLessons = raw.Max(x => x.Lessons);
-        int axisMax = maxLessons <= 20 ? 20 : maxLessons <= 60 ? 60 : 160;
+        int axisMax = Math.Max(4, (int)Math.Ceiling(maxLessons / 4.0) * 4);
         YTick4 = axisMax;
         YTick3 = (int)Math.Round(axisMax * 0.75);
         YTick2 = (int)Math.Round(axisMax * 0.50);
@@ -377,10 +388,10 @@ public class StatisticsViewModel : ViewModelBase
         for (int i = 0; i < count; i++)
         {
             var (label, lessons, hours) = raw[i];
-            double barHeight = Math.Max(14, (lessons / (double)axisMax) * 150.0);
+            double barHeight = (lessons / (double)axisMax) * 150.0;
 
             // Place the hours trend dot cleanly slightly above the bar peak for visual clarity
-            double hourRatio = Math.Clamp(hours / hoursAxisMax, 0.14, 0.90);
+            double hourRatio = hours / hoursAxisMax;
             double dotY = (1.0 - hourRatio) * (plotHeight - 24.0) + 12.0;
 
             ChartPoints.Add(new ChartBarPoint
@@ -396,7 +407,7 @@ public class StatisticsViewModel : ViewModelBase
             curvePositions.Add(new Point(x, dotY));
         }
 
-        HoursCurveGeometry = BuildSmoothCurve(curvePositions);
+        HoursCurveGeometry = maxHours > 0 && curvePositions.Count > 1 ? BuildSmoothCurve(curvePositions) : Geometry.Empty;
         OnPropertyChanged(nameof(ChartColumnsCount));
     }
 
@@ -434,48 +445,51 @@ public class StatisticsViewModel : ViewModelBase
     {
         SkillStats.Clear();
 
-        int vocabPct = _dbMasteredWords > 0 ? Math.Clamp(75 + (_dbMasteredWords / 50), 75, 96) : 90;
-        int listeningPct = _dbAverageScore > 0 ? Math.Clamp((int)Math.Round(_dbAverageScore), 65, 95) : 75;
-        int readingPct = 80;
-        int writingPct = 70;
-        int speakingPct = 85;
-
-        var items = new List<(string Name, int Pct, string Hex, string SoftHex)>
+        var items = new[]
         {
-            ("Từ vựng", vocabPct, "#F16D78", "#FFF0F2"),
-            ("Nghe", listeningPct, "#4598F5", "#EFF6FF"),
-            ("Đọc hiểu", readingPct, "#52B987", "#EFFAF3"),
-            ("Viết", writingPct, "#FFA43E", "#FFF5EB"),
-            ("Nói", speakingPct, "#9B65DF", "#F5EEFF")
-        };
+            (Kind: "Vocabulary", Name: "Từ vựng", Hex: "#F16D78", SoftHex: "#FFF0F2"),
+            (Kind: "Listening", Name: "Nghe", Hex: "#4598F5", SoftHex: "#EFF6FF"),
+            (Kind: "Typing", Name: "Gõ chữ", Hex: "#FFA43E", SoftHex: "#FFF5EB"),
+            (Kind: "Reading", Name: "Đọc hiểu", Hex: "#28796F", SoftHex: "#E1F3EA"),
+            (Kind: "Handwriting", Name: "Viết theo nét", Hex: "#AC7135", SoftHex: "#FFF1DA"),
+            (Kind: "Sentence", Name: "Ngữ pháp", Hex: "#52B987", SoftHex: "#EFFAF3"),
+            (Kind: "Speaking", Name: "Luyện nói", Hex: "#9B65DF", SoftHex: "#F5EEFF")
+        }.Select(skill =>
+        {
+            var entries = _entries.Where(entry => entry.Skill == skill.Kind).ToArray();
+            int total = entries.Sum(entry => entry.Total);
+            int correct = entries.Sum(entry => entry.Correct);
+            int? percent = total == 0 ? null : (int)Math.Round(100.0 * correct / total);
+            return (skill.Name, skill.Hex, skill.SoftHex, Percent: percent, Count: entries.Length);
+        }).ToArray();
 
-        OverallSkillPercent = 78;
+        var measured = _entries.Where(entry => entry.Total > 0).ToArray();
+        OverallSkillPercent = measured.Length == 0 ? -1 :
+            (int)Math.Round(100.0 * measured.Sum(entry => entry.Correct) / measured.Sum(entry => entry.Total));
 
-        double total = items.Sum(x => x.Pct);
+        double totalPercent = items.Sum(item => item.Percent ?? 0);
         double currentAngle = -90.0;
         const double center = 82.0;
         const double radius = 60.0;
 
-        foreach (var (name, pct, hex, softHex) in items)
+        foreach (var (name, hex, softHex, percent, count) in items)
         {
-            double sweep = total > 0 ? (pct / total) * 360.0 : 72.0;
-            // Small 2.5 degree visual gap between donut slices
-            double startDeg = currentAngle + 1.25;
-            double endDeg = currentAngle + sweep - 1.25;
-
-            var arc = BuildDonutArc(center, center, radius, startDeg, endDeg);
+            double sweep = totalPercent == 0 ? 0 : (percent.GetValueOrDefault() / totalPercent) * 360.0;
+            var arc = sweep > 2.5 ? BuildDonutArc(center, center, radius, currentAngle + 1.25, currentAngle + sweep - 1.25) : Geometry.Empty;
             currentAngle += sweep;
 
             SkillStats.Add(new SkillStatItem
             {
                 Name = name,
-                Percent = pct,
+                Percent = percent.GetValueOrDefault(),
+                PercentText = percent is int value ? $"{value}%" : count > 0 ? $"{count} lượt" : "Chưa có dữ liệu",
                 ColorBrush = CreateBrush(hex),
                 SoftBgBrush = CreateBrush(softHex),
                 DonutArcGeometry = arc
             });
         }
     }
+
 
     private static Geometry BuildDonutArc(double cx, double cy, double r, double startDeg, double endDeg)
     {
@@ -513,7 +527,7 @@ public class StatisticsViewModel : ViewModelBase
             {
                 Title = "Học 7 ngày",
                 Subtitle = "liên tiếp",
-                IsUnlocked = true,
+                IsUnlocked = StudyStreak() >= 7,
                 IconKind = "Star",
                 IconPathData = "M 12,2 L 15.09,8.26 L 22,9.27 L 17,14.14 L 18.18,21.02 L 12,17.77 L 5.82,21.02 L 7,14.14 L 2,9.27 L 8.91,8.26 Z",
                 CardBgBrush = CreateBrush("#FFF8E9"),
@@ -524,8 +538,8 @@ public class StatisticsViewModel : ViewModelBase
             new()
             {
                 Title = "Hoàn thành",
-                Subtitle = "100 bài học",
-                IsUnlocked = true,
+                Subtitle = "bài học đầu tiên",
+                IsUnlocked = _entries.Any(entry => entry.Skill == "Lesson"),
                 IconKind = "Book",
                 IconPathData = "M 2,3 H 8 A 4,4 0 0 1 12,7 V 21 A 3,3 0 0 0 9,18 H 2 Z M 22,3 H 16 A 4,4 0 0 0 12,7 V 21 A 3,3 0 0 1 15,18 H 22 Z",
                 CardBgBrush = CreateBrush("#F0F4FA"),
@@ -535,9 +549,9 @@ public class StatisticsViewModel : ViewModelBase
             },
             new()
             {
-                Title = "Đạt 2.000 XP",
-                Subtitle = "kinh nghiệm",
-                IsUnlocked = true,
+                Title = "Luyện 25 từ",
+                Subtitle = "từ vựng",
+                IsUnlocked = _dbMasteredWords >= 25,
                 IconKind = "Crown",
                 IconPathData = "M 11.562,3.266 A 0.5,0.5 0 0 1 12.438,3.266 L 15.662,9.104 A 1,1 0 0 0 17.163,9.439 L 21.196,6.382 A 0.5,0.5 0 0 1 21.99,6.88 L 20.123,17.177 A 2,2 0 0 1 18.155,18.818 H 5.845 A 2,2 0 0 1 3.877,17.177 L 2.01,6.88 A 0.5,0.5 0 0 1 2.804,6.382 L 6.837,9.439 A 1,1 0 0 0 8.338,9.104 Z M 5,21 H 19",
                 CardBgBrush = CreateBrush("#FFF1E7"),
@@ -547,9 +561,9 @@ public class StatisticsViewModel : ViewModelBase
             },
             new()
             {
-                Title = "Tham gia",
-                Subtitle = "Đấu trường HSK",
-                IsUnlocked = true,
+                Title = "Làm bài",
+                Subtitle = "trắc nghiệm đầu tiên",
+                IsUnlocked = _dbQuizCount > 0,
                 IconKind = "Panda",
                 IconPathData = "M 14.5,17.5 L 3,6 V 3 H 6 L 17.5,14.5 M 13,19 L 19,13 M 16,16 L 20,20 M 19,21 L 21,19 M 14.5,6.5 L 18,3 H 21 V 6 L 17.5,9.5",
                 CardBgBrush = CreateBrush("#F4EDFF"),
@@ -559,9 +573,9 @@ public class StatisticsViewModel : ViewModelBase
             },
             new()
             {
-                Title = "Khám phá",
-                Subtitle = "Từ điển",
-                IsUnlocked = false,
+                Title = "Luyện nghe",
+                Subtitle = "trả lời đúng 10 câu",
+                IsUnlocked = _entries.Where(entry => entry.Skill == "Listening").Sum(entry => entry.Correct) >= 10,
                 IconKind = "Lock",
                 IconPathData = "M 7,11 V 7 A 5,5 0 0 1 17,7 V 11 M 5,11 H 19 A 2,2 0 0 1 21,13 V 20 A 2,2 0 0 1 19,22 H 5 A 2,2 0 0 1 3,20 V 13 A 2,2 0 0 1 5,11 Z",
                 CardBgBrush = CreateBrush("#F2F2F0"),
@@ -577,7 +591,7 @@ public class StatisticsViewModel : ViewModelBase
             {
                 Title = "Chuỗi học tập",
                 Subtitle = "30 ngày",
-                IsUnlocked = false,
+                IsUnlocked = StudyStreak() >= 30,
                 IconKind = "Flame",
                 IconPathData = "M 8.5,14.5 A 2.5,2.5 0 0 0 11,12 C 11,10.62 10.5,9.5 10,8 C 12.2,9 14,11 14,13.5 C 14,15.71 12.21,17.5 10,17.5 C 7.79,17.5 6,15.71 6,13.5 C 6,11.8 6.8,10.2 8,9 C 8,10.5 8.5,12.5 8.5,14.5 Z M 12,2 C 12,2 5,8.5 5,14 C 5,17.87 8.13,21 12,21 C 15.87,21 19,17.87 19,14 C 19,8.5 12,2 12,2 Z",
                 CardBgBrush = CreateBrush("#F2F2F0"),
@@ -597,7 +611,7 @@ public class StatisticsViewModel : ViewModelBase
     {
         VisibleActivities.Clear();
         if (_dbActivities.Count == 0)
-            VisibleActivities.Add(new RecentActivityItem { Title = "Chưa có bài kiểm tra nào được ghi nhận" });
+            VisibleActivities.Add(new RecentActivityItem { Title = "Chưa có lượt học nào được ghi nhận" });
         foreach (var item in _dbActivities.Take(ShowAllActivities ? _dbActivities.Count : 3))
             VisibleActivities.Add(item);
     }

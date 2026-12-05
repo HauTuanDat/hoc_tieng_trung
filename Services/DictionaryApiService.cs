@@ -37,7 +37,7 @@ public class DictionaryApiService : IDictionaryApiService
             const string localSql = @"
                 SELECT TOP 10 Id, Level, Word, Pinyin, Meaning, ExampleHanzi, ExamplePinyin, ExampleMeaning 
                 FROM ChineseVocabularies 
-                WHERE Word = @q OR Pinyin = @q OR Meaning LIKE @likeQ
+                WHERE Level <> N'Cá nhân' AND (Word = @q OR Pinyin = @q OR Meaning LIKE @likeQ)
                 ORDER BY CASE WHEN Word = @q THEN 0 WHEN Pinyin = @q THEN 1 ELSE 2 END";
 
             await using var cmd = new SqlCommand(localSql, conn);
@@ -206,7 +206,7 @@ public class DictionaryApiService : IDictionaryApiService
             const string sql = @"
                 SELECT DISTINCT TOP 15 ExampleHanzi, ExamplePinyin, ExampleMeaning, Level 
                 FROM ChineseVocabularies 
-                WHERE ExampleHanzi IS NOT NULL 
+                WHERE Level <> N'Cá nhân' AND ExampleHanzi IS NOT NULL
                   AND LEN(ExampleHanzi) > 3 
                   AND ExampleHanzi LIKE @pattern
                 ORDER BY Level";

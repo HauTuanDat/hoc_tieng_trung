@@ -13,6 +13,20 @@ internal static class WindowsMandarinSpeech
 
     public static bool IsWindowsVoice(string id) => id.StartsWith(Prefix, StringComparison.Ordinal);
 
+    internal static SampleVoice[] InstalledVoices()
+    {
+        try
+        {
+            return SpeechSynthesizer.AllVoices.Where(IsMandarin)
+                .Select(voice => new SampleVoice(Prefix + voice.Id, voice.DisplayName + " (Windows)")).ToArray();
+        }
+        catch (Exception error) when (error is COMException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine(error);
+            return [];
+        }
+    }
+
     private static string? FindYaoyaoVoiceId()
     {
         try
@@ -41,10 +55,24 @@ internal static class WindowsMandarinSpeech
         {
             ("几", "jǐ" or "ji3") => "己",
             ("只", "zhī" or "zhi1") => "知",
+            ("先生", "xiānshēng" or "xiān shēng" or "xian1sheng1" or "xian1 sheng1") => "先声",
             ("哪里 (哪儿)" or "哪里（哪儿）", _) => "哪里",
-            _ => text
+            _ => GetYaoyaoContextSample(text, reading) ?? text
         };
     }
+
+    // These readings need context in Yaoyao. Keep the target character audible
+    // in a short, natural phrase instead of playing the wrong isolated reading.
+    internal static string? GetYaoyaoContextSample(string text, string? pinyin) =>
+        (text.Trim(), pinyin?.Trim().Normalize().ToLowerInvariant()) switch
+        {
+            ("哪", "nǎ" or "na3") => "哪一年",
+            ("呢", "ne" or "ne5" or "ne0") => "你呢？",
+            ("哪个", "nǎge" or "nǎ ge" or "na3ge5" or "na3 ge5") => "你选哪个？",
+            ("一半", "yíbàn" or "yí bàn" or "yi2ban4" or "yi2 ban4") => "吃一半。",
+            ("先生", "xiānsheng" or "xiān sheng" or "xian1sheng5" or "xian1 sheng5") => "王先生。",
+            _ => null
+        };
 
     public static async Task<byte[]?> SynthesizeAsync(string id, string text, double speakingRate, CancellationToken token)
     {

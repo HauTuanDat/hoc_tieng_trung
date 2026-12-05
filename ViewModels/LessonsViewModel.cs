@@ -7,17 +7,24 @@ namespace QuizApp.ViewModels;
 
 public sealed record LessonRow(int Number, string Title, ChineseVocabulary[] Words, int Practiced)
 {
-    public bool IsComplete => Practiced == Words.Length;
-    public bool IsInProgress => Practiced > 0 && !IsComplete;
+    public bool IsComplete => GuidedComplete;
+    public bool IsInProgress => (GuidedStarted || Practiced > 0) && !IsComplete;
     public string DisplayTitle => Title.IndexOf(": ", StringComparison.Ordinal) is var separator && separator >= 0
         ? Title[(separator + 2)..] : Title;
-    public string Status => IsComplete ? "Đã hoàn thành" : Practiced > 0 ? "Đang học" : "Chưa học";
-    public string Progress => $"{Practiced}/{Words.Length} từ • {Status}";
+    public bool GuidedComplete { get; init; }
+    public bool GuidedStarted { get; init; }
+    public int GuidedSeen { get; init; }
+    public bool IsFamilyLesson { get; init; }
+    public int ReviewsDue { get; init; }
+    public string Status => GuidedComplete ? IsFamilyLesson ? "Đã học hết các chặng" : "Đã qua bài tổng hợp"
+        : GuidedStarted ? "Đang học" : Practiced == Words.Length ? "Đã luyện từ vựng" : Practiced > 0 ? "Đang học" : "Chưa học";
+    public string Progress => $"{Math.Max(Practiced, GuidedSeen)}/{Words.Length} từ • {Status}";
 }
 
 public sealed class LessonsViewModel : ViewModelBase
 {
-    public string[] Levels { get; } =
+    public string[] Levels => CourseLevels;
+    internal static string[] CourseLevels { get; } =
         ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "Công xưởng", "Kế toán", "Xuất nhập khẩu"];
 
     public string Level { get; }
@@ -46,8 +53,10 @@ public sealed class LessonsViewModel : ViewModelBase
         get => _status;
         private set => SetProperty(ref _status, value);
     }
-    public string Progress => $"{Lessons.Count(row => row.IsComplete)}/{Lessons.Count} bài hoàn thành phần từ vựng";
+    public string Progress => $"{Lessons.Count(row => row.IsComplete)}/{Lessons.Count} bài đã học xong";
     public bool HasLessons => Lessons.Count != 0;
+    public string ReviewLabel => DueLesson is { } row ? $"Ôn hôm nay · {row.ReviewsDue} mục" : "";
+    private LessonRow? DueLesson => Lessons.FirstOrDefault(row => row.ReviewsDue > 0);
 
     public ICommand ChangeLevelCommand { get; }
     public string SelectedCaption => Selected is { } row ? $"Bài {row.Number} • {Level}" : "";
@@ -55,9 +64,10 @@ public sealed class LessonsViewModel : ViewModelBase
     public ICommand VocabularyCommand { get; }
     public ICommand ListeningCommand { get; }
     public ICommand SpeakingCommand { get; }
+    public ICommand ReviewCommand { get; }
 
     public LessonsViewModel(string level, Action<string> changeLevel, Action<LessonRow> vocabulary,
-        Action<LessonRow> listening, Action<LessonRow> speaking)
+        Action<LessonRow> listening, Action<LessonRow> speaking, Action<LessonRow> review)
     {
         level = Hsk30Catalog.StudyLevel(level);
         Level = Levels.Contains(level) ? level : Levels[0];
@@ -65,24 +75,26 @@ public sealed class LessonsViewModel : ViewModelBase
         VocabularyCommand = LessonCommand(vocabulary);
         ListeningCommand = LessonCommand(listening);
         SpeakingCommand = LessonCommand(speaking);
+        ReviewCommand = new RelayCommand(() => { if (DueLesson is { } row) review(row); }, () => DueLesson is not null);
     }
 
     private ICommand LessonCommand(Action<LessonRow> action) =>
         new RelayCommand(() => { if (Selected is { } row) action(row); }, () => Selected is not null);
 
-    public async Task LoadAsync(IHskService service, int? selectedLesson = null)
+    public async Task LoadAsync(IHskService service, int? selectedLesson = null, int? userId = null)
     {
         try
         {
             var lessons = await service.GetStudyLessonsAsync(Level);
-            Lessons = lessons.Select((lesson, index) => new LessonRow(index + 1, lesson.Title, lesson.Words,
-                lesson.Words.Count(VocabStudyViewModel.HasPracticed))).ToArray();
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            Lessons = lessons.Select((lesson, index) => BuildRow(lesson, index + 1, userId, today)).ToArray();
             Selected = Lessons.FirstOrDefault(row => row.Number == selectedLesson)
-                ?? Lessons.FirstOrDefault(row => !row.IsComplete) ?? Lessons.FirstOrDefault();
+                ?? Lessons.FirstOrDefault(row => !row.GuidedComplete) ?? Lessons.FirstOrDefault();
             Status = Lessons.Count == 0 ? "Cấp độ này chưa có bài học." : "";
             OnPropertyChanged(nameof(HasLessons));
             OnPropertyChanged(nameof(Progress));
             OnPropertyChanged(nameof(ProgressPercent));
+            OnPropertyChanged(nameof(ReviewLabel));
         }
         catch (Exception ex)
         {
@@ -90,5 +102,35 @@ public sealed class LessonsViewModel : ViewModelBase
             Status = "Không tải được danh sách bài. Hãy kiểm tra kết nối cơ sở dữ liệu.";
         }
         CommandManager.InvalidateRequerySuggested();
+    }
+
+    private LessonRow BuildRow(VocabularyLesson lesson, int number, int? userId, DateOnly today)
+    {
+        var row = new LessonRow(number, lesson.Title, lesson.Words, lesson.Words.Count(VocabStudyViewModel.HasPracticed))
+        {
+            IsFamilyLesson = FamilyLessonContent.Matches(Level, lesson.Title, lesson.Words)
+        };
+        if (userId is not > 0) return row;
+
+        string path = GuidedLessonSession.PathFor(userId.Value, lesson.Words);
+        if (row.IsFamilyLesson)
+        {
+            var session = FamilyLessonSession.Load(FamilyLessonSession.PathFor(userId.Value, lesson.Words), path, lesson.Words.Length, today);
+            return row with
+            {
+                GuidedComplete = session.Finished,
+                GuidedStarted = session.Started,
+                GuidedSeen = session.Words.Count(word => word.Seen),
+                ReviewsDue = session.ReviewsDue(today)
+            };
+        }
+
+        var saved = GuidedLessonSession.Load(path, lesson.Words.Length);
+        return row with
+        {
+            GuidedComplete = saved.Exercise == LessonExercise.Finished,
+            GuidedStarted = saved.Turn > 0,
+            GuidedSeen = saved.Words.Count(word => word.Seen)
+        };
     }
 }

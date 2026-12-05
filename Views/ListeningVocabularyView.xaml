@@ -1,0 +1,52 @@
+<UserControl x:Class="QuizApp.Views.ListeningVocabularyView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+    <Border Background="#F4F5E8" BorderBrush="#D7C79F" BorderThickness="1" CornerRadius="13" Margin="0,9,0,3" Padding="14,9">
+        <StackPanel>
+            <DockPanel Visibility="{Binding CanHint, Converter={StaticResource BoolToVisibility}}">
+                <Button DockPanel.Dock="Right" Content="{Binding ToggleLabel}" Command="{Binding Toggle}"
+                        Style="{DynamicResource OutlineButton}" Padding="12,6"/>
+                <TextBlock Text="Từ vựng" FontSize="17" FontWeight="SemiBold" Foreground="#174F41" VerticalAlignment="Center"/>
+            </DockPanel>
+            <StackPanel HorizontalAlignment="Center" Margin="0,2,0,5" Visibility="{Binding ShowHint, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding Target.Hanzi}" FontFamily="{StaticResource ChineseFontFamily}" FontSize="36" Foreground="#164B39" TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Target.Pinyin}" FontSize="19" Foreground="#805624" TextAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Expander IsExpanded="{Binding Expanded, Mode=TwoWay}" Header="Từ vựng trong câu hỏi · Nhấn để xem và nghe từng từ" FontSize="16" Foreground="#174F41"
+                      Visibility="{Binding Answered, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Terms}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#DFDDC8" BorderThickness="0,1,0,0" Padding="0,7" Margin="0,4,0,0">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{DynamicResource OutlineButton}" Padding="10,6" Margin="10,0,0,0"
+                                                VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip="{Binding Hanzi}"
+                                                Command="{Binding DataContext.Play, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                            <TextBlock><Run FontFamily="Segoe MDL2 Assets" Text="&#xE767;"/> Nghe</TextBlock>
+                                        </Button>
+                                        <StackPanel>
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Hanzi}" FontFamily="{StaticResource ChineseFontFamily}" FontSize="24" Foreground="#164B39" Margin="0,0,12,0"/>
+                                                <TextBlock Text="{Binding Pinyin}" Foreground="#805624" FontSize="17" VerticalAlignment="Center"/>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding Meaning}" TextWrapping="Wrap" Foreground="#34463C"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="#983524"/>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </Border>
+</UserControl>
