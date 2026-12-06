@@ -709,8 +709,12 @@
                                 <TextBox IsReadOnly="True" Text="{Binding ConnectionString, Mode=OneWay}"
                                          Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Chuỗi kết nối SQL Server"
                                          Margin="0,0,0,8" />
-                                <Button Command="{Binding TestDbConnectionCommand}" Content="Kiểm tra kết nối SQL"
-                                        Style="{StaticResource OutlineButton}" HorizontalAlignment="Left" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Command="{Binding TestDbConnectionCommand}" Content="Kiểm tra kết nối SQL"
+                                            Style="{StaticResource OutlineButton}" Margin="0,0,10,0" />
+                                    <Button Command="{Binding OpenDatabaseSettingsCommand}" Content="Đổi máy chủ / Cloud SQL..."
+                                            Style="{StaticResource OutlineButton}" />
+                                </StackPanel>
                                 <TextBlock Text="{Binding DbStatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>

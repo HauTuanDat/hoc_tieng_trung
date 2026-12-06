@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
+using QuizApp.Services;
 using QuizApp.ViewModels;
 
 namespace QuizApp;
@@ -14,6 +16,13 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        PetBattlePreloader.Instance.WarmUp(hwnd);
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         if (DataContext is MainViewModel { CurrentViewModel: SpeakingPracticeViewModel speaking })
@@ -21,6 +30,7 @@ public partial class MainWindow : Window
             speaking.Deactivate();
         }
 
+        PetBattlePreloader.Instance.Dispose();
         base.OnClosed(e);
     }
 

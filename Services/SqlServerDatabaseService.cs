@@ -1,19 +1,115 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
+using Microsoft.Win32;
 using QuizApp.Models;
 
 namespace QuizApp.Services;
 
 public class SqlServerDatabaseService : IDatabaseService
 {
-    private const string LocalDatabase = @"Server=.\SQLEXPRESS;Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;";
-    private string _connectionString = Environment.GetEnvironmentVariable("MOCNGU_SQL_CONNECTION") is { Length: > 0 } configured
-        ? configured : LocalDatabase;
+    private const string DefaultSqlExpress = @".\SQLEXPRESS";
+    private const string DefaultLocalDb = @"(localdb)\MSSQLLocalDB";
+
+    private readonly IReadOnlyList<string> _localCandidates;
+    private string _connectionString = string.Empty;
+    private bool _isDefaultLocalMode;
+    private string _connectionSourceLabel = string.Empty;
+
+    public SqlServerDatabaseService()
+    {
+        _localCandidates = DetectLocalDataSources();
+        LoadInitialConnection();
+    }
+
+    private void LoadInitialConnection()
+    {
+        string? envConfigured = Environment.GetEnvironmentVariable("MOCNGU_SQL_CONNECTION");
+        if (envConfigured is { Length: > 0 })
+        {
+            _connectionString = envConfigured;
+            _isDefaultLocalMode = false;
+            _connectionSourceLabel = "Biến môi trường (MOCNGU_SQL_CONNECTION)";
+            return;
+        }
+
+        string? saved = DatabaseConnectionConfig.Load();
+        if (saved is { Length: > 0 })
+        {
+            _connectionString = saved;
+            _isDefaultLocalMode = false;
+            _connectionSourceLabel = "Máy chủ từ xa đã lưu";
+            return;
+        }
+
+        _connectionString = BuildLocalConnectionString(_localCandidates[0]);
+        _isDefaultLocalMode = true;
+        _connectionSourceLabel = "SQL Server cục bộ trên máy";
+    }
 
     public string ConnectionString
     {
         get => _connectionString;
-        set => _connectionString = value;
+        set
+        {
+            if (string.Equals(_connectionString, value, StringComparison.Ordinal)) return;
+            _connectionString = value;
+            _isDefaultLocalMode = false;
+            _connectionSourceLabel = "Tùy chỉnh";
+        }
+    }
+
+    public string ConnectionSourceLabel => _connectionSourceLabel;
+
+    public void ResetToLocalDefault()
+    {
+        DatabaseConnectionConfig.Clear();
+        LoadInitialConnection();
+    }
+
+    private static string BuildLocalConnectionString(string dataSource) =>
+        $"Server={dataSource};Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;";
+
+    private static IReadOnlyList<string> DetectLocalDataSources()
+    {
+        var candidates = new List<string>();
+        var installedInstances = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool hasLocalDb = false;
+
+        foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            try
+            {
+                using RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                using RegistryKey? sqlInstances = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL");
+                if (sqlInstances != null)
+                {
+                    foreach (string name in sqlInstances.GetValueNames())
+                        installedInstances.Add(name);
+                }
+
+                if (!hasLocalDb)
+                {
+                    using RegistryKey? localDbVersions = baseKey.OpenSubKey(@"SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions");
+                    hasLocalDb = localDbVersions is { SubKeyCount: > 0 };
+                }
+            }
+            catch
+            {
+                // Ignore inaccessible registry hives.
+            }
+        }
+
+        if (installedInstances.Contains("SQLEXPRESS"))
+            candidates.Add(DefaultSqlExpress);
+        if (installedInstances.Contains("MSSQLSERVER"))
+            candidates.Add(".");
+        if (hasLocalDb)
+            candidates.Add(DefaultLocalDb);
+
+        if (candidates.Count == 0)
+            candidates.Add(DefaultSqlExpress);
+
+        return candidates;
     }
 
     private static string ConnectionError(Exception ex)
@@ -27,11 +123,12 @@ public class SqlServerDatabaseService : IDatabaseService
         return message;
     }
 
-    public async Task<(bool Success, string Message)> TestConnectionAsync()
+    public async Task<(bool Success, string Message)> TestConnectionAsync(string? connectionString = null)
     {
+        string target = string.IsNullOrWhiteSpace(connectionString) ? _connectionString : connectionString.Trim();
         try
         {
-            await using var connection = new SqlConnection(_connectionString);
+            await using var connection = new SqlConnection(target);
             await connection.OpenAsync();
             return (true, "Kết nối SQL Server thành công!");
         }
@@ -41,26 +138,85 @@ public class SqlServerDatabaseService : IDatabaseService
         }
     }
 
-    public async Task InitializeDatabaseAsync()
+    private static async Task EnsureDatabaseExistsAsync(string targetConnectionString, int? connectTimeoutSeconds = null)
     {
+        var builder = new SqlConnectionStringBuilder(targetConnectionString) { InitialCatalog = "master" };
+        if (connectTimeoutSeconds is { } timeout)
+            builder.ConnectTimeout = timeout;
+
+        string databaseName = new SqlConnectionStringBuilder(targetConnectionString).InitialCatalog;
+        if (string.IsNullOrWhiteSpace(databaseName))
+            databaseName = "QuizDb";
+
+        string escapedBracketName = databaseName.Replace("]", "]]");
+        await using var master = new SqlConnection(builder.ConnectionString);
+        await master.OpenAsync();
+        await using var cmd = new SqlCommand($"IF DB_ID(@DbName) IS NULL CREATE DATABASE [{escapedBracketName}] COLLATE Vietnamese_CI_AS", master);
+        cmd.Parameters.Add("@DbName", SqlDbType.NVarChar, 128).Value = databaseName;
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    public async Task SaveAndInitializeAsync(string connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("Vui lòng nhập chuỗi kết nối SQL Server.", nameof(connectionString));
+
+        string normalized = new SqlConnectionStringBuilder(connectionString.Trim()).ConnectionString;
+
         try
         {
-            // Shared installations use an existing database. Only bootstrap the default local catalog.
-            if (_connectionString == LocalDatabase)
+            await InitializeTablesAsync(normalized);
+        }
+        catch (SqlException ex) when (ex.Number == 4060)
+        {
+            // Target database may not exist yet on a self-hosted SQL Server; try creating it via master.
+            await EnsureDatabaseExistsAsync(normalized);
+            await InitializeTablesAsync(normalized);
+        }
+
+        _connectionString = normalized;
+        _isDefaultLocalMode = false;
+        _connectionSourceLabel = "Máy chủ từ xa đã lưu";
+        DatabaseConnectionConfig.Save(normalized);
+    }
+
+    public async Task InitializeDatabaseAsync()
+    {
+        // Shared installations use an existing database. Only bootstrap the default local catalog.
+        if (_isDefaultLocalMode)
+        {
+            Exception? lastError = null;
+            int? probeTimeout = _localCandidates.Count > 1 ? 5 : null;
+
+            foreach (string candidate in _localCandidates)
             {
-                var builder = new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = "master" };
-                await using var master = new SqlConnection(builder.ConnectionString);
-                await master.OpenAsync();
-                await using var cmd = new SqlCommand("IF DB_ID(N'QuizDb') IS NULL CREATE DATABASE [QuizDb] COLLATE Vietnamese_CI_AS", master);
-                await cmd.ExecuteNonQueryAsync();
+                string candidateConnectionString = BuildLocalConnectionString(candidate);
+                try
+                {
+                    await EnsureDatabaseExistsAsync(candidateConnectionString, probeTimeout);
+                    _connectionString = candidateConnectionString;
+                    lastError = null;
+                    break;
+                }
+                catch (SqlException ex)
+                {
+                    lastError = ex;
+                }
             }
 
-            // Now connect to targetDb to ensure tables exist
-            await using (var conn = new SqlConnection(_connectionString))
-            {
-                await conn.OpenAsync();
+            if (lastError != null)
+                throw lastError;
+        }
 
-                string createQuestionsTableSql = @"
+        await InitializeTablesAsync(_connectionString);
+    }
+
+    private async Task InitializeTablesAsync(string targetConnectionString)
+    {
+        await using var conn = new SqlConnection(targetConnectionString);
+        await conn.OpenAsync();
+
+        string createQuestionsTableSql = @"
                 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Questions')
                 BEGIN
                     CREATE TABLE Questions (
@@ -184,13 +340,6 @@ public class SqlServerDatabaseService : IDatabaseService
                 {
                     await SeedDefaultQuestionsAsync(conn);
                 }
-            }
-        }
-        catch (Exception)
-        {
-            // Propagate or let UI handle if DB server is offline
-            throw;
-        }
     }
 
     private async Task SeedDefaultQuestionsAsync(SqlConnection conn)

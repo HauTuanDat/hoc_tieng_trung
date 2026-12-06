@@ -30,6 +30,10 @@
     <None Update="DatabaseSetup.sql;Install-Pronunciation.ps1;Pronunciation\install_assets.py">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
+    <None Include="Game\**" Condition="Exists('Game\PetBattle.exe')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

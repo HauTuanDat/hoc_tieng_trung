@@ -103,6 +103,7 @@ public partial class MainViewModel : ViewModelBase
                 (_currentViewModel as DrillViewModel)?.StopAudio();
                 (_currentViewModel as LessonVocabularyViewModel)?.StopAudio();
                 (_currentViewModel as GuidedLessonViewModel)?.StopAudio();
+                (_currentViewModel as PetBattleArenaViewModel)?.Deactivate();
                 (_currentViewModel as FamilyLessonViewModel)?.Deactivate();
                 (_currentViewModel as VocabularyReviewViewModel)?.StopAudio();
                 if (IsLoggedIn && _currentViewModel is VocabStudyViewModel study)
@@ -238,7 +239,30 @@ public partial class MainViewModel : ViewModelBase
         IsLoggedIn = false;
         ActiveViewName = "Login";
         CurrentTopicTitle = "Đăng nhập • Mộc Ngữ";
-        CurrentViewModel = new LoginViewModel(_databaseService, OnLoginSuccess);
+        CurrentViewModel = new LoginViewModel(
+            _databaseService,
+            OnLoginSuccess,
+            onOpenDatabaseSettings: () => NavigateToDatabaseSettings(returnToProfile: false));
+    }
+
+    public void NavigateToDatabaseSettings(bool returnToProfile)
+    {
+        CurrentViewModel = new DatabaseSettingsViewModel(_databaseService, changed =>
+        {
+            if (returnToProfile)
+            {
+                if (changed)
+                    Logout();
+                else
+                    NavigateToProfileSettings();
+            }
+            else
+            {
+                NavigateToLogin();
+            }
+        });
+        ActiveViewName = "DatabaseSettings";
+        CurrentTopicTitle = "Cấu hình máy chủ CSDL • Mộc Ngữ";
     }
 
     private AccountSync? _sync;
@@ -529,7 +553,8 @@ public partial class MainViewModel : ViewModelBase
     {
         if (CurrentUser is not { } user) return;
         var vm = new ProfileSettingsViewModel(_databaseService, user, onLogout: Logout, onBack: NavigateToDashboard,
-            onSoundEnabledChanged: enabled => IsSoundMuted = !enabled);
+            onSoundEnabledChanged: enabled => IsSoundMuted = !enabled,
+            onOpenDatabaseSettings: () => NavigateToDatabaseSettings(returnToProfile: true));
         if (_studyEvents != null) _ = vm.LoadSummaryAsync(_studyEvents, _hskService);
         vm.ProfileSaved = () => { OnPropertyChanged(nameof(UserDisplayName)); OnPropertyChanged(nameof(CurrentUser)); };
         CurrentViewModel = vm;
@@ -585,13 +610,91 @@ public partial class MainViewModel : ViewModelBase
         _ = mgmtVm.InitializeAsync();
     }
 
+    private string _selectedArenaPet = "Carrot";
+
     private void NavigateToGameMap()
     {
-        var arena = new GameMapViewModel(StartHskQuiz, NavigateToDashboard, CurrentUser) { ProgressStore = _studyEvents };
+        var arena = new GameMapViewModel(StartArenaBattle, NavigateToDashboard, CurrentUser, _selectedArenaPet)
+        {
+            ProgressStore = _studyEvents
+        };
         CurrentViewModel = arena;
         _ = arena.RefreshStandingsAsync();
         ActiveViewName = "GameMap";
         CurrentTopicTitle = "Đấu trường HSK • Mộc Ngữ";
+    }
+
+    public void StartArenaBattle(string level, string mode, string selectedPet)
+    {
+        _selectedArenaPet = selectedPet;
+        _ = StartArenaBattleAsync(level, mode, selectedPet);
+    }
+
+    private async Task StartArenaBattleAsync(string level, string mode, string selectedPet)
+    {
+        string? exePath = PetBattleBridge.FindPetBattleExecutable();
+        if (exePath == null)
+        {
+            System.Windows.MessageBox.Show(
+                "Chưa tìm thấy bản build Unity PetBattle.exe.\nHãy mở project Unity tại D:\\Others\\pet battle và chạy menu Tools → Pet Battle → Setup Scene & Build Windows.",
+                "Thiếu bản build Pet Battle 3D",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Information);
+            return;
+        }
+
+        var (questions, _, completed) = await _hskService.GetNextQuizBatchAsync(level, 20, mode);
+        if (completed || questions.Count == 0)
+            questions = await _hskService.GenerateReviewQuizForLearnedWordsAsync(level, 20, mode);
+
+        if (questions.Count == 0)
+        {
+            System.Windows.MessageBox.Show(
+                $"Chưa có câu hỏi cho {level} ({mode}).",
+                "Đấu trường HSK",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+
+        string playerName = CurrentUser?.FullName ?? "Người học";
+        var payload = PetBattleBridge.BuildPayload(playerName, level, mode, selectedPet, questions);
+
+        if (!PetBattlePreloader.Instance.TryStartMatch(payload, out var bridge, out var resultTask) ||
+            bridge == null || resultTask == null)
+        {
+            System.Windows.MessageBox.Show(
+                "Không khởi động được PetBattle.exe.",
+                "Đấu trường HSK",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Warning);
+            return;
+        }
+
+        var arenaVm = new PetBattleArenaViewModel(bridge);
+        CurrentViewModel = arenaVm;
+        ActiveViewName = "GameMap";
+        CurrentTopicTitle = $"Đấu trường 3D • {level}";
+
+        var result = await resultTask;
+        if (result.Completed && !result.Aborted && result.ScoreEligible && result.TotalAnswered > 0)
+        {
+            var quizResult = new QuizResult
+            {
+                Mode = mode,
+                Level = level,
+                TotalQuestions = result.TotalAnswered,
+                CorrectCount = result.CorrectCount,
+                Duration = TimeSpan.FromSeconds(Math.Max(1, result.DurationSeconds)),
+                CompletedAt = DateTime.Now
+            };
+            await _databaseService.SaveQuizResultAsync(quizResult, CurrentUser?.Id ?? 0);
+            if (_studyEvents != null)
+                await _studyEvents.RecordAsync("Quiz", result.CorrectCount, result.TotalAnswered);
+        }
+
+        if (ReferenceEquals(CurrentViewModel, arenaVm))
+            NavigateToGameMap();
     }
 
     public void StartHskQuiz(string level, string mode)
