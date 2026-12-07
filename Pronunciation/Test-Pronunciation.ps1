@@ -3,7 +3,8 @@ param(
     [string] $Python,
     [string] $Cases = (Join-Path $PSScriptRoot 'evaluation-cases.json'),
     [string] $RuntimeRoot = (Join-Path $env:LOCALAPPDATA 'QuizApp/Pronunciation'),
-    [switch] $RequireAll
+    [switch] $RequireAll,
+    [switch] $SentenceMode
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,6 +53,7 @@ try {
             $result = Invoke-Worker @{
                 wav_path = $temp; original_wav_path = $wav; prepared = $true
                 trim_start_seconds = $prep.trim_start_seconds; rumble_dominant = $prep.rumble_dominant
+                sentence_mode = [bool]($SentenceMode -or $case.sentence_mode)
                 hanzi = $case.hanzi; pinyin = $case.pinyin; transcripts = @($case.transcripts | Where-Object { $_ })
             }
         }
@@ -70,7 +72,10 @@ try {
         }
         $results += [pscustomobject]@{
             Case = $case.id; Expected = $case.expected; Status = $result.status
-            Outcome = ($result.syllables.outcome -join ','); Score = $result.total_score; Passed = [bool]$ok
+            Score = $result.total_score; Estimate = $result.estimated_score
+            Range = if ($null -ne $result.score_lower) { "$($result.score_lower)-$($result.score_upper)" }
+            Deduction = $result.extra_penalty; Passed = [bool]$ok
+            Outcome = ($result.syllables.outcome -join ',')
         }
     }
 

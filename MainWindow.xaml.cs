@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     {
         base.OnSourceInitialized(e);
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
-        PetBattlePreloader.Instance.WarmUp(hwnd);
+        PetBattlePreloader.Instance.Initialize(hwnd);
     }
 
     protected override void OnClosed(EventArgs e)

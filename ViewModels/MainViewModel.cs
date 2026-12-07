@@ -397,14 +397,14 @@ public partial class MainViewModel : ViewModelBase
 
         void OpenGuided(LessonRow row, bool review = false)
         {
-            if (row.IsFamilyLesson)
+            if (row.UsesChapters)
             {
                 ActiveViewName = "Lessons";
                 CurrentTopicTitle = row.Title;
-                var next = loadedLessons.FirstOrDefault(lesson => lesson.Number == row.Number + 1 && lesson.IsFamilyLesson);
+                var next = loadedLessons.FirstOrDefault(lesson => lesson.Number == row.Number + 1 && lesson.UsesChapters);
                 CurrentViewModel = new FamilyLessonViewModel(row, CurrentUser?.Id, _hskService,
                     () => NavigateToLessons(level, row.Number), () => OpenVocabulary(row), review, _studyEvents,
-                    next is null ? null : () => NavigateToLessons(level, next.Number, openSelected: true)) { ProgressSaved = RefreshDue };
+                    next is null ? null : () => NavigateToLessons(level, next.Number, openSelected: true), RefreshDue);
                 return;
             }
 
@@ -614,7 +614,8 @@ public partial class MainViewModel : ViewModelBase
 
     private void NavigateToGameMap()
     {
-        var arena = new GameMapViewModel(StartArenaBattle, NavigateToDashboard, CurrentUser, _selectedArenaPet)
+        var arena = new GameMapViewModel(StartArenaBattle, NavigateToDashboard, CurrentUser, _selectedArenaPet,
+            _hskService.GetStudyLessonsAsync)
         {
             ProgressStore = _studyEvents
         };
@@ -624,33 +625,63 @@ public partial class MainViewModel : ViewModelBase
         CurrentTopicTitle = "Đấu trường HSK • Mộc Ngữ";
     }
 
-    public void StartArenaBattle(string level, string mode, string selectedPet)
+    public void StartArenaBattle(ArenaSetup setup)
     {
-        _selectedArenaPet = selectedPet;
-        _ = StartArenaBattleAsync(level, mode, selectedPet);
+        _selectedArenaPet = setup.Pet;
+        _ = StartArenaBattleAsync(setup);
     }
 
-    private async Task StartArenaBattleAsync(string level, string mode, string selectedPet)
+    private bool _startingArenaBattle;
+
+    private async Task StartArenaBattleAsync(ArenaSetup setup)
     {
+        if (_startingArenaBattle) return;
+        _startingArenaBattle = true;
+        try { await RunArenaBattleAsync(setup); }
+        finally { _startingArenaBattle = false; }
+    }
+
+    private async Task RunArenaBattleAsync(ArenaSetup setup)
+    {
+        string level = setup.Level;
+        string mode = setup.Mode;
         string? exePath = PetBattleBridge.FindPetBattleExecutable();
         if (exePath == null)
         {
             System.Windows.MessageBox.Show(
-                "Chưa tìm thấy bản build Unity PetBattle.exe.\nHãy mở project Unity tại D:\\Others\\pet battle và chạy menu Tools → Pet Battle → Setup Scene & Build Windows.",
+                "Thiếu bản build Pet Battle trong thư mục Game. Cần có PetBattle.exe, UnityPlayer.dll và thư mục PetBattle_Data.",
                 "Thiếu bản build Pet Battle 3D",
                 System.Windows.MessageBoxButton.OK,
                 System.Windows.MessageBoxImage.Information);
             return;
         }
 
-        var (questions, _, completed) = await _hskService.GetNextQuizBatchAsync(level, 20, mode);
-        if (completed || questions.Count == 0)
-            questions = await _hskService.GenerateReviewQuizForLearnedWordsAsync(level, 20, mode);
+        var source = CurrentViewModel;
+        var user = CurrentUser;
+        var hsk = _hskService;
+        List<Question> questions;
+        string?[] audioPaths = [];
+        if (setup.Lesson is { } lesson)
+        {
+            var round = PetBattleLessonQuestions.Create(lesson, mode);
+            questions = round.Select(item => item.Question).ToList();
+            audioPaths = round.Select(item => item.Audio).ToArray();
+        }
+        else
+        {
+            var (batch, _, completed) = await hsk.GetNextQuizBatchAsync(level, 20, mode);
+            questions = completed || batch.Count == 0
+                ? await hsk.GenerateReviewQuizForLearnedWordsAsync(level, 20, mode)
+                : batch;
+        }
+
+        if (!ReferenceEquals(CurrentViewModel, source) || !ReferenceEquals(CurrentUser, user)) return;
 
         if (questions.Count == 0)
         {
             System.Windows.MessageBox.Show(
-                $"Chưa có câu hỏi cho {level} ({mode}).",
+                mode == "ListeningToMeaning" ? "Bài này chưa có đủ từ và âm thanh để tạo câu hỏi nghe."
+                    : $"Chưa có đủ từ để tạo câu hỏi cho {setup.Lesson?.Title ?? level}.",
                 "Đấu trường HSK",
                 System.Windows.MessageBoxButton.OK,
                 System.Windows.MessageBoxImage.Warning);
@@ -658,9 +689,20 @@ public partial class MainViewModel : ViewModelBase
         }
 
         string playerName = CurrentUser?.FullName ?? "Người học";
-        var payload = PetBattleBridge.BuildPayload(playerName, level, mode, selectedPet, questions);
+        var payload = PetBattleBridge.BuildPayload(playerName, level, mode, setup.Pet, questions) with
+        {
+            LessonTitle = setup.Lesson?.Title ?? "",
+            QuestionSeconds = setup.Seconds,
+            IsPractice = setup.Practice,
+            ReduceEffects = setup.ReduceEffects
+        };
+        for (int index = 0; index < audioPaths.Length; index++)
+        {
+            if (audioPaths[index] != null)
+                payload.Questions[index] = payload.Questions[index] with { HasAudio = true };
+        }
 
-        if (!PetBattlePreloader.Instance.TryStartMatch(payload, out var bridge, out var resultTask) ||
+        if (!PetBattlePreloader.Instance.TryStartMatch(payload, out var bridge, out var resultTask, audioPaths) ||
             bridge == null || resultTask == null)
         {
             System.Windows.MessageBox.Show(
@@ -677,24 +719,36 @@ public partial class MainViewModel : ViewModelBase
         CurrentTopicTitle = $"Đấu trường 3D • {level}";
 
         var result = await resultTask;
-        if (result.Completed && !result.Aborted && result.ScoreEligible && result.TotalAnswered > 0)
+        if (!setup.Practice && result.Completed && !result.Aborted && result.ScoreEligible && result.TotalAnswered > 0
+            && result.TotalAnswered <= payload.Questions.Length && result.CorrectCount >= 0
+            && result.CorrectCount <= result.TotalAnswered)
         {
             var quizResult = new QuizResult
             {
                 Mode = mode,
                 Level = level,
+                ArenaMatchId = Guid.ParseExact(payload.MatchId, "N"),
                 TotalQuestions = result.TotalAnswered,
                 CorrectCount = result.CorrectCount,
                 Duration = TimeSpan.FromSeconds(Math.Max(1, result.DurationSeconds)),
                 CompletedAt = DateTime.Now
             };
-            await _databaseService.SaveQuizResultAsync(quizResult, CurrentUser?.Id ?? 0);
-            if (_studyEvents != null)
-                await _studyEvents.RecordAsync("Quiz", result.CorrectCount, result.TotalAnswered);
+            await _databaseService.SaveQuizResultAsync(quizResult, user?.Id ?? 0);
+
         }
 
         if (ReferenceEquals(CurrentViewModel, arenaVm))
+        {
             NavigateToGameMap();
+            if (result.RuntimeFailed)
+            {
+                System.Windows.MessageBox.Show(
+                    "Cửa sổ 3D đã đóng trước khi trận kết thúc. Bạn có thể thử mở lại trận.",
+                    "Đấu trường HSK",
+                    System.Windows.MessageBoxButton.OK,
+                    System.Windows.MessageBoxImage.Warning);
+            }
+        }
     }
 
     public void StartHskQuiz(string level, string mode)

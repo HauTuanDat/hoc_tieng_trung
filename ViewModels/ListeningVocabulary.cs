@@ -14,6 +14,7 @@ public sealed class ListeningVocabulary : ViewModelBase
     public ListeningTerm Target { get; }
     public ListeningTerm[] Terms { get; }
     public bool Revealed { get; private set; }
+    internal bool UsedHint { get; private set; }
     public bool Answered { get; private set; }
     public bool Expanded { get; set; }
     public bool ShowHint => Revealed && !Answered;
@@ -31,6 +32,7 @@ public sealed class ListeningVocabulary : ViewModelBase
         Toggle = new RelayCommand(() =>
         {
             Revealed = !Revealed;
+            UsedHint |= Revealed;
             OnPropertyChanged(string.Empty);
             CommandManager.InvalidateRequerySuggested();
         }, () => CanHint);

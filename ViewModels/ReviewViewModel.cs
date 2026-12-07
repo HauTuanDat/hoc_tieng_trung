@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using QuizApp.Models;
 using QuizApp.Services;
 
 namespace QuizApp.ViewModels;
@@ -53,15 +54,17 @@ public sealed class ReviewViewModel : ViewModelBase
             if (_user is not > 0) { Status = "Đăng nhập để xem tiến độ ôn tập."; return; }
             var lessons = await _service.GetStudyLessonsAsync(Level);
             var today = DateOnly.FromDateTime(DateTime.Today);
+            bool usesChapters = FamilyLessonContent.UsesChapters(Level);
+            ChineseVocabulary[] recallPool = usesChapters ? lessons.SelectMany(lesson => lesson.Words).ToArray() : [];
             for (int i = 0; i < lessons.Length; i++)
             {
                 var lesson = lessons[i];
-                var row = new LessonRow(i + 1, lesson.Title, lesson.Words, 0);
+                var row = new LessonRow(i + 1, lesson.Title, lesson.Words, 0) { UsesChapters = usesChapters, RecallPool = recallPool };
                 string path = GuidedLessonSession.PathFor(_user.Value, row.Words);
                 List<SectionLink> actions = [];
-                if (FamilyLessonContent.Matches(Level, row.Title, row.Words))
+                if (row.UsesChapters)
                 {
-                    var saved = FamilyLessonSession.Load(FamilyLessonSession.PathFor(_user.Value, row.Words), path, row.Words.Length, today);
+                    var saved = FamilyLessonSession.Load(FamilyLessonSession.PathFor(_user.Value, row.Words), path, row.Words, today);
                     int due = saved.ReviewsDue(today);
                     if (due > 0) actions.Add(new($"Ôn hôm nay · {due}", new RelayCommand(() => _family(row, null))));
                     var weak = saved.Words.Select((w, n) => (w, n)).Where(x => x.w.Attempts > 0 && !x.w.Remembered)

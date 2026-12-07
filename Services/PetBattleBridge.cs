@@ -12,7 +12,8 @@ public sealed record ArenaQuestionPayload(
     string Explanation,
     string QuestionText,
     string[] Options,
-    int CorrectIndex);
+    int CorrectIndex,
+    bool HasAudio = false);
 
 public sealed record ArenaMatchPayload(
     string MatchId,
@@ -21,7 +22,11 @@ public sealed record ArenaMatchPayload(
     string Mode,
     string PlayerPet,
     string BotPet,
-    ArenaQuestionPayload[] Questions);
+    ArenaQuestionPayload[] Questions,
+    string LessonTitle = "",
+    int QuestionSeconds = 60,
+    bool IsPractice = false,
+    bool ReduceEffects = false);
 
 public sealed record ArenaMatchResult(
     bool Completed,
@@ -30,7 +35,8 @@ public sealed record ArenaMatchResult(
     int TotalAnswered,
     int DurationSeconds,
     bool PlayerWon,
-    bool ScoreEligible = true);
+    bool ScoreEligible = true,
+    bool RuntimeFailed = false);
 
 /// <summary>
 /// Local HTTP bridge between Moc Ngu (WPF) and the Pet Battle Unity runtime.
@@ -47,6 +53,7 @@ public sealed class PetBattleBridge : IDisposable
     private readonly HttpListener _listener;
     private readonly CancellationTokenSource _cts = new();
     private readonly object _sync = new();
+    private readonly string?[] _audioPaths;
     private byte[]? _matchJsonBytes;
     private TaskCompletionSource<ArenaMatchResult> _resultTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -56,9 +63,10 @@ public sealed class PetBattleBridge : IDisposable
         get { lock (_sync) return _resultTcs.Task; }
     }
 
-    public PetBattleBridge(ArenaMatchPayload? initialPayload = null)
+    public PetBattleBridge(ArenaMatchPayload? initialPayload = null, IReadOnlyList<string?>? audioPaths = null)
     {
         Port = FindFreePort();
+        _audioPaths = audioPaths?.ToArray() ?? [];
         if (initialPayload != null)
             _matchJsonBytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(initialPayload, JsonOptions));
 
@@ -131,19 +139,23 @@ public sealed class PetBattleBridge : IDisposable
         string[] candidates =
         [
             Path.Combine(AppContext.BaseDirectory, "Game", "PetBattle.exe"),
-            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Game", "PetBattle.exe")),
-            @"D:\Others\hoc_tieng_trung\Game\PetBattle.exe",
-            @"D:\Others\pet battle\Build\PetBattle.exe"
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Game", "PetBattle.exe"))
         ];
-        return candidates.FirstOrDefault(File.Exists);
+        return candidates.FirstOrDefault(exe =>
+        {
+            string directory = Path.GetDirectoryName(exe)!;
+            return File.Exists(exe)
+                && File.Exists(Path.Combine(directory, "UnityPlayer.dll"))
+                && File.Exists(Path.Combine(directory, "PetBattle_Data", "globalgamemanagers"));
+        });
     }
 
-    public void CancelIfPending()
+    public void CancelIfPending(bool runtimeFailed = false)
     {
         lock (_sync)
         {
             _matchJsonBytes = null;
-            _resultTcs.TrySetResult(new ArenaMatchResult(false, true, 0, 0, 0, false));
+            _resultTcs.TrySetResult(new ArenaMatchResult(false, true, 0, 0, 0, false, RuntimeFailed: runtimeFailed));
         }
     }
 
@@ -186,6 +198,34 @@ public sealed class PetBattleBridge : IDisposable
                 ctx.Response.ContentType = "application/json; charset=utf-8";
                 ctx.Response.ContentLength64 = bytes.Length;
                 await ctx.Response.OutputStream.WriteAsync(bytes);
+                ctx.Response.Close();
+                return;
+            }
+
+            if (ctx.Request.HttpMethod == "GET" && path.StartsWith("/audio/", StringComparison.Ordinal))
+            {
+                lock (_sync)
+                {
+                    if (_matchJsonBytes == null)
+                    {
+                        ctx.Response.StatusCode = 404;
+                        ctx.Response.Close();
+                        return;
+                    }
+                }
+
+                if (!int.TryParse(path.AsSpan(7), out int index) || (uint)index >= (uint)_audioPaths.Length ||
+                    _audioPaths[index] is not { } file || !File.Exists(file))
+                {
+                    ctx.Response.StatusCode = 404;
+                    ctx.Response.Close();
+                    return;
+                }
+
+                byte[] sample = await File.ReadAllBytesAsync(file, _cts.Token);
+                ctx.Response.ContentType = "audio/wav";
+                ctx.Response.ContentLength64 = sample.Length;
+                await ctx.Response.OutputStream.WriteAsync(sample, _cts.Token);
                 ctx.Response.Close();
                 return;
             }

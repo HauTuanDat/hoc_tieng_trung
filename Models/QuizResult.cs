@@ -20,6 +20,7 @@ public class QuizResult
     public DateTime CompletedAt { get; set; } = DateTime.Now;
 
     public string Level { get; set; } = "HSK 1";
+    public Guid? ArenaMatchId { get; init; }
     public string Mode { get; set; } = "MeaningToHanzi";
     public List<int> WordIds { get; set; } = new();
 

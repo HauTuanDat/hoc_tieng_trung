@@ -237,6 +237,7 @@ public class StatisticsViewModel : ViewModelBase
                 {
                     "Vocabulary" => "Ôn từ vựng",
                     "Listening" => "Luyện nghe",
+                    LearningProgressStore.ListeningWithHint => "Luyện nghe có gợi ý",
                     "Typing" => "Luyện gõ",
                     "Sentence" => "Ngữ pháp",
                     "Reading" => "Đọc hiểu",
@@ -463,7 +464,7 @@ public class StatisticsViewModel : ViewModelBase
             return (skill.Name, skill.Hex, skill.SoftHex, Percent: percent, Count: entries.Length);
         }).ToArray();
 
-        var measured = _entries.Where(entry => entry.Total > 0).ToArray();
+        var measured = _entries.Where(entry => entry.Total > 0 && entry.Skill != LearningProgressStore.ListeningWithHint).ToArray();
         OverallSkillPercent = measured.Length == 0 ? -1 :
             (int)Math.Round(100.0 * measured.Sum(entry => entry.Correct) / measured.Sum(entry => entry.Total));
 

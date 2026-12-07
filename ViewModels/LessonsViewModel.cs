@@ -14,9 +14,10 @@ public sealed record LessonRow(int Number, string Title, ChineseVocabulary[] Wor
     public bool GuidedComplete { get; init; }
     public bool GuidedStarted { get; init; }
     public int GuidedSeen { get; init; }
-    public bool IsFamilyLesson { get; init; }
+    public bool UsesChapters { get; init; }
+    internal IReadOnlyList<ChineseVocabulary> RecallPool { get; init; } = [];
     public int ReviewsDue { get; init; }
-    public string Status => GuidedComplete ? IsFamilyLesson ? "Đã học hết các chặng" : "Đã qua bài tổng hợp"
+    public string Status => GuidedComplete ? UsesChapters ? "Đã học hết các chặng" : "Đã qua bài tổng hợp"
         : GuidedStarted ? "Đang học" : Practiced == Words.Length ? "Đã luyện từ vựng" : Practiced > 0 ? "Đang học" : "Chưa học";
     public string Progress => $"{Math.Max(Practiced, GuidedSeen)}/{Words.Length} từ • {Status}";
 }
@@ -87,7 +88,9 @@ public sealed class LessonsViewModel : ViewModelBase
         {
             var lessons = await service.GetStudyLessonsAsync(Level);
             var today = DateOnly.FromDateTime(DateTime.Today);
-            Lessons = lessons.Select((lesson, index) => BuildRow(lesson, index + 1, userId, today)).ToArray();
+            bool usesChapters = FamilyLessonContent.UsesChapters(Level);
+            ChineseVocabulary[] recallPool = usesChapters ? lessons.SelectMany(lesson => lesson.Words).ToArray() : [];
+            Lessons = lessons.Select((lesson, index) => BuildRow(lesson, index + 1, userId, today, usesChapters, recallPool)).ToArray();
             Selected = Lessons.FirstOrDefault(row => row.Number == selectedLesson)
                 ?? Lessons.FirstOrDefault(row => !row.GuidedComplete) ?? Lessons.FirstOrDefault();
             Status = Lessons.Count == 0 ? "Cấp độ này chưa có bài học." : "";
@@ -104,18 +107,20 @@ public sealed class LessonsViewModel : ViewModelBase
         CommandManager.InvalidateRequerySuggested();
     }
 
-    private LessonRow BuildRow(VocabularyLesson lesson, int number, int? userId, DateOnly today)
+    private static LessonRow BuildRow(VocabularyLesson lesson, int number, int? userId, DateOnly today,
+        bool usesChapters, ChineseVocabulary[] recallPool)
     {
         var row = new LessonRow(number, lesson.Title, lesson.Words, lesson.Words.Count(VocabStudyViewModel.HasPracticed))
         {
-            IsFamilyLesson = FamilyLessonContent.Matches(Level, lesson.Title, lesson.Words)
+            UsesChapters = usesChapters,
+            RecallPool = recallPool
         };
         if (userId is not > 0) return row;
 
         string path = GuidedLessonSession.PathFor(userId.Value, lesson.Words);
-        if (row.IsFamilyLesson)
+        if (row.UsesChapters)
         {
-            var session = FamilyLessonSession.Load(FamilyLessonSession.PathFor(userId.Value, lesson.Words), path, lesson.Words.Length, today);
+            var session = FamilyLessonSession.Load(FamilyLessonSession.PathFor(userId.Value, lesson.Words), path, lesson.Words, today);
             return row with
             {
                 GuidedComplete = session.Finished,

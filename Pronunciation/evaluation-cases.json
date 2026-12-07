@@ -141,6 +141,7 @@
   },
   {
     "id": "sentence-correct-1",
+    "sentence_mode": true,
     "hanzi": "我是学生",
     "pinyin": "wǒ shì xué sheng",
     "read": "我是学生",
@@ -148,6 +149,7 @@
   },
   {
     "id": "sentence-correct-2",
+    "sentence_mode": true,
     "hanzi": "我是学生",
     "pinyin": "wǒ shì xué sheng",
     "read": "我是学生",
@@ -155,6 +157,7 @@
   },
   {
     "id": "sentence-missing",
+    "sentence_mode": true,
     "hanzi": "我是学生",
     "pinyin": "wǒ shì xué sheng",
     "read": "我学生",
@@ -163,6 +166,7 @@
   },
   {
     "id": "sentence-extra",
+    "sentence_mode": true,
     "hanzi": "我是学生",
     "pinyin": "wǒ shì xué sheng",
     "read": "我我是学生",

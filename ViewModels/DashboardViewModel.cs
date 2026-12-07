@@ -233,21 +233,22 @@ public class DashboardViewModel : StandingsViewModel
             {
                 var unit = units[i];
                 string path = GuidedLessonSession.PathFor(CurrentUser.Id, unit.Words);
-                bool family = FamilyLessonContent.Matches(level, unit.Title, unit.Words);
-                string file = family ? FamilyLessonSession.PathFor(CurrentUser.Id, unit.Words) : path;
+                bool usesChapters = FamilyLessonContent.UsesChapters(level);
+                string? chapterPath = usesChapters ? FamilyLessonSession.PathFor(CurrentUser.Id, unit.Words) : null;
+                string file = System.IO.File.Exists(chapterPath) ? chapterPath! : path;
                 if (!System.IO.File.Exists(file)) continue;
                 var changed = System.IO.File.GetLastWriteTimeUtc(file);
                 if (changed <= last) continue;
-                if (family)
+                if (usesChapters)
                 {
-                    var saved = FamilyLessonSession.Load(file, path, unit.Words.Length, DateOnly.FromDateTime(DateTime.Today));
+                    var saved = FamilyLessonSession.Load(chapterPath, path, unit.Words, DateOnly.FromDateTime(DateTime.Today));
                     if (!saved.Started || saved.Finished) continue;
                     string step = saved.CurrentCard().Exercise switch
                     {
                         FamilyExercise.Learn => "Học từ mới", FamilyExercise.Recall => "Nhớ nghĩa",
                         FamilyExercise.Speak => "Luyện nói", _ => "Tổng kết"
                     };
-                    _step = $"Chặng {saved.Chapter + 1}/{FamilyLessonContent.ChapterCount} · {step}";
+                    _step = $"Chặng {saved.Chapter + 1}/{saved.ChapterCount} · {step}";
                 }
                 else
                 {

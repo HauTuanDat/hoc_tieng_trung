@@ -61,11 +61,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="ChapterDot" TargetType="Ellipse">
-            <Setter Property="Width" Value="13" />
-            <Setter Property="Height" Value="13" />
-            <Setter Property="Fill" Value="#DCC7B5" />
-        </Style>
         <Style x:Key="LessonAction" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
             <Setter Property="Margin" Value="0,0,8,6" />
         </Style>
@@ -155,25 +150,27 @@
                         <Border Background="#F5E1CC" CornerRadius="20" Padding="16,5">
                             <TextBlock Text="{Binding Section}" Foreground="#36261E" FontFamily="Georgia" FontSize="16" />
                         </Border>
-                        <Grid Width="86" Margin="14,0" VerticalAlignment="Center">
-                            <Border Height="2" Background="#DCC7B5" />
-                            <Ellipse Style="{StaticResource ChapterDot}" Fill="#136447" HorizontalAlignment="Left" />
-                            <Ellipse>
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse" BasedOn="{StaticResource ChapterDot}">
-                                        <Setter Property="Fill" Value="#136447" />
-                                        <Style.Triggers><DataTrigger Binding="{Binding ChapterNumber}" Value="1"><Setter Property="Fill" Value="#DCC7B5" /></DataTrigger></Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <Ellipse HorizontalAlignment="Right">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse" BasedOn="{StaticResource ChapterDot}">
-                                        <Style.Triggers><DataTrigger Binding="{Binding ChapterNumber}" Value="3"><Setter Property="Fill" Value="#136447" /></DataTrigger></Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                        </Grid>
+                        <ItemsControl ItemsSource="{Binding ChapterSteps}" Margin="14,0" VerticalAlignment="Center" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Ellipse Width="13" Height="13" Margin="0,0,8,0">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="#DCC7B5" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding}" Value="True">
+                                                        <Setter Property="Fill" Value="#136447" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </WrapPanel>
                 </StackPanel>
             </DockPanel>
@@ -240,7 +237,8 @@
                                     ToolTip="{Binding ReferenceCredit}"
                                     Visibility="{Binding HasReferenceAudio, Converter={StaticResource BoolToVisibility}}" />
                         </WrapPanel>
-                        <Border Background="#EDF4E9" CornerRadius="10" Padding="14">
+                        <Border Background="#EDF4E9" CornerRadius="10" Padding="14"
+                                Visibility="{Binding HasExample, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel>
                                 <TextBlock Text="{Binding Word.ExampleHanzi}" Style="{StaticResource LessonText}" FontSize="22" />
                                 <TextBlock Text="{Binding Word.ExamplePinyin}" Style="{StaticResource LessonText}" Margin="0,4" />
@@ -251,6 +249,9 @@
                         </Border>
                     </StackPanel>
                     <StackPanel Margin="0,12,0,0" Visibility="{Binding IsRecall, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Lượt luyện này giữ nguyên điểm và tiến độ của câu trả lời đã chấm."
+                                   Style="{StaticResource LessonText}" Margin="0,0,0,8"
+                                   Visibility="{Binding IsRecallPractice, Converter={StaticResource BoolToVisibility}}" />
                         <WrapPanel Visibility="{Binding IsListening, Converter={StaticResource BoolToVisibility}}">
                             <Button Command="{Binding PlayCommand}" Style="{StaticResource Pill}">
                                 <TextBlock><Run FontFamily="Segoe MDL2 Assets" Text="&#xE767;" />  Nghe câu hỏi</TextBlock>
@@ -362,8 +363,12 @@
                             <TextBlock Text="{Binding SamplePlaybackStatus}" Style="{StaticResource LessonText}" />
                             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource LessonText}" />
                             <TextBlock Text="{Binding PronunciationStatus}" Style="{StaticResource LessonText}" Margin="0,4" />
-                            <TextBlock Text="{Binding PronunciationSummary.Value}" Style="{StaticResource LessonText}" FontWeight="Bold"
-                                       Visibility="{Binding PronunciationSummary.Value, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}" />
+                            <StackPanel Visibility="{Binding PronunciationSummary.Value, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
+                                <TextBlock Text="{Binding PronunciationSummary.Title}" Style="{StaticResource LessonText}" />
+                                <TextBlock Text="{Binding PronunciationSummary.Value}" Style="{StaticResource LessonText}" FontWeight="Bold" />
+                                <TextBlock Text="{Binding PronunciationSummary.Coverage}" Style="{StaticResource LessonText}"
+                                           Visibility="{Binding PronunciationSummary.Coverage, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}" />
+                            </StackPanel>
                             <Border Background="#EDF4E9" CornerRadius="10" Padding="12" Margin="0,6,0,0"
                                     Visibility="{Binding PrioritySyllable.Feedback, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
                                 <StackPanel DataContext="{Binding PrioritySyllable}">
@@ -385,7 +390,7 @@
                     <TextBlock Text="{Binding StorageStatus}" Foreground="#97352C" TextWrapping="Wrap"
                                Visibility="{Binding StorageStatus, Converter={StaticResource StringToVisibility}}" />
                     <WrapPanel Margin="0,12,0,0" HorizontalAlignment="Center">
-                        <Button Content="Thử lại" Command="{Binding RetryAnswerCommand}" Style="{StaticResource Pill}"
+                        <Button Content="Luyện lại" Command="{Binding RetryAnswerCommand}" Style="{StaticResource Pill}"
                                 Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}" />
                         <Button Content="↻   Nghe lại" Command="{Binding PlayCommand}" Style="{StaticResource Pill}"
                                 MinWidth="162" MinHeight="46" Foreground="#16563D" BorderBrush="#658264"

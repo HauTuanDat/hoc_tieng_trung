@@ -452,6 +452,14 @@
                         </Grid>
 
                         <!-- 3 Gradient Mode Cards -->
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button Content="Đấu theo bài học" Command="{Binding OpenModeModalCommand}"
+                                    CommandParameter="lesson" Style="{DynamicResource OutlineButton}" Margin="0,0,8,6"/>
+                            <Button Content="Nghe và chọn nghĩa" Command="{Binding OpenModeModalCommand}"
+                                    CommandParameter="listening" Style="{DynamicResource OutlineButton}" Margin="0,0,8,6"/>
+                            <Button Content="HSK 1 · Món ăn và đồ uống" Command="{Binding OpenModeModalCommand}"
+                                    CommandParameter="food" Style="{DynamicResource OutlineButton}" Margin="0,0,0,6"/>
+                        </WrapPanel>
                         <UniformGrid Columns="3" Margin="-7,0,-7,18">
 
                             <!-- Mode 1: Nhận diện chữ Hán (Blue) -->
@@ -822,6 +830,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Effect="{StaticResource ArenaHeroShadow}">
+                <ScrollViewer MaxHeight="610" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <Grid Margin="0,0,0,14">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -859,8 +868,8 @@
                         <TextBlock Text="{Binding SelectedMode.Description}" FontSize="13.5" Foreground="#4A6282" TextWrapping="Wrap" LineHeight="20" />
                     </Border>
 
-                    <TextBlock Text="Chọn cấp độ thi đấu HSK:" FontSize="13.5" FontWeight="Bold" Foreground="#173258" Margin="0,0,0,10" />
-                    <ItemsControl ItemsSource="{Binding AvailableHskLevels}" Margin="0,0,0,20">
+                    <TextBlock Text="Cấp độ HSK" FontSize="13.5" FontWeight="Bold" Foreground="#173258" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding AvailableHskLevels}" IsEnabled="{Binding CanChangeLevel}" Margin="0,0,0,10">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="3" />
@@ -904,7 +913,19 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                    <TextBlock Text="Bài học" FontSize="13.5" FontWeight="Bold" Foreground="#173258" Margin="0,0,0,6" />
+                    <ComboBox ItemsSource="{Binding LessonOptions}" SelectedItem="{Binding SelectedLesson}"
+                              DisplayMemberPath="Title" MinHeight="32" AutomationProperties.Name="Bài học"/>
+                    <TextBlock Text="{Binding LessonStatus}" TextWrapping="Wrap" Foreground="#607696" Margin="0,4,0,8"/>
+                    <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
+                        <CheckBox Content="Luyện tập (không cộng điểm)" IsChecked="{Binding IsPractice}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox ItemsSource="{Binding TimeOptions}" SelectedItem="{Binding QuestionSeconds}"
+                                  IsEnabled="{Binding IsPractice}" Width="64" AutomationProperties.Name="Số giây mỗi câu"/>
+                        <TextBlock Text="giây / câu" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                    </WrapPanel>
+                    <CheckBox Content="Giảm chuyển động và hiệu ứng" IsChecked="{Binding ReduceEffects}" Margin="0,0,0,12"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <TextBlock Text="Cấp độ: " FontSize="13" Foreground="#607696" VerticalAlignment="Center" />
                         <Border Background="#EBF4FF" CornerRadius="8" Padding="10,4" Margin="4,0,14,0">
                             <TextBlock Text="{Binding SelectedMatchLevel}" FontSize="13" FontWeight="ExtraBold" Foreground="#1D7BE5" />
@@ -936,6 +957,8 @@
                         </Button.Template>
                     </Button>
                 </StackPanel>
+                </ScrollViewer>
+
             </Border>
         </Border>
 

@@ -13,6 +13,6 @@ public class PetBattleArenaViewModel : ViewModelBase
 
     public void Deactivate()
     {
-        _bridge.CancelIfPending();
+        PetBattlePreloader.Instance.EndMatch(_bridge);
     }
 }

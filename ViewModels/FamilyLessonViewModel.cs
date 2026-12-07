@@ -16,11 +16,13 @@ public sealed class FamilyLessonViewModel : ViewModelBase
     private enum LessonMode { Learn, Review, DeferredSpeech }
 
     private readonly ChineseVocabulary[] _words;
+    private readonly IReadOnlyList<ChineseVocabulary> _recallPool;
     private readonly FamilyLessonSession _session;
     private readonly string? _path;
     private readonly string? _lessonKey;
     private readonly IHskService _hsk;
     private readonly LearningProgressStore? _studyEvents;
+    private readonly Action? _progressSaved;
     private readonly ChineseAudioService _audio = ChineseAudioService.Instance;
     private readonly HashSet<int> _deferredThisVisit = [];
     private LessonMode _mode;
@@ -36,16 +38,18 @@ public sealed class FamilyLessonViewModel : ViewModelBase
     private int _audioRequest;
 
     internal FamilyLessonViewModel(LessonRow lesson, int? userId, IHskService hsk, Action back, Action browse, bool review,
-        LearningProgressStore? studyEvents = null, Action? nextLesson = null)
+        LearningProgressStore? studyEvents = null, Action? nextLesson = null, Action? progressSaved = null)
     {
         Title = lesson.Title;
         _hsk = hsk;
         _words = lesson.Words;
+        _recallPool = lesson.RecallPool;
         _studyEvents = studyEvents;
+        _progressSaved = progressSaved;
         string? legacy = userId is > 0 ? GuidedLessonSession.PathFor(userId.Value, lesson.Words) : null;
         _path = userId is > 0 ? FamilyLessonSession.PathFor(userId.Value, lesson.Words) : null;
         _lessonKey = Path.GetFileNameWithoutExtension(legacy);
-        _session = FamilyLessonSession.Load(_path, legacy, _words.Length, Today);
+        _session = FamilyLessonSession.Load(_path, legacy, _words, Today);
         _mode = review ? LessonMode.Review : LessonMode.Learn;
 
         BackCommand = new RelayCommand(back);
@@ -53,7 +57,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         BrowseCommand = new RelayCommand(browse);
         PlayCommand = new RelayCommand(async () => await PlayAsync(), () => IsLearn || IsListening || HasAnswer);
         PlaySlowCommand = new RelayCommand(async () => await PlayAsync(ChineseAudioService.SlowRate), () => IsLearn || IsListening);
-        PlayExampleCommand = new RelayCommand(async () => await PlayAsync(example: true), () => IsLearn);
+        PlayExampleCommand = new RelayCommand(async () => await PlayAsync(example: true), () => HasExample);
         PlayReferenceCommand = new RelayCommand(PlayReference, () => HasReferenceAudio);
         ShowTextCommand = new RelayCommand(() =>
         {
@@ -75,6 +79,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         ReviewCommand = new RelayCommand(() => EnterMode(LessonMode.Review), () => HasReviewButton && Speaking?.IsBusy != true);
         PendingSpeechCommand = new RelayCommand(() => EnterMode(LessonMode.DeferredSpeech), () => IsLessonSummary && _session.HasDeferredSpeech);
         ReturnToLessonCommand = new RelayCommand(() => EnterMode(LessonMode.Learn), () => _mode != LessonMode.Learn);
+        if (_session.ImportedGuidedProgress) Save();
         OpenNextCard();
         RecordCompletion();
     }
@@ -101,16 +106,17 @@ public sealed class FamilyLessonViewModel : ViewModelBase
     public string StorageStatus => _storageStatus;
     public string ReviewLabel => $"Ôn hôm nay · {_session.ReviewsDue(Today)} mục";
     public ChineseVocabulary? Word => _card is { Index: >= 0 } card
-        ? _words[IsSpeech ? FamilyLessonContent.SpeechTarget(card.Index).WordIndex : card.Index] : null;
+        ? _words[IsSpeech ? _session.Plan.SpeechTargets[card.Index].WordIndex : card.Index] : null;
     private string[] Choices { get; set; } = [];
     public IReadOnlyList<AnswerOption> AnswerOptions => Choices.Select(text => new AnswerOption(text,
         HasAnswer && text == Word?.Meaning.Trim(), _answer is { Correct: false, Skipped: false } && text == _answer.Selected)).ToArray();
     public bool HasAnswer => IsRecall && _answer is not null;
+    public bool IsRecallPractice => IsRecall && _retryingAnswer;
     public bool AnswerIsCorrect => _answer?.Correct == true;
     public bool AnswerIsWrong => _answer is { Correct: false, Skipped: false };
-    public string AnswerRibbon => AnswerIsCorrect ? "Chọn đúng" : AnswerIsWrong ? "Chọn sai" : "Ôn lại";
+    public string AnswerRibbon => IsRecallPractice ? "Luyện lại" : AnswerIsCorrect ? "Chọn đúng" : AnswerIsWrong ? "Chọn sai" : "Ôn lại";
     public string AnswerSymbol => AnswerIsCorrect ? "✓" : AnswerIsWrong ? "×" : "↻";
-    public int ChapterNumber => Math.Min(_session.Chapter + 1, FamilyLessonContent.ChapterCount);
+    public bool[] ChapterSteps => _session.Plan.Chapters.Select((_, index) => index <= _session.Chapter).ToArray();
     public string AnswerHeading => _answer switch
     {
         { Skipped: true } => "Mình ôn lại từ này nhé",
@@ -120,6 +126,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
     public string AnswerDetails => Word is { } word ? $"{word.Word} · {word.Pinyin} · {word.Meaning}" : "";
     public VocabularyIllustration? Illustration { get; private set; }
     public bool HasIllustration => Illustration is not null;
+    public bool HasExample => IsLearn && !string.IsNullOrWhiteSpace(Word?.ExampleHanzi);
     public bool HasReferenceAudio => IsLearn && FamilyLessonContent.ReferenceAudio(Word) is not null;
     public string ReferenceCredit => Word?.Hsk30OrderNumber == 8
         ? "Yue Tan · Dự án Shtooka · CC BY-SA 3.0 US"
@@ -132,15 +139,17 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         LessonMode.Review => $"Ôn hôm nay · Còn {_session.ReviewsDue(Today)} mục",
         LessonMode.DeferredSpeech => "Luyện nói còn lại",
         _ when IsLessonSummary => "Kết quả bài học",
-        _ => $"Chặng {_session.Chapter + 1}/{FamilyLessonContent.ChapterCount}"
+        _ => $"Chặng {_session.Chapter + 1}/{_session.ChapterCount}"
     };
 
     public string Prompt => _card?.Exercise switch
     {
         FamilyExercise.Learn => "Học từ mới",
+        FamilyExercise.Recall when IsRecallPractice && IsListening => "Luyện lại · Nghe từ rồi chọn nghĩa",
+        FamilyExercise.Recall when IsRecallPractice => "Luyện lại · Nhìn chữ Hán rồi chọn nghĩa",
         FamilyExercise.Recall when IsListening => "Nghe từ rồi chọn nghĩa",
         FamilyExercise.Recall => "Nhìn chữ Hán rồi chọn nghĩa",
-        FamilyExercise.Speak when FamilyLessonContent.SpeechTarget(_card.Index).Sentence => "Đọc cả câu",
+        FamilyExercise.Speak when _session.Plan.SpeechTargets[_card.Index].Sentence => "Đọc cả câu",
         FamilyExercise.Speak => "Đọc thành tiếng",
         FamilyExercise.ChapterSummary => "Đã xong chặng này",
         FamilyExercise.LessonSummary => "Đã học hết các chặng",
@@ -150,18 +159,20 @@ public sealed class FamilyLessonViewModel : ViewModelBase
     };
 
     public string ContinueLabel => IsChapterSummary
-        ? _session.Chapter + 1 == FamilyLessonContent.ChapterCount ? "Xem kết quả bài học" : "Sang chặng tiếp theo"
+        ? _session.Chapter + 1 == _session.ChapterCount ? "Xem kết quả bài học" : "Sang chặng tiếp theo"
         : "Tiếp tục";
 
     public string SpeechSavedStatus
     {
         get
         {
-            if (_speechNeedsRetry) return "Hãy nghe mẫu và thu lại để có kết quả rõ hơn.";
+            if (_speechNeedsRetry) return SpeechRecorded
+                ? "Bản thu mới chưa đủ dữ liệu. Kết quả đã lưu trước đó vẫn được giữ."
+                : "Chưa đủ dữ liệu để lưu kết quả. Hãy nghe mẫu và thu lại.";
             if (!SpeechRecorded) return "";
             return _session.Speech[_card!.Index].NeedsPractice
-                ? "Đã luyện nói · Mục này sẽ xuất hiện lại khi đến hạn ôn."
-                : "Đã luyện nói.";
+                ? "Cần luyện lại · Đã lưu vào lịch ôn."
+                : "Đạt · Đã lưu kết quả.";
         }
     }
 
@@ -170,14 +181,19 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         get
         {
             if (!IsChapterSummary && !IsLessonSummary) return "";
-            int start = IsChapterSummary ? _session.Chapter * FamilyLessonContent.WordsPerChapter : 0;
-            int count = IsChapterSummary ? FamilyLessonContent.WordsPerChapter : _words.Length;
-            int speechStart = IsChapterSummary ? _session.Chapter * FamilyLessonContent.SpeechPerChapter : 0;
-            int speechCount = IsChapterSummary ? FamilyLessonContent.SpeechPerChapter : _session.Speech.Length;
+            var chapter = IsChapterSummary ? _session.CurrentChapter : null;
+            int start = chapter?.WordStart ?? 0;
+            int count = chapter?.WordCount ?? _words.Length;
+            int speechStart = chapter?.SpeechStart ?? 0;
+            int speechCount = chapter?.SpeechCount ?? _session.Speech.Length;
             var vocabulary = _session.Words.Skip(start).Take(count);
             int remembered = vocabulary.Count(word => word.Remembered);
-            int spoken = _session.Speech.Skip(speechStart).Take(speechCount).Count(item => item.Assessed);
-            return $"Nhớ {remembered}/{count} từ · Đã luyện nói {spoken}/{speechCount} mục";
+            var speech = _session.Speech.Skip(speechStart).Take(speechCount);
+            int passed = speech.Count(item => item.Assessed && !item.NeedsPractice);
+            int needsPractice = speech.Count(item => item.Assessed && item.NeedsPractice);
+            int unassessed = speechCount - passed - needsPractice;
+            return $"Nhớ {remembered}/{count} từ · Luyện nói đạt {passed}/{speechCount} mục"
+                + $" · Cần luyện lại {needsPractice} · Chưa chấm {unassessed}";
         }
     }
 
@@ -186,8 +202,9 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         get
         {
             if (!IsChapterSummary && !IsLessonSummary) return "";
-            int start = IsChapterSummary ? _session.Chapter * FamilyLessonContent.WordsPerChapter : 0;
-            int count = IsChapterSummary ? FamilyLessonContent.WordsPerChapter : _words.Length;
+            var chapter = IsChapterSummary ? _session.CurrentChapter : null;
+            int start = chapter?.WordStart ?? 0;
+            int count = chapter?.WordCount ?? _words.Length;
             var practice = Enumerable.Range(start, count)
                 .Where(index => !_session.Words[index].Remembered)
                 .Select(index => _words[index].Word).ToArray();
@@ -242,10 +259,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         _speechNeedsRetry = false;
         Choices = [];
         if (IsRecall && Word is { } target)
-        {
-            Choices = _answer?.Choices ?? _words.Select(item => item.Meaning.Trim()).Where(meaning => meaning.Length > 0 && meaning != target.Meaning.Trim())
-                .Distinct().OrderBy(_ => Random.Shared.Next()).Take(3).Append(target.Meaning.Trim()).OrderBy(_ => Random.Shared.Next()).ToArray();
-        }
+            Choices = _answer?.Choices ?? BuildChoices(target);
         ResetVocabulary();
         Illustration = IsLearn && Word is { } current ? VocabularyImages.Load(current) : null;
         if (IsSpeech && Word is { } speechWord)
@@ -253,7 +267,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
             int index = _card!.Index;
             var openedCard = _card;
             int startingStage = _session.Speech[index].Review.Stage;
-            bool sentence = FamilyLessonContent.SpeechTarget(index).Sentence;
+            bool sentence = _session.Plan.SpeechTargets[index].Sentence;
             Speaking = new SpeakingPracticeViewModel(_hsk, () => { }, speechWord, lessonWords: [speechWord],
                 startInSentenceMode: sentence, lessonAssessment: result =>
                 {
@@ -263,8 +277,24 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         NotifyCard();
     }
 
+    private string[] BuildChoices(ChineseVocabulary target)
+    {
+        string answer = target.Meaning.Trim();
+        var distractors = _words.Select(word => word.Meaning.Trim())
+            .Where(meaning => meaning.Length > 0 && meaning != answer)
+            .Distinct().OrderBy(_ => Random.Shared.Next()).Take(3).ToList();
+        if (distractors.Count < 3)
+        {
+            distractors.AddRange(_recallPool.Where(word => word.Word != target.Word)
+                .Select(word => word.Meaning.Trim())
+                .Where(meaning => meaning.Length > 0 && meaning != answer && !distractors.Contains(meaning))
+                .Distinct().OrderBy(_ => Random.Shared.Next()).Take(3 - distractors.Count).ToArray());
+        }
+        return distractors.Append(answer).OrderBy(_ => Random.Shared.Next()).ToArray();
+    }
+
     private void ResetVocabulary() => Vocabulary = IsListening && Word is { } target
-        ? ListeningVocabulary.ForWord(target, _words, Choices, HasAnswer) : null;
+        ? ListeningVocabulary.ForWord(target, _words.Concat(_recallPool), Choices, HasAnswer) : null;
 
     private FamilyCard? NextDeferredSpeech()
     {
@@ -318,7 +348,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         if (_card is not { Exercise: FamilyExercise.Recall } card || _answer is not null || Word is not { } word)
             return;
         if (value is not null && (!CanAnswer || !Choices.Contains(value))) return;
-        bool heardPrompt = IsListening && _playedPrompt;
+        string skill = RecallSkill(IsListening, _playedPrompt, Vocabulary?.UsedHint == true);
         Vocabulary?.Complete();
         StopAudio();
         bool correct = value == word.Meaning.Trim();
@@ -332,28 +362,31 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         Save();
         if (_studyEvents is { } events)
         {
-            _ = events.RecordAsync(heardPrompt ? "Listening" : "Vocabulary", _answer.Correct ? 1 : 0, 1);
+            _ = events.RecordAsync(skill, _answer.Correct ? 1 : 0, 1);
             if (_answer.Correct) _ = MarkRememberedAsync(word.Id);
         }
         NotifyCard();
     }
 
+    internal static string RecallSkill(bool listening, bool playedAudio, bool usedHint)
+    {
+        if (listening && usedHint) return LearningProgressStore.ListeningWithHint;
+        return listening && playedAudio ? "Listening" : "Vocabulary";
+    }
+
     private void ApplySpeech(int index, PronunciationAssessment result, int startingStage)
     {
-        var syllables = result.Syllables ?? [];
-        bool needsPractice = syllables.Any(row => row.TargetIndex is not null
-            && row.Outcome is "tone_mismatch" or "syllable_mismatch");
-        bool followedSample = syllables.Count > 0 && syllables.All(row => row.Outcome == "match");
-        _speechNeedsRetry = result.Status != "ok" || !needsPractice && !followedSample;
+        var outcome = _session.AssessSpeech(index, result, Today, _mode == LessonMode.Review, startingStage);
+        _speechNeedsRetry = outcome == FamilySpeechResult.InsufficientEvidence;
         if (_speechNeedsRetry)
         {
             OnPropertyChanged(nameof(SpeechSavedStatus));
             return;
         }
 
-        _session.AssessSpeech(index, needsPractice, Today, _mode == LessonMode.Review, startingStage);
+        bool firstAssessment = !_speechAssessedOnCard;
         _speechAssessedOnCard = true;
-        if (_studyEvents is { } events) _ = events.RecordAsync("Speaking");
+        if (firstAssessment && _studyEvents is { } events) _ = events.RecordAsync("Speaking");
         Save();
         NotifyCard();
     }
@@ -411,7 +444,6 @@ public sealed class FamilyLessonViewModel : ViewModelBase
     }
 
     public string BackLabel { get; init; } = "← Bài học";
-    internal Action? ProgressSaved { get; init; }
     private Queue<FamilyCard>? _selectedReview;
 
     internal void ReviewCards(IEnumerable<FamilyCard> cards)
@@ -427,7 +459,7 @@ public sealed class FamilyLessonViewModel : ViewModelBase
         try
         {
             GuidedLessonSession.WriteSaved(_path, _session);
-            ProgressSaved?.Invoke();
+            _progressSaved?.Invoke();
             _storageStatus = "";
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

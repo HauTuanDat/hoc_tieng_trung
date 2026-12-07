@@ -62,7 +62,7 @@ public partial class MainViewModel
     private void OpenReview()
     {
         RefreshDue();
-        // Only the two guided HSK 1 units currently schedule calendar reviews.
+        // Calendar reviews are scheduled by the HSK 1 chapter flow.
         ShowReview(HasDue ? "HSK 1" : StudyLevel);
     }
 
@@ -72,8 +72,8 @@ public partial class MainViewModel
             (row, cards) =>
             {
                 var session = new FamilyLessonViewModel(row, CurrentUser?.Id, _hskService,
-                    () => ShowReview(level), () => NavigateToLessons(level, row.Number), true, _studyEvents)
-                    { ProgressSaved = RefreshDue, BackLabel = "← Ôn tập" };
+                    () => ShowReview(level), () => NavigateToLessons(level, row.Number), true, _studyEvents, progressSaved: RefreshDue)
+                    { BackLabel = "← Ôn tập" };
                 if (cards != null) session.ReviewCards(cards);
                 CurrentViewModel = session;
                 ActiveViewName = "Review";

@@ -69,7 +69,11 @@
 | Độ chính xác âm tiết (音节准确度) | 25 | Đối chiếu đúng thứ tự và trừ điểm âm tiết sai, thiếu hoặc đọc thêm. |
 | Độ tự nhiên (自然度) | 10 | Ước tính nhịp đọc qua thời lượng âm tiết và khoảng ngắt, có tính đến dấu câu. |
 
-Điểm tổng là tổng điểm năm tiêu chí. Bộ chấm đối chiếu âm phát ra với Pinyin mẫu và đo thanh điệu từ cả mô hình âm vị lẫn cao độ. Các chữ đồng âm có thể cho cùng điểm phát âm. Khi nhận dạng chữ và âm vị cho kết quả khác nhau, ứng dụng hiện các điểm thành phần xác định được và báo thiếu căn cứ tính tổng. Tiếng rung mạnh hoặc tiếng người nói chồng lên giọng người học có thể khiến bản thu cần được ghi lại.
+Ở chế độ đọc câu trên desktop, bộ chấm tìm ranh giới các âm tiết cùng lúc, dựa vào thời gian nhận dạng, khoảng ngắt và thay đổi cao độ. Khi đọc liền, một số thanh lên hoặc xuống nhẹ có thể được công nhận nếu mô hình đủ chắc và đường cao độ có hướng rõ. Các chữ đồng âm có thể cho cùng điểm phát âm.
+
+- **Tổng điểm** cộng năm tiêu chí khi đủ dữ liệu. Với câu, âm đọc thêm được trừ một lần sau khi cộng. Mức trừ trên thang 100 là số lớn hơn giữa `12 + 4 × (số âm thêm − 1)` và `90 × số âm thêm / (số âm mẫu + số âm thêm)` làm tròn, tối đa 90. Không trừ khi không có âm thêm. Điểm thấp nhất là 0. Chế độ đọc từ giữ cách tính cũ.
+- **Khoảng điểm** cho biết hai giới hạn khi các phần chưa xác định lần lượt nhận 0 hoặc đủ điểm. Âm xác nhận đọc thiếu luôn nhận 0. Bộ chấm cần xác định được ít nhất hai phần ba số âm tiết, có số đo cao độ và chấm được nhịp để đưa ra khoảng này.
+- **Điểm ước tính** là trung điểm làm tròn của khoảng trên khi khoảng rộng tối đa 20/100 và ít nhất một phần ba số mục thanh điệu đã có kết quả. Điểm này không tự động làm bài học được đánh dấu đạt. Khi thiếu thêm dữ liệu, ứng dụng chỉ hiện các phần có thể chấm.
 
 ---
 
@@ -161,7 +165,13 @@ Chạy bằng PowerShell 7 sau khi cài bộ chấm:
 .\Pronunciation\Test-Pronunciation.ps1 -AudioDirectory .\du-lieu-kiem-thu
 ```
 
-Bảng kết quả hiển thị các âm được phân loại, điểm từng mẫu và khoảng điểm giữa những lượt đọc đúng. Dùng `-RequireAll` để yêu cầu đủ WAV trong danh sách ca kiểm thử, hoặc `-Cases` để chọn danh sách riêng. Script gọi bộ lọc và bộ chấm Python dùng trong Mộc Ngữ. Mặc định script không chạy FunASR/Zipformer. Có thể thêm trường `transcripts` vào từng trường hợp để chạy lại với các ứng viên nhận dạng đã lưu.
+Bảng kết quả hiển thị riêng điểm tổng, ước tính, khoảng điểm và mức trừ khi đọc thêm. Dùng `-RequireAll` để yêu cầu đủ WAV, hoặc `-Cases` để chọn danh sách riêng. Đặt `sentence_mode` thành `true` cho từng câu hoặc thêm `-SentenceMode` để chấm cả bộ theo chế độ câu. Script gọi bộ lọc và bộ chấm Python. Có thể thêm trường `transcripts` để chạy lại với các phương án nhận dạng đã lưu.
+
+Để chạy cả nhận dạng chữ và chấm câu như trên desktop, đặt danh sách JSON chỉ gồm câu cạnh các WAV tương ứng rồi chạy lệnh sau. Trường `expected` hỗ trợ `correct`, `missing` (kèm vị trí `syllable` tính từ 1), `extra`, `observe` và `speech_detected`. Hai loại cuối kiểm tra có kết quả hợp lệ, chưa đánh giá độ chính xác so với giáo viên.
+
+```powershell
+dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --sentences .\du-lieu-kiem-thu\cau.json
+```
 
 Chạy kiểm thử nhanh cho nhiễu ngắt quãng, vỡ tiếng và trường hợp mô hình mâu thuẫn với đường cao độ:
 

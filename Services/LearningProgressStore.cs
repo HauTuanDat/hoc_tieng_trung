@@ -6,6 +6,7 @@ namespace QuizApp.Services;
 
 internal sealed partial class LearningProgressStore(IDatabaseService database, int userId)
 {
+    internal const string ListeningWithHint = "ListeningWithHint";
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> SchemaLocks = new();
     private static readonly ConcurrentDictionary<string, byte> ReadySchemas = new();
 
@@ -62,6 +63,11 @@ internal sealed partial class LearningProgressStore(IDatabaseService database, i
         BEGIN
             CREATE TABLE dbo.MocNguIdentity(Id int PRIMARY KEY CHECK(Id=1), InstanceId uniqueidentifier NOT NULL);
             INSERT dbo.MocNguIdentity VALUES(1,NEWID());
+        END;
+        IF COL_LENGTH(N'dbo.QuizHistory', N'ArenaMatchId') IS NULL
+        BEGIN
+            ALTER TABLE dbo.QuizHistory ADD ArenaMatchId uniqueidentifier NULL;
+            EXEC(N'CREATE UNIQUE INDEX UX_QuizHistory_ArenaMatchId ON dbo.QuizHistory(ArenaMatchId) WHERE ArenaMatchId IS NOT NULL');
         END;
         IF OBJECT_ID(N'dbo.UserDocuments', N'U') IS NULL
             CREATE TABLE dbo.UserDocuments(
@@ -142,7 +148,7 @@ internal sealed partial class LearningProgressStore(IDatabaseService database, i
             SELECT
                 (SELECT COUNT(*) FROM dbo.UserWordProgress WHERE UserId = @UserId AND LastPracticed >= @Today),
                 (SELECT COUNT(*) FROM dbo.UserStudyEvents
-                    WHERE UserId = @UserId AND CompletedAt >= @Today AND Skill IN (N'Listening', N'Typing', N'Sentence', N'Speaking', N'Reading', N'Handwriting', N'Vocabulary'))
+                     WHERE UserId = @UserId AND CompletedAt >= @Today AND Skill IN (N'Listening', @ListeningWithHint, N'Typing', N'Sentence', N'Speaking', N'Reading', N'Handwriting', N'Vocabulary'))
                 + (SELECT COUNT(*) FROM dbo.QuizHistory WHERE UserId = @UserId AND CompletedAt >= @Today);
             SELECT CONVERT(date, CompletedAt) FROM dbo.UserStudyEvents WHERE UserId = @UserId
             UNION
@@ -153,6 +159,7 @@ internal sealed partial class LearningProgressStore(IDatabaseService database, i
         await using var command = new SqlCommand(sql, connection);
         command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
         command.Parameters.Add("@Today", SqlDbType.Date).Value = DateTime.Today;
+        command.Parameters.Add("@ListeningWithHint", SqlDbType.NVarChar, 20).Value = ListeningWithHint;
         await using var reader = await command.ExecuteReaderAsync();
         if (!await reader.ReadAsync()) return default;
         int words = reader.GetInt32(0);

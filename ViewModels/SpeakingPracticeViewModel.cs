@@ -564,7 +564,9 @@ public class SpeakingPracticeViewModel : ViewModelBase
                 new("Độ chính xác âm tiết · 音节准确度", scores.Syllables),
                 new("Độ tự nhiên · 自然度", scores.Naturalness)
             ];
-            PronunciationSummary = BuildScoreSummary(result.TotalScore, PronunciationCriteria, scores.Tones);
+            PronunciationSummary = BuildScoreSummary(result.TotalScore, PronunciationCriteria, scores.Tones,
+                result.HasUnscoredRhoticSuffix, result.EstimatedScore, result.ScoreLower, result.ScoreUpper,
+                result.ExtraPenalty);
             PronunciationPace = result.PaceFeedback switch
             {
                 "steady_pace" => "Nhịp đọc tương đối đều.",
@@ -580,6 +582,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         PronunciationStatus = result.Status switch
         {
             "ok" when result.TotalScore.HasValue => "Bước 6/6 · Kết quả chấm phát âm",
+            _ when result.ScoreLower.HasValue => "Một số âm chưa đủ rõ. Khoảng điểm tính cả trường hợp các phần chưa rõ được 0 điểm hoặc đủ điểm.",
             "ok" or "model_disagreement" when result.Scores is PronunciationScores partial => PartialAssessmentMessage(partial),
             "model_disagreement" => "Hai mô hình chưa thống nhất về âm đọc. Hãy thử thu lại.",
             "noise_only" => "Không tách được giọng nói khỏi tiếng nền. Hãy giảm tiếng quạt hoặc tiếng xung quanh rồi thu lại.",
@@ -662,22 +665,36 @@ public class SpeakingPracticeViewModel : ViewModelBase
     };
 
     internal static PronunciationScoreSummary BuildScoreSummary(int? total, IReadOnlyList<PronunciationCriterionRow> criteria,
-        PronunciationCriterion tones)
+        PronunciationCriterion tones, bool hasUnscoredRhoticSuffix = false, int? estimate = null,
+        int? lower = null, int? upper = null, int extraPenalty = 0)
     {
+        static string Grade(int points) => (points / 10m).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
+        string suffixNote = hasUnscoredRhoticSuffix ? "Âm đuôi -r chưa được chấm riêng." : "";
+        string penalty = extraPenalty > 0 ? $"Đã trừ {Grade(extraPenalty)} điểm trên thang 10 do đọc thêm hoặc lặp âm." : "";
+        string notes = string.Join(" ", new[] { penalty, suffixNote }.Where(note => note.Length > 0));
         if (total is int fullScore)
-            return new("Tổng điểm", $"{(fullScore / 10m).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))}/10", string.Empty);
+            return new("Tổng điểm", $"{Grade(fullScore)}/10", notes);
+        if (lower is int low && upper is int high)
+        {
+            string range = $"{Grade(low)}–{Grade(high)}/10";
+            string coverage = $"Đã chấm thanh điệu ở {tones.Evaluated}/{tones.Targets} âm tiết.";
+            return estimate is int midpoint
+                ? new("Điểm ước tính", $"{Grade(midpoint)}/10", $"Trung điểm của khoảng {range}. {coverage} {notes}".TrimEnd())
+                : new("Khoảng điểm", range, $"{coverage} {notes}".TrimEnd());
+        }
 
         var confirmed = criteria.Where(row => row.Criterion.Score.HasValue &&
             row.Criterion.Evaluated == row.Criterion.Targets).ToArray();
         string toneCoverage = tones.Targets > 0
-            ? $"Thanh điệu có kết quả ở {tones.Evaluated}/{tones.Targets} âm tiết."
-            : string.Empty;
+            ? $"Đo được cao độ ở {tones.PitchEvaluated ?? 0}/{tones.Targets} âm tiết."
+            : "";
+        notes = $"{toneCoverage} {suffixNote}".Trim();
         if (confirmed.Length == 0)
-            return new("Điểm phát âm", "Chưa đủ dữ liệu", toneCoverage);
+            return new("Điểm phát âm", "Chưa đủ dữ liệu", notes);
 
         return new("Điểm một phần",
             $"{confirmed.Sum(row => row.Criterion.Score.GetValueOrDefault())}/{confirmed.Sum(row => row.Criterion.Maximum)}",
-            $"{confirmed.Length}/{criteria.Count} tiêu chí đã chấm đủ. {toneCoverage}".TrimEnd());
+            $"{confirmed.Length}/{criteria.Count} tiêu chí đã chấm đủ. {notes}".TrimEnd());
     }
 
     private static string PartialAssessmentMessage(PronunciationScores scores)
@@ -735,7 +752,8 @@ public class SpeakingPracticeViewModel : ViewModelBase
             };
         });
         var result = await _pronunciationService.AssessAsync(cleanedPath, CurrentHanzi, CurrentPinyin, progress, request.Token,
-            transcription.Candidates, audioPath, preparation.TrimStartSeconds, driftRemoved || preparation.RumbleDominant);
+            transcription.Candidates, audioPath, preparation.TrimStartSeconds, driftRemoved || preparation.RumbleDominant,
+            sentenceMode: IsSentenceMode);
         request.Token.ThrowIfCancellationRequested();
         ApplyRecognition(transcription, result);
         return result;

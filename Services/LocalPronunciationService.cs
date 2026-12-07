@@ -91,7 +91,8 @@ public sealed record PronunciationAssessment(
     string? Stage = null, double TrimStartSeconds = 0, bool RumbleDominant = false,
     string? PreferredTranscript = null, string? HeardPinyin = null,
     string? AlternateTranscript = null, bool TranscriptUncertain = false, bool PlaybackReady = false,
-    bool UsedLessonSpelling = false);
+    bool UsedLessonSpelling = false, bool HasUnscoredRhoticSuffix = false,
+    int? EstimatedScore = null, int? ScoreLower = null, int? ScoreUpper = null, int ExtraPenalty = 0);
 
 public sealed class LocalPronunciationService
 {
@@ -144,10 +145,11 @@ public sealed class LocalPronunciationService
 
     public Task<PronunciationAssessment> AssessAsync(string wavPath, string hanzi, string pinyin,
         IProgress<string> progress, CancellationToken cancellationToken, IReadOnlyList<FunAsrCandidate>? transcripts = null,
-        string? originalWavPath = null, double trimStartSeconds = 0, bool rumbleDominant = false) => RunAsync(new
+        string? originalWavPath = null, double trimStartSeconds = 0, bool rumbleDominant = false,
+        bool sentenceMode = false) => RunAsync(new
         {
             wavPath, hanzi, pinyin, transcripts = transcripts ?? [], originalWavPath, trimStartSeconds, rumbleDominant,
-            prepared = originalWavPath is not null
+            prepared = originalWavPath is not null, sentenceMode
         }, progress, cancellationToken);
 
     private async Task<PronunciationAssessment> RunAsync(object payload, IProgress<string>? progress,

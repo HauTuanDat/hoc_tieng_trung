@@ -5,11 +5,6 @@ namespace QuizApp.Services;
 
 internal static class FamilyLessonContent
 {
-    internal const string Title = "Gia đình và cách xưng hô";
-    private const string FoodTitle = "Món ăn và đồ uống";
-    internal const int WordsPerChapter = 5;
-    internal const int SpeechPerChapter = 3;
-
     private sealed record Entry(int Number, string Hanzi, string Pinyin, string Meaning);
 
     private static readonly Entry[] Family =
@@ -51,10 +46,7 @@ internal static class FamilyLessonContent
     ];
 
     private static readonly Dictionary<int, Entry> Examples = Family.Concat(Food).ToDictionary(entry => entry.Number);
-    internal static int ChapterCount => Family.Length / WordsPerChapter;
-
-    internal static bool Matches(string level, string title, ChineseVocabulary[] words) =>
-        level == "HSK 1" && (MatchesTopic(title, words, Title, Family) || MatchesTopic(title, words, FoodTitle, Food));
+    internal static bool UsesChapters(string level) => level == "HSK 1";
 
     internal static ChineseVocabulary WithExample(ChineseVocabulary word)
     {
@@ -75,17 +67,5 @@ internal static class FamilyLessonContent
         if (word?.Hsk30OrderNumber is not int number) return null;
         string file = Path.Combine(AppContext.BaseDirectory, "Assets", "Hsk30", "ReferenceAudio", $"{number}.wav");
         return File.Exists(file) ? file : null;
-    }
-
-    private static bool MatchesTopic(string title, ChineseVocabulary[] words, string topic, Entry[] entries)
-    {
-        return title.EndsWith(": " + topic, StringComparison.Ordinal) &&
-            words.Select(word => word.Hsk30OrderNumber).SequenceEqual(entries.Select(example => (int?)example.Number));
-    }
-
-    internal static (int WordIndex, bool Sentence) SpeechTarget(int index)
-    {
-        int slot = index % SpeechPerChapter;
-        return (index / SpeechPerChapter * WordsPerChapter + Math.Min(slot, 1), slot == 2);
     }
 }

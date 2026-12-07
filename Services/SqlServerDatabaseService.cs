@@ -476,12 +476,15 @@ public class SqlServerDatabaseService : IDatabaseService
             await using var conn = await new LearningProgressStore(this, userId).OpenAsync();
 
             string sql = @"
-            INSERT INTO QuizHistory (UserId, Mode, TotalQuestions, CorrectCount, ScorePercentage, TimeTakenSeconds, CompletedAt)
-            VALUES (@UserId, @Mode, @TotalQuestions, @CorrectCount, @ScorePercentage, @TimeTakenSeconds, @CompletedAt)";
+            INSERT INTO QuizHistory (UserId, Mode, TotalQuestions, CorrectCount, ScorePercentage, TimeTakenSeconds, CompletedAt, ArenaMatchId)
+            SELECT @UserId, @Mode, @TotalQuestions, @CorrectCount, @ScorePercentage, @TimeTakenSeconds, @CompletedAt, @Match
+            WHERE @Match IS NULL OR NOT EXISTS
+                (SELECT 1 FROM dbo.QuizHistory WITH (UPDLOCK, HOLDLOCK) WHERE ArenaMatchId = @Match)";
 
             await using var cmd = new SqlCommand(sql, conn);
             cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
             cmd.Parameters.Add("@Mode", SqlDbType.NVarChar, 50).Value = result.Mode;
+            cmd.Parameters.Add("@Match", SqlDbType.UniqueIdentifier).Value = (object?)result.ArenaMatchId ?? DBNull.Value;
             cmd.Parameters.AddWithValue("@TotalQuestions", result.TotalQuestions);
             cmd.Parameters.AddWithValue("@CorrectCount", result.CorrectCount);
             cmd.Parameters.AddWithValue("@ScorePercentage", result.ScorePercentage);
