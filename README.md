@@ -69,9 +69,20 @@
 | Độ chính xác âm tiết (音节准确度) | 25 | Đối chiếu đúng thứ tự và trừ điểm âm tiết sai, thiếu hoặc đọc thêm. |
 | Độ tự nhiên (自然度) | 10 | Ước tính nhịp đọc qua thời lượng âm tiết và khoảng ngắt, có tính đến dấu câu. |
 
+Ở chế độ **đọc từ trên desktop**, ứng dụng bỏ tiêu chí nhịp đọc với từ một âm tiết. Thanh mẫu chỉ tính trên các âm có phụ âm đầu. Điểm được quy đổi về thang 10 theo tổng trọng số áp dụng. Sai thanh đã xác nhận làm mất điểm chính xác của âm đó và giới hạn điểm từ ở 6,9/10. Một số cặp dễ nhầm như zh/z, b/p và an/ang được nửa điểm thành phần khi nhận ra rõ, nhưng vẫn được đánh dấu cần luyện.
+
+- Với nhiều cách đọc phân cách bằng dấu /, ứng dụng so từng cách với âm nhận dạng. Mô hình hiện thiếu âm vị riêng cho diū, shéi và gǹ. Ứng dụng tạo được mẫu đối chiếu nhưng chỉ chấm phần có bằng chứng cho các cách đọc này.
+- Với đuôi -r viết liền, ứng dụng xem sự thay đổi của hai tần số cộng hưởng F2 và F3 ở cuối nguyên âm. Nhận xét này mang tính tham khảo và tách khỏi điểm âm chính. Chữ 儿 đọc riêng như trong 女儿 vẫn được tính như một âm tiết.
+- Khi Yaoyao cần ngữ cảnh, bộ chấm thử tách riêng từ và lưu mẫu trên máy. Nếu không tách được, ứng dụng báo cụm mẫu và từ cần đọc. Bấm nghe lần nữa mới phát cả cụm.
+
 Ở chế độ đọc câu trên desktop, bộ chấm tìm ranh giới các âm tiết cùng lúc, dựa vào thời gian nhận dạng, khoảng ngắt và thay đổi cao độ. Khi đọc liền, một số thanh lên hoặc xuống nhẹ có thể được công nhận nếu mô hình đủ chắc và đường cao độ có hướng rõ. Các chữ đồng âm có thể cho cùng điểm phát âm.
 
-- **Tổng điểm** cộng năm tiêu chí khi đủ dữ liệu. Với câu, âm đọc thêm được trừ một lần sau khi cộng. Mức trừ trên thang 100 là số lớn hơn giữa `12 + 4 × (số âm thêm − 1)` và `90 × số âm thêm / (số âm mẫu + số âm thêm)` làm tròn, tối đa 90. Không trừ khi không có âm thêm. Điểm thấp nhất là 0. Chế độ đọc từ giữ cách tính cũ.
+- Bộ chấm xét chuỗi thanh 3, dấu ngắt, số thứ tự với 第, cách đọc 一 trước 个 và các cấu trúc lặp như 看一看, 好不好. Với các âm yếu như 的, 了, 着, ứng dụng có thể kiểm tra lại ở tốc độ khác nếu nhận dạng chữ và tín hiệu gốc cùng hỗ trợ cách đọc đó. Cao độ vẫn lấy từ bản thu ban đầu.
+- Phản hồi ngữ điệu cho biết hướng giọng, độ thay đổi cao độ và âm nổi bật khi đủ dữ liệu. Dấu câu giúp chọn lời hướng dẫn. Câu hỏi có thể kết thúc bằng giọng đi xuống. Ứng dụng chưa có mẫu trọng âm chuẩn cho từng câu. Khi đo được ít nhất bốn âm và bao phủ ít nhất 75% số âm, giọng rất đều cả về cao độ lẫn âm lượng có thể bị trừ tối đa 2 trong 10 điểm tự nhiên. Chuỗi toàn thanh 1 được miễn phần trừ này.
+- Trong bài học, lỗi sai thanh, sai âm, thiếu hoặc thừa âm đã xác định được sẽ vào lịch ôn ngay cả khi có âm khác chưa rõ. Khi mở lại bài, người học có thể xem lỗi đã lưu. Lượt chỉ có âm chưa rõ và âm đúng giữ nguyên kết quả trước. Đọc đúng toàn bộ sẽ xóa danh sách lỗi của mục đó.
+- Khi một âm yếu xuất hiện sau đoạn có tiếng nói, ứng dụng có thể kiểm tra lại ở hai tốc độ. Nếu cả hai lần đều không còn âm đó nhưng các bản nhận dạng chữ chưa thống nhất, chỉ giới hạn dưới của khoảng điểm tính khả năng đọc thừa. Bài học không ghi lỗi cho âm còn nghi ngờ này.
+
+- **Tổng điểm** cộng năm tiêu chí khi đủ dữ liệu. Với câu, âm đọc thêm được trừ một lần sau khi cộng. Mức trừ trên thang 100 là số lớn hơn giữa `12 + 4 × (số âm thêm − 1)` và `90 × số âm thêm / (số âm mẫu + số âm thêm)` làm tròn, tối đa 90. Không trừ khi không có âm thêm. Điểm thấp nhất là 0.
 - **Khoảng điểm** cho biết hai giới hạn khi các phần chưa xác định lần lượt nhận 0 hoặc đủ điểm. Âm xác nhận đọc thiếu luôn nhận 0. Bộ chấm cần xác định được ít nhất hai phần ba số âm tiết, có số đo cao độ và chấm được nhịp để đưa ra khoảng này.
 - **Điểm ước tính** là trung điểm làm tròn của khoảng trên khi khoảng rộng tối đa 20/100 và ít nhất một phần ba số mục thanh điệu đã có kết quả. Điểm này không tự động làm bài học được đánh dấu đạt. Khi thiếu thêm dữ liệu, ứng dụng chỉ hiện các phần có thể chấm.
 
@@ -157,6 +168,8 @@ dotnet run --project .\QuizApp.csproj
 
 ### Kiểm thử chấm phát âm
 
+Trên máy đã cài Yaoyao và bộ nhận dạng, chạy `dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --words` để kiểm tra tách mẫu và chấm từ qua các dịch vụ desktop.
+
 Mở `Pronunciation/evaluation-cases.json` để xem chữ và Pinyin trên thẻ, nội dung cần đọc, cùng lỗi hoặc trạng thái mong đợi. Thu mỗi trường hợp vào file WAV mang tên `<id>.wav` trong một thư mục riêng. Với các mẫu đọc đúng lặp lại, hãy thu thành các lượt riêng để so độ ổn định. Mẫu `quiet` cần tín hiệu WAV rất nhỏ (đỉnh từ 0,0001 đến dưới 0,001 so với mức tối đa). Dùng hai hoặc nhiều người đọc nếu có thể và giữ bản thu kiểm thử ngoài Git.
 
 Chạy bằng PowerShell 7 sau khi cài bộ chấm:
@@ -172,6 +185,8 @@ Bảng kết quả hiển thị riêng điểm tổng, ước tính, khoảng đ
 ```powershell
 dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --sentences .\du-lieu-kiem-thu\cau.json
 ```
+
+Trên Windows có giọng Microsoft Yaoyao, chạy `.\Pronunciation\Test-SentenceSpeed.ps1` bằng PowerShell 7 để tạo 9 câu ở 3 tốc độ rồi kiểm tra qua các dịch vụ desktop. Script in đường dẫn thư mục tạm chứa WAV và JSON. Có thể chọn giọng khác với `-Voice`. Mỗi nhóm phải có phản hồi ngữ điệu, chấm được ít nhất một thanh ở mỗi tốc độ và chênh tối đa một âm được chấm giữa các tốc độ. Ba câu kiểm tra trợ từ còn yêu cầu nhận đúng 的, 了 hoặc 着 ở vị trí tương ứng. Đây là kiểm thử độ ổn định với giọng tổng hợp.
 
 Chạy kiểm thử nhanh cho nhiễu ngắt quãng, vỡ tiếng và trường hợp mô hình mâu thuẫn với đường cao độ:
 

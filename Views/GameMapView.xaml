@@ -453,6 +453,8 @@
 
                         <!-- 3 Gradient Mode Cards -->
                         <WrapPanel Margin="0,0,0,12">
+                            <Button Content="HSK 2 · Đến đúng cuộc hẹn" Command="{Binding AppointmentCommand}"
+                                    Style="{DynamicResource PrimaryButton}" Margin="0,0,8,6"/>
                             <Button Content="Đấu theo bài học" Command="{Binding OpenModeModalCommand}"
                                     CommandParameter="lesson" Style="{DynamicResource OutlineButton}" Margin="0,0,8,6"/>
                             <Button Content="Nghe và chọn nghĩa" Command="{Binding OpenModeModalCommand}"
@@ -920,8 +922,22 @@
                     <WrapPanel VerticalAlignment="Center" Margin="0,0,0,8">
                         <CheckBox Content="Luyện tập (không cộng điểm)" IsChecked="{Binding IsPractice}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <ComboBox ItemsSource="{Binding TimeOptions}" SelectedItem="{Binding QuestionSeconds}"
-                                  IsEnabled="{Binding IsPractice}" Width="64" AutomationProperties.Name="Số giây mỗi câu"/>
-                        <TextBlock Text="giây / câu" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                  IsEnabled="{Binding IsPractice}" Width="140" AutomationProperties.Name="Thời gian mỗi câu">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{Binding StringFormat={}{0} giây / câu}"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding}" Value="0">
+                                                    <Setter Property="Text" Value="Không giới hạn"/>
+                                                </DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </WrapPanel>
                     <CheckBox Content="Giảm chuyển động và hiệu ứng" IsChecked="{Binding ReduceEffects}" Margin="0,0,0,12"/>
 

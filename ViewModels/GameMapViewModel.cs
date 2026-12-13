@@ -68,7 +68,7 @@ public class GameMapViewModel : StandingsViewModel
     public bool IsPractice { get => _isPractice; set => SetProperty(ref _isPractice, value); }
     private int _questionSeconds = 60;
     public int QuestionSeconds { get => _questionSeconds; set => SetProperty(ref _questionSeconds, value); }
-    public int[] TimeOptions { get; } = [30, 60, 90];
+    public int[] TimeOptions { get; } = [0, 30, 60, 90];
     public bool ReduceEffects { get; set; }
 
     private bool _isPetModalOpen;
@@ -83,6 +83,7 @@ public class GameMapViewModel : StandingsViewModel
     public ICommand CloseModeModalCommand { get; }
     public ICommand SelectMatchLevelCommand { get; }
     public ICommand StartArenaMatchCommand { get; }
+    public ICommand AppointmentCommand { get; }
     public ICommand OpenPetModalCommand { get; }
     public ICommand ClosePetModalCommand { get; }
     public ICommand SelectPetCommand { get; }
@@ -100,6 +101,8 @@ public class GameMapViewModel : StandingsViewModel
         SelectPet(AvailablePets.FirstOrDefault(p => p.Id == initialPet) ?? AvailablePets[0]);
 
         BackCommand = new RelayCommand(back);
+        AppointmentCommand = new RelayCommand(() => start(new ArenaSetup("HSK 2", AppointmentChallenge.Mode,
+            SelectedPetId, null, true, 0, ReduceEffects)));
         SelectLeaderboardPeriodCommand = new RelayCommand(value => SelectedLeaderboardPeriod = value as string ?? "Tuần này");
         SelectMatchLevelCommand = new RelayCommand(value =>
         {

@@ -66,7 +66,7 @@ internal static class WindowsMandarinSpeech
     internal static string? GetYaoyaoContextSample(string text, string? pinyin) =>
         (text.Trim(), pinyin?.Trim().Normalize().ToLowerInvariant()) switch
         {
-            ("哪", "nǎ" or "na3") => "哪一年",
+            ("哪", "nǎ" or "na3") => "你选哪个？",
             ("呢", "ne" or "ne5" or "ne0") => "你呢？",
             ("哪个", "nǎge" or "nǎ ge" or "na3ge5" or "na3 ge5") => "你选哪个？",
             ("一半", "yíbàn" or "yí bàn" or "yi2ban4" or "yi2 ban4") => "吃一半。",

@@ -368,6 +368,8 @@ public partial class MainViewModel : ViewModelBase
         ) { ProgressStore = _studyEvents, Level = StudyLevel };
         CurrentViewModel = vm;
         ActiveViewName = "PracticeCenter";
+        LocalPronunciationService.Instance.StartWarmUp();
+        FunAsrTranscriptionService.Instance.StartWarmUp();
         CurrentTopicTitle = "Trung tâm luyện tập • Mộc Ngữ";
         _ = vm.InitializeAsync();
     }
@@ -404,7 +406,10 @@ public partial class MainViewModel : ViewModelBase
                 var next = loadedLessons.FirstOrDefault(lesson => lesson.Number == row.Number + 1 && lesson.UsesChapters);
                 CurrentViewModel = new FamilyLessonViewModel(row, CurrentUser?.Id, _hskService,
                     () => NavigateToLessons(level, row.Number), () => OpenVocabulary(row), review, _studyEvents,
-                    next is null ? null : () => NavigateToLessons(level, next.Number, openSelected: true), RefreshDue);
+                    next is null ? null : () => NavigateToLessons(level, next.Number, openSelected: true), RefreshDue)
+                {
+                    ChallengeCommand = AppointmentChallenge.Available(level, row.Number) ? new RelayCommand(PlayAppointment) : null
+                };
                 return;
             }
 
@@ -431,7 +436,7 @@ public partial class MainViewModel : ViewModelBase
         var vm = new LessonsViewModel(level, next => NavigateToLessons(next), row => OpenGuided(row),
             row => OpenListening(row, () => NavigateToLessons(level, row.Number)),
             row => NavigateToSpeakingPractice(row.Words[0], () => NavigateToLessons(level, row.Number), row.Words, row.Title),
-            row => OpenGuided(row, review: true));
+            row => OpenGuided(row, review: true), PlayAppointment);
         _lastStudyLevel = vm.Level;
         if (CurrentUser is { Id: > 0 } user) new NotebookStore(user.Id).Save("last-course", new[] { vm.Level });
         CurrentViewModel = vm;
@@ -612,6 +617,9 @@ public partial class MainViewModel : ViewModelBase
 
     private string _selectedArenaPet = "Carrot";
 
+    private void PlayAppointment() => StartArenaBattle(new ArenaSetup("HSK 2", AppointmentChallenge.Mode,
+        _selectedArenaPet, null, true, 0, false));
+
     private void NavigateToGameMap()
     {
         var arena = new GameMapViewModel(StartArenaBattle, NavigateToDashboard, CurrentUser, _selectedArenaPet,
@@ -657,13 +665,17 @@ public partial class MainViewModel : ViewModelBase
         }
 
         var source = CurrentViewModel;
+        string previousView = ActiveViewName;
+        string previousTitle = CurrentTopicTitle;
         var user = CurrentUser;
         var hsk = _hskService;
         List<Question> questions;
         string?[] audioPaths = [];
-        if (setup.Lesson is { } lesson)
+        bool appointment = mode == AppointmentChallenge.Mode;
+        if (appointment || setup.Lesson is not null)
         {
-            var round = PetBattleLessonQuestions.Create(lesson, mode);
+            var round = appointment ? AppointmentChallenge.Create(DateOnly.FromDateTime(DateTime.Today))
+                : PetBattleLessonQuestions.Create(setup.Lesson!, mode);
             questions = round.Select(item => item.Question).ToList();
             audioPaths = round.Select(item => item.Audio).ToArray();
         }
@@ -691,7 +703,7 @@ public partial class MainViewModel : ViewModelBase
         string playerName = CurrentUser?.FullName ?? "Người học";
         var payload = PetBattleBridge.BuildPayload(playerName, level, mode, setup.Pet, questions) with
         {
-            LessonTitle = setup.Lesson?.Title ?? "",
+            LessonTitle = appointment ? AppointmentChallenge.Title : setup.Lesson?.Title ?? "",
             QuestionSeconds = setup.Seconds,
             IsPractice = setup.Practice,
             ReduceEffects = setup.ReduceEffects
@@ -739,7 +751,13 @@ public partial class MainViewModel : ViewModelBase
 
         if (ReferenceEquals(CurrentViewModel, arenaVm))
         {
-            NavigateToGameMap();
+            if (appointment)
+            {
+                CurrentViewModel = source;
+                ActiveViewName = previousView;
+                CurrentTopicTitle = previousTitle;
+            }
+            else NavigateToGameMap();
             if (result.RuntimeFailed)
             {
                 System.Windows.MessageBox.Show(

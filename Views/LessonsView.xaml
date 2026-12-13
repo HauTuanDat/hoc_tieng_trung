@@ -86,19 +86,38 @@
                     HorizontalAlignment="Left" Visibility="{Binding ReviewLabel, Converter={StaticResource StringToVisibility}}" />
             <Border CornerRadius="15" Margin="0,0,0,15"
                     Visibility="{Binding Selected.Title, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
-                <Border.Background>
-                    <ImageBrush ImageSource="{StaticResource LessonRoadmapBanner}" Stretch="UniformToFill" />
-                </Border.Background>
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background"><Setter.Value>
+                            <ImageBrush ImageSource="{StaticResource LessonRoadmapBanner}" Stretch="UniformToFill" />
+                        </Setter.Value></Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Level}" Value="HSK 2">
+                                <Setter Property="Background"><Setter.Value><ImageBrush ImageSource="{StaticResource Hsk2RoadmapBanner}" Stretch="UniformToFill" /></Setter.Value></Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Level}" Value="HSK 3">
+                                <Setter Property="Background"><Setter.Value><ImageBrush ImageSource="{StaticResource Hsk3RoadmapBanner}" Stretch="UniformToFill" /></Setter.Value></Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Level}" Value="HSK 4">
+                                <Setter Property="Background"><Setter.Value><ImageBrush ImageSource="{StaticResource Hsk4RoadmapBanner}" Stretch="UniformToFill" /></Setter.Value></Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <Grid>
                     <Border Background="#28103B2D" CornerRadius="15" />
                     <StackPanel Margin="216,18,18,14">
                         <TextBlock Text="{Binding SelectedCaption}" Foreground="#E5F2E7" FontSize="13" />
                         <TextBlock Text="{Binding Selected.DisplayTitle}" Foreground="#FFF9EC" FontFamily="Georgia, Segoe UI"
                                    FontSize="30" FontWeight="Bold" TextWrapping="Wrap" Margin="0,3,0,7" />
+                        <TextBlock Text="{Binding Selected.Objective}" Foreground="#E5F2E7" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Visibility="{Binding Selected.Objective, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}" />
                         <WrapPanel>
                             <Button Content="Tiếp tục học ›" Command="{Binding VocabularyCommand}" Style="{StaticResource RoadmapAction}" FontWeight="Bold" />
                             <Button Content="Luyện nghe" Command="{Binding ListeningCommand}" Style="{StaticResource RoadmapAction}" />
                             <Button Content="Luyện nói AI" Command="{Binding SpeakingCommand}" Style="{StaticResource RoadmapAction}" />
+                            <Button Content="Chơi thử thách bài này" Command="{Binding ChallengeCommand}" Style="{StaticResource RoadmapAction}"
+                                    Visibility="{Binding HasChallenge, Converter={StaticResource BoolToVisibility}}" />
                         </WrapPanel>
                     </StackPanel>
                 </Grid>
@@ -130,8 +149,12 @@
                                     <TextBlock Text="{Binding Number}" Foreground="#243A2A"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="{Binding DisplayTitle}" FontSize="15" FontWeight="SemiBold"
-                                           Foreground="#24342D" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <TextBlock Text="{Binding DisplayTitle}" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="#24342D" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Objective}" FontSize="12" Foreground="#456052" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Visibility="{Binding Objective, Converter={StaticResource StringToVisibility}}" />
+                                </StackPanel>
                                 <Border x:Name="StatusPill" Grid.Column="2" CornerRadius="12" Padding="9,3" Background="#F0E7D6"
                                         VerticalAlignment="Center" ToolTip="{Binding Progress}">
                                     <TextBlock Text="{Binding Status}" Foreground="#254838" FontSize="12" />

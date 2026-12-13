@@ -25,7 +25,8 @@ with redirect_stdout(sys.stderr):
     from pypinyin import Style, lazy_pinyin
     from pypinyin.contrib.tone_convert import to_tone, to_tone3
     from acoustics import (grade_lexical_tone, grade_neutral_tone, measure_audio, naturalness, pitch_contour,
-                           sentence_prosody, syllable_spans, transcription_tone_fits, vowel_rhoticity)
+                           recover_short_pitch, rhotic_suffix, sentence_prosody, syllable_spans,
+                           transcription_tone_fits, vowel_rhoticity)
     from recording import prepare_recording, read_recording, reduce_noise
     from converter import SCHEME_UNT_PHESOCA_NARROW, is_cjk, load_converter_data
     from utils import compat_remap_state, levenshtein_align, load_vocab
@@ -48,6 +49,8 @@ def has_confident_syllable(prediction):
 
 
 def pinyin_parts(syllable):
+    if syllable == "gn":
+        return "", "ng"
     initial = next((initial for initial in INITIALS if syllable.startswith(initial)), "")
     final = syllable[len(initial):]
     if syllable.startswith("y"):
@@ -130,14 +133,38 @@ def criterion(values, maximum, extra=0):
     return {"score": score, "maximum": maximum, "evaluated": len(measured), "targets": len(values)}
 
 
-def sentence_score(initials, finals, tones, syllables, rhythm, extra, unresolved, measured_tones):
+def segment_credit(expected, actual, initial):
+    if expected == actual:
+        return 1.0
+    pairs = (("b", "p"), ("d", "t"), ("g", "k"), ("j", "q"), ("z", "c"), ("zh", "ch"),
+             ("z", "zh"), ("c", "ch"), ("s", "sh"), ("n", "l")) if initial else (
+             ("an", "ang"), ("en", "eng"), ("in", "ing"), ("ian", "iang"), ("uan", "uang"),
+             ("u", "ü"), ("e", "er"), ("apical", "retroflex"))
+    return .5 if (expected, actual) in pairs or (actual, expected) in pairs else 0.0
+
+
+def word_score(scores, rows):
+    applicable = [item for item in scores.values() if item["targets"]]
+    if any(item["score"] is None or item["evaluated"] < item["targets"] for item in applicable):
+        return dict(total_score=None)
+    if any(row["outcome"] in ("uncertain", "model_disagreement", "tone_uncertain") for row in rows):
+        return dict(total_score=None)
+    total = round(100 * sum(item["score"] for item in applicable) / sum(item["maximum"] for item in applicable))
+    wrong_tone = any(row.get("tone_feedback") in ("different", "partial") for row in rows)
+    return dict(total_score=min(total, 69) if wrong_tone else total, tone_cap=wrong_tone and total > 69)
+
+
+def sentence_score(initials, finals, tones, syllables, rhythm, extra, unresolved, measured_tones, possible_extra=0):
     """Bound the total by assigning unknown observations zero or full credit.
 
     Missing speech is a known zero. Unknown speech stays unknown in the rows.
     Only publish a midpoint when the segment and tone evidence is substantial.
     """
     n = len(syllables)
-    penalty = min(90, max(12 + 4 * (extra - 1), round(90 * extra / (n + extra)))) if extra else 0
+    def deduction(count):
+        return min(90, max(12 + 4 * (count - 1), round(90 * count / (n + count)))) if count else 0
+
+    penalty = deduction(extra)
     result = dict(total_score=None, extra_penalty=penalty)
     if not measured_tones or rhythm is None or sum(x is not None for x in syllables) * 3 < 2 * n:
         return result
@@ -148,8 +175,8 @@ def sentence_score(initials, finals, tones, syllables, rhythm, extra, unresolved
                      for values, weight in parts)
         return max(0, points + rhythm - penalty)
 
-    low, high = bound(0), bound(1)
-    if not unresolved and all(None not in values for values, _ in parts):
+    low, high = max(0, bound(0) - (deduction(extra + possible_extra) - penalty)), bound(1)
+    if not possible_extra and not unresolved and all(None not in values for values, _ in parts):
         result["total_score"] = low
     else:
         result.update(score_lower=low, score_upper=high)
@@ -187,7 +214,12 @@ def transcript_models(candidates):
 class MandarinAssessor:
     def __init__(self):
         self.model = None
+        self.pending_phonemes = None
         self.lexicon = load_converter_data()
+        # Keep out-of-vocabulary readings distinct. These markers are reference
+        # keys only, never decoder tokens or proof that the learner said them.
+        for spelling in ("diu", "shei", "gn"):
+            self.lexicon["py2ipa"].setdefault(spelling, {SCHEME_UNT_PHESOCA_NARROW: "reference/" + spelling})
         vocab = UPSTREAM / "vocab"
         self.token_ids, self.tokens = load_vocab(vocab / "vocab_mandarin_ipa_combined.json")
         self.tones = json.loads((vocab / "vocab_mandarin_ipa_tone_combined.json").read_text(encoding="utf-8"))
@@ -202,27 +234,106 @@ class MandarinAssessor:
                 self.base_tokens.setdefault(base, []).append(index)
 
     def load_model(self):
-        from funasr import AutoModel
+        from importlib import metadata, util
+
+        # The pinned package initializer recursively imports every training and
+        # inference plugin. This standalone worker only uses two concrete classes.
+        if "funasr" not in sys.modules and metadata.version("funasr") == "1.4.16":
+            spec = util.find_spec("funasr")
+            sys.modules["funasr"] = util.module_from_spec(spec)
+        from funasr.frontends.wav_frontend import WavFrontend
+        from funasr.models.sense_voice.model import SenseVoiceEncoderSmall
 
         base = ROOT / "sensevoice"
         config = yaml.safe_load((base / "config.yaml").read_text(encoding="utf-8"))
         config["frontend_conf"].update(cmvn_file=str(base / "am.mvn"), dither=0.0)
-        config["tokenizer_conf"]["bpemodel"] = str(base / "chn_jpn_yue_eng_ko_spectok.bpe.model")
         self.frame_seconds = config["frontend_conf"]["frame_shift"] * config["frontend_conf"]["lfr_n"] / 1000
-        # The IPA checkpoint includes the entire encoder. Build it from the local
-        # config so FunASR does not fetch or load a second checkpoint.
-        encoder_model, options = AutoModel.build_model(**config, device="cpu", ncpu=torch.get_num_threads())
         network = torch.nn.Module()
-        network.sense_voice = encoder_model
-        network.frontend = options["frontend"]
-        network.ctc_head = torch.nn.Sequential(
-            torch.nn.Linear(512, 512), torch.nn.ReLU(), torch.nn.Dropout(0.1),
-            torch.nn.Linear(512, len(self.token_ids)),
-        )
-        checkpoint = torch.load(ROOT / "model" / "base.pt", map_location="cpu", weights_only=True)
+        network.frontend = WavFrontend(**config["frontend_conf"])
+        with torch.device("meta"):
+            network.encoder = SenseVoiceEncoderSmall(input_size=network.frontend.output_size(), **config["encoder_conf"])
+            network.ctc_head = torch.nn.Sequential(
+                torch.nn.Linear(512, 512), torch.nn.ReLU(), torch.nn.Dropout(0.1),
+                torch.nn.Linear(512, len(self.token_ids)),
+            )
+        checkpoint = torch.load(ROOT / "model" / "base.pt", map_location="cpu", weights_only=True, mmap=True)
         state = compat_remap_state(checkpoint.get("model_state_dict", checkpoint))
-        network.load_state_dict(state, strict=True)
+        encoder_weights = {key.removeprefix("sense_voice.encoder."): value for key, value in state.items()
+                           if key.startswith("sense_voice.encoder.")}
+        head_weights = {key.removeprefix("ctc_head."): value for key, value in state.items() if key.startswith("ctc_head.")}
+        network.encoder.load_state_dict(encoder_weights, strict=True, assign=True)
+        network.ctc_head.load_state_dict(head_weights, strict=True, assign=True)
         self.model = network.eval()
+
+    def isolate_sample(self, request):
+        """Extract only the requested word from a locally synthesized context phrase."""
+        import soundfile as sf
+        status, samples, rate = read_recording(request["wav_path"])
+        if status != "ok":
+            return {"status": status}
+        context = "".join(c for c in request["context"] if is_cjk(c))
+        word = request["hanzi"]
+        start = context.find(word)
+        reference = self.reference(word, request["pinyin"])
+        prediction, _ = self.recognize(samples, rate)
+        if start < 0 or not reference or len(prediction) != len(context) or len(reference) != len(word):
+            return {"status": "uncertain"}
+        end = start + len(word)
+        if any(token.rstrip(TONE_LETTERS) != row[2] or confidence < .45
+               for (token, confidence, _), row in zip(prediction[start:end], reference)):
+            return {"status": "uncertain"}
+        times, pitch, active = measure_audio(samples, rate)
+        spans = syllable_spans([at for _, _, at in prediction], times, pitch, active, sentence=True)
+        if not spans:
+            return {"status": "uncertain"}
+        lo = 0 if start == 0 else round(spans[start][0] * rate)
+        hi = len(samples) if end == len(context) else round(spans[end - 1][1] * rate)
+        # Re-decode the actual cut. A boundary between connected vowels can
+        # leave part of a neighbouring syllable, especially before 一.
+        best, quality = None, -1
+        for shift in (0, -.04, .04, -.08, .08, -.12, .12):
+            delta = round(shift * rate)
+            left = max(0, lo - delta) if start else lo
+            right = min(len(samples), hi + delta) if end < len(context) else hi
+            if right - left < rate * .08:
+                continue
+            clip = samples[left:right].copy()
+            fade = np.linspace(0, 1, round(.005 * rate))
+            clip[:len(fade)] *= fade
+            clip[-len(fade):] *= fade[::-1]
+            clip = np.pad(clip, round(.12 * rate))
+            decoded, _ = self.recognize(clip, rate)
+            if len(decoded) != len(reference) or any(token.rstrip(TONE_LETTERS) != row[2] or confidence < .45
+                    for (token, confidence, _), row in zip(decoded, reference)):
+                continue
+            tones_ok = all(self.tones.get(token) in row[3] for (token, _, _), row in zip(decoded, reference))
+            if not tones_ok:
+                continue
+            score = min(c for _, c, _ in decoded) - abs(shift)
+            if score > quality:
+                best, quality = clip, score
+            if score >= .75:
+                break
+        if best is None:
+            return {"status": "uncertain"}
+        sf.write(request["isolated_path"], best, rate, subtype="PCM_16")
+        return {"status": "ok"}
+
+    def word_reference(self, hanzi, pinyin, prediction):
+        choices = [self.reference(hanzi, part.strip()) for part in re.split(r"[/／]", pinyin)]
+        choices = [choice for choice in choices if choice]
+        if not choices:
+            return []
+        def fit(choice):
+            score = -abs(len(choice) - len(prediction)) * 3
+            for (_, value, base, tones, _), (token, confidence, _) in zip(choice, prediction):
+                observed = token.rstrip(TONE_LETTERS)
+                score += confidence * (4 * (base == observed) + (self.tones.get(token) in tones))
+                expected = pinyin_parts(value[:-1])
+                score += confidence * max((sum(x == y for x, y in zip(expected, pinyin_parts(s)))
+                                           for s in self.spellings.get(observed, [])), default=0)
+            return score
+        return max(choices, key=fit)
 
     def reference(self, hanzi, pinyin):
         characters = [(position, character) for position, character in enumerate(hanzi) if is_cjk(character)]
@@ -269,27 +380,29 @@ class MandarinAssessor:
                 position = suffix_position
             pause_after = next_index == len(written) or bool(hanzi[position + 1:characters[next_index][0]].strip())
             following = "" if pause_after else written[next_index][-1:]
-            previous = characters[index - 1][1] if index and not hanzi[characters[index - 1][0]+1:position].strip() else None
+            previous = (characters[index - 1][1] if index and
+                        not hanzi[characters[index - 1][0] + 1:position].strip() else None)
             next_char = None if pause_after else characters[next_index][1]
             repeated = previous is not None and previous == next_char
             if index in thirds and next_index in thirds and not pause_after:
                 accepted = [3, 2]
-            if character == "个" and value in ("ge4", "ge5"):
+            if character == "个" and previous is not None and value in ("ge4", "ge5"):
                 accepted = [4, 5]
             if character == "不" and spelling == "bu":
-                if following == "4":
+                if following == "4" and tone == 4:
                     accepted = [4, 2]
                 if repeated:
                     accepted = list(dict.fromkeys(accepted + [4, 5]))
             if character == "一" and spelling == "yi":
                 digits = "零〇一二三四五六七八九"
-                serial = next_char is not None and next_char in digits and not repeated
+                serial = next_char is not None and next_char in digits
                 if previous == "第" or serial:
                     accepted, value = [1], "yi1"
                 elif repeated and previous not in digits:
                     accepted = [1, 5, 2 if following == "4" else 4]
                 elif following in ("1", "2", "3", "4") or next_char == "个":
-                    accepted = [1, 2 if following == "4" or next_char == "个" else 4]
+                    surface = 2 if following == "4" or next_char == "个" else 4
+                    accepted = [1, surface] if tone == 1 else [surface]
             if (character == "生" and value in ("sheng1", "sheng5") and index > 0
                     and written[index - 1] == "xue2" and hanzi[position - 1] == "学"):
                 accepted.append(5 if tone == 1 else 1)
@@ -307,7 +420,7 @@ class MandarinAssessor:
         if sample_rate != 16000:
             waveform = torchaudio.functional.resample(waveform, sample_rate, 16000)
         features, lengths = self.model.frontend(waveform.unsqueeze(0), torch.tensor([waveform.numel()]))
-        encoded, lengths, *_ = self.model.sense_voice.encoder(features, lengths)
+        encoded, lengths, *_ = self.model.encoder(features, lengths)
         logits = self.model.ctc_head(encoded[0, :int(lengths[0])]).softmax(dim=-1)
         probabilities, ids = logits.max(dim=-1)
         tokens, frame_counts = torch.unique_consecutive(ids, return_counts=True)
@@ -357,6 +470,30 @@ class MandarinAssessor:
         if alternative is None:
             return prediction
         return prediction[:index] + [alternative] + prediction[index + 1:]
+
+    def transient_tail(self, samples, rate, prediction, transcripts, last_active, offset):
+        """Check a weak post-speech emission only when a shorter transcript exists.
+
+        Do not use the lesson length as evidence. Keep repeated sounds, strong
+        emissions, and disagreement about whether a tail was spoken.
+        """
+        if (len(prediction) < 3 or not transcripts or prediction[-1][1] >= 0.75
+                or prediction[-1][2] - offset <= last_active):
+            return False
+        bases = [token.rstrip(TONE_LETTERS) for token, _, _ in prediction]
+        shorter = [text for text in transcripts if len(asr_characters(text)) < len(prediction)]
+        if not shorter or bases[-1] == bases[-2] or max(self.transcript_agreements(prediction[:-1], shorter)) < 1:
+            return False
+        for factor in (0.82, 1.18):
+            try:
+                adjusted = Sound(samples, rate).lengthen(minimum_pitch=65, maximum_pitch=550, factor=factor)
+            except PraatError:
+                return False
+            alternate, _ = self.recognize(adjusted.values[0].astype(np.float32), rate)
+            if ([token.rstrip(TONE_LETTERS) for token, _, _ in alternate] != bases[:-1]
+                    or any(confidence < MIN_TOKEN_CONFIDENCE for _, confidence, _ in alternate)):
+                return False
+        return True
 
     def check_sentence_tokens(self, samples, rate, prediction, probabilities, reference, supported):
         """Re-decode ambiguous sounds at a different tempo, retaining original F0 and times."""
@@ -502,7 +639,17 @@ class MandarinAssessor:
                 "transcript_uncertain": agreements[best] < 1 or close or best in tone_conflicts,
                 "used_lesson_spelling": used_lesson_spelling}
 
+    def prepare_phonemes(self, request):
+        self.pending_phonemes = None
+        status, samples, rate = read_recording(request["wav_path"])
+        if status != "ok":
+            return {"status": status}
+        prediction, probabilities = self.recognize(samples, rate)
+        self.pending_phonemes = (request["prepare_phonemes"], request["wav_path"], prediction, probabilities)
+        return {"status": "phonemes_ready"}
+
     def assess(self, request, report):
+        pending, self.pending_phonemes = self.pending_phonemes, None
         status, samples, sample_rate = read_recording(request["wav_path"])
         rumble = request.get("rumble_dominant", False)
         if status == "ok" and not request.get("prepared", False):
@@ -514,7 +661,10 @@ class MandarinAssessor:
             report("loading_model")
             self.ensure_model()
         report("phonemes")
-        prediction, probabilities = self.recognize(samples, sample_rate)
+        if pending and request.get("prepared") and pending[:2] == (request.get("phoneme_key"), request["wav_path"]):
+            prediction, probabilities = pending[2:]
+        else:
+            prediction, probabilities = self.recognize(samples, sample_rate)
         options = transcript_models(request.get("transcripts", []))
         transcripts = [text for text, _ in options]
         agreements = self.transcript_agreements(prediction, transcripts)
@@ -556,17 +706,35 @@ class MandarinAssessor:
             return {"status": "low_frequency_noise" if rumble else "ipa_uncertain", **evidence,
                     **self.select_transcript(options, agreements, prediction)}
 
-        reference = self.reference(request["hanzi"], request["pinyin"])
+        sentence = request.get("sentence_mode", False)
+        reference = (self.reference(request["hanzi"], request["pinyin"]) if sentence else
+                     self.word_reference(request["hanzi"], request["pinyin"], prediction))
         if not reference:
             return {"status": "reference_unavailable", **evidence,
                     **self.select_transcript(options, agreements, prediction)}
         supported = asr_matches(reference, transcripts)
-        sentence = request.get("sentence_mode", False)
+        report("tones")
+        times, pitch, active = measure_audio(samples, sample_rate)
         checked = set()
+        disputed_tail = None
+        anchors = [time - anchor_offset for _, _, time in prediction]
         if sentence:
+            tail_is_extra = (len(prediction) > len(reference) and
+                             levenshtein_align([p[0].rstrip(TONE_LETTERS) for p in prediction],
+                                               [row[2] for row in reference])[-1][0] == "del")
+            if tail_is_extra and active.any() and self.transient_tail(samples, sample_rate, prediction, transcripts,
+                                                                     times[active][-1] + 0.01, anchor_offset):
+                if any(len(asr_characters(text)) >= len(prediction) for text in transcripts):
+                    disputed_tail = prediction[-1][0]
+                    evidence["uncertain_tail"] = True
+                else:
+                    evidence["discarded_tail"] = True
+                    anchors.pop()
+                prediction = prediction[:-1]
+                heard.pop()
             prediction, checked = self.check_sentence_tokens(samples, sample_rate, prediction, probabilities,
                                                               reference, supported)
-            if checked:
+            if checked or disputed_tail or evidence.get("discarded_tail"):
                 agreements = self.transcript_agreements(prediction, transcripts)
                 for index in checked:
                     heard[index] = self.heard_pinyin(prediction[index][0])
@@ -575,10 +743,16 @@ class MandarinAssessor:
         prediction_bases = [token.rstrip(TONE_LETTERS) for token, _, _ in prediction]
         reference_bases = [syllable[2] for syllable in reference]
         alignment = levenshtein_align(prediction_bases, reference_bases)
-        report("tones")
-        times, pitch, active = measure_audio(samples, sample_rate)
-        spans = syllable_spans([time - anchor_offset for _, _, time in prediction], times, pitch, active,
-                               sentence=sentence)
+        # A disputed final sound still occupies time. Keep its boundary so
+        # its pitch cannot leak into the preceding vowel when scoring that vowel.
+        energy = None
+        if sentence:
+            centers = np.rint(times * sample_rate).astype(int)
+            radius = max(1, round(.008 * sample_rate))
+            power = np.r_[0., np.cumsum(samples.astype(float) ** 2)]
+            energy = np.sqrt((power[np.minimum(len(samples), centers + radius)] -
+                              power[np.maximum(0, centers - radius)]) / (2 * radius))
+        spans = syllable_spans(anchors, times, pitch, active, sentence=sentence, energy=energy)[:len(prediction)]
         rows = []
         initials, finals, syllables = [], [], []
         for operation, spoken_index, target_index in alignment:
@@ -594,6 +768,11 @@ class MandarinAssessor:
                 expected_spelling = pinyin[:-2] if len(character) > 1 else pinyin[:-1]
                 expected_initial, expected_final = pinyin_parts(expected_spelling)
                 row.update(expected_initial=expected_initial, expected_final=expected_final)
+                if reference[target_index][2].startswith("reference/"):
+                    row["limited_reference"] = True
+                if not sentence and len(character) > 1:
+                    row["rhotic"] = (rhotic_suffix(samples, sample_rate, times, pitch, spans[spoken_index])
+                                     if spans and spoken_index >= 0 and operation == "match" else "uncertain")
             initials_match, finals_match = None, None
             if operation == "ins" and target_index in supported:
                 outcome = "model_disagreement"
@@ -625,6 +804,12 @@ class MandarinAssessor:
                     outcome = "uncertain"
                     finals_match = None
                     row.update(actual_initial=actual_initial)
+                elif row.get("limited_reference"):
+                    outcome = "uncertain"
+                    initials_match = True if initials_match and target_index in supported else None
+                    finals_match = True if finals_match and target_index in supported else None
+                    row.update(actual_initial=actual_initial if initials_match else None,
+                               actual_final=actual_final if finals_match else None)
                 elif target_index in supported:
                     outcome = "model_disagreement"
                     initials_match = True if initials_match else None
@@ -634,10 +819,16 @@ class MandarinAssessor:
                 else:
                     outcome = "syllable_mismatch"
                     row.update(actual_initial=actual_initial, actual_final=actual_final)
+                    if not sentence:
+                        initials_match = segment_credit(expected_initial, actual_initial, True)
+                        finals_match = segment_credit(expected_final, actual_final, False)
+                        row["near_initial"] = initials_match == .5
+                        row["near_final"] = finals_match == .5
             row["outcome"] = outcome
             rows.append(row)
             if target_index >= 0:
-                initials.append(initials_match)
+                if sentence or expected_initial:
+                    initials.append(initials_match)
                 finals.append(finals_match)
                 syllables.append(None if outcome in ("uncertain", "model_disagreement")
                                  else operation == "match")
@@ -646,17 +837,22 @@ class MandarinAssessor:
         center = float(np.median(voiced)) if len(voiced) else 0
         spread = float(np.quantile(voiced, 0.9) - np.quantile(voiced, 0.1)) if len(voiced) else 0
         contours = [pitch_contour(times, pitch, spans[index] if spans else None,
-                                  creaky_activity=active if self.tones.get(token) == 3 and confidence >= 0.8 else None)
+                                  creaky_activity=active if self.tones.get(token) == 3 and confidence >= 0.8 else None,
+                                  isolated_third=(not sentence and len(reference) == len(prediction) == 1
+                                                  and self.tones.get(token) == 3 and confidence >= .8))
                     for index, (token, confidence, _) in enumerate(prediction)]
+        if spans:
+            for index, contour in enumerate(contours):
+                if contour is None and (not sentence or prediction[index][1] >= .8):
+                    contours[index] = recover_short_pitch(samples, sample_rate, spans[index])
         tone_fits = [transcription_tone_fits(contour, self.tones.get(token), confidence, center, spread)
                      for contour, (token, confidence, _) in zip(contours, prediction)]
         evidence.update(self.select_transcript(options, agreements, prediction, tone_fits, lesson_reference=reference))
         durations = [np.count_nonzero((times >= lo) & (times < hi) & np.isfinite(pitch)) for lo, hi in spans]
         levels = []
-        if sentence:
-            for lo, hi in spans:
-                signal = samples[round(lo * sample_rate):round(hi * sample_rate)]
-                levels.append(10 * np.log10(max(1e-10, float(np.mean(signal ** 2)) if len(signal) else 0)))
+        for lo, hi in spans:
+            signal = samples[round(lo * sample_rate):round(hi * sample_rate)]
+            levels.append(10 * np.log10(max(1e-10, float(np.mean(signal ** 2)) if len(signal) else 0)))
         matched_spans = {target: spoken for row, (_, spoken, target) in zip(rows, alignment)
                          if row["outcome"] == "tone_uncertain"}
         tone_values = []
@@ -673,7 +869,9 @@ class MandarinAssessor:
             span = spans[spoken_index] if spans and spoken_index >= 0 else None
             if span is not None and pause_after:
                 pause_boundaries.add(span[1])
-            if row["outcome"] in ("uncertain", "model_disagreement"):
+            limited_tone = (row.get("limited_reference") and target_index in supported and spoken_index >= 0
+                            and prediction[spoken_index][1] >= .8 and len(reference) == len(prediction))
+            if row["outcome"] in ("uncertain", "model_disagreement") and not limited_tone:
                 tone_values.append(None)
                 continue
             recognizable_tones += 1
@@ -690,6 +888,9 @@ class MandarinAssessor:
                 relative_db = levels[spoken_index] - levels[previous] if levels and previous_voiced else None
                 fit, feedback = grade_neutral_tone(contour, row["tone"], previous_voiced, durations[spoken_index],
                                                    center, spread, relative_db=relative_db)
+                if (not sentence and row["tone"] != 5 and feedback == "close"
+                        and (relative_db is None or relative_db > -3)):
+                    fit, feedback = None, "pitch_uncertain"
                 if feedback == "close" and row["outcome"] == "tone_uncertain" and row["tone"] != 5:
                     row["tone"] = 5
                     row["ipa"] = row["ipa"].rstrip(TONE_LETTERS)
@@ -699,13 +900,24 @@ class MandarinAssessor:
                 lexical_tones = [tone for tone in expected_tones if tone != 5]
                 fit, feedback = grade_lexical_tone(contour, lexical_tones, row["tone"], center, spread, not pause_after,
                                                   connected=sentence and not pause_after and prediction[spoken_index][1] >= 0.8)
+                if (not sentence and fit is None and row["tone"] == 3 and 3 not in lexical_tones
+                        and prediction[spoken_index][1] >= .85):
+                    bottom = min(contour[1:4])
+                    if contour[0] - bottom >= 1.5 and contour[-1] - bottom >= 1.2 and abs(contour[-1] - contour[0]) < 1:
+                        fit, feedback = 0.0, "different"
             row["pitch_change"] = round(float(contour[-1] - contour[0]), 1)
             row["tone_feedback"] = feedback
             if row["outcome"] == "tone_uncertain" and fit is not None:
                 row["outcome"] = "match" if feedback == "close" else "tone_mismatch"
             tone_values.append(fit)
+            if not sentence and feedback in ("different", "partial") and syllables[target_index] is True:
+                syllables[target_index] = False
 
         report("scoring")
+        if disputed_tail:
+            rows.append(dict(target_index=None, hanzi=None, pinyin=None, ipa=disputed_tail,
+                             tone=self.tones.get(disputed_tail), outcome="uncertain"))
+            evidence["transcript_uncertain"] = True
         extra = sum(row["outcome"] == "extra" for row in rows)
         reliable_count = sum(row["outcome"] not in ("uncertain", "model_disagreement", "missing", "extra") for row in rows)
         pace, pace_feedback = (naturalness(times, active, spans, pause_boundaries, sentence=sentence)
@@ -714,30 +926,37 @@ class MandarinAssessor:
             labels = {spoken: f"{reference[target][0]} ({target + 1})" for target, spoken in matched_spans.items()}
             prosody, penalty = sentence_prosody(samples, sample_rate, times, pitch, spans, contours, labels, request["hanzi"])
             if prosody:
+                if matched_spans.get(len(reference) - 1) != len(spans) - 1:
+                    prosody.pop("ending_change", None)
+                # A deliberately level sequence of first tones is not evidence of poor expression.
+                if all(1 in reference[target][3] for target in matched_spans):
+                    prosody.pop("flat", None)
+                    penalty = 0.0
                 evidence["prosody"] = prosody
                 pace = max(0.0, pace - penalty)
         tones = criterion(tone_values, 25)
         tones["pitch_evaluated"] = measured_tones
         if measured_tones == 0 or measured_tones * 2 < recognizable_tones:
             tones["score"] = None
+        single = not sentence and len(reference) == 1
+        if single:
+            pace_feedback = None
         scores = {
             "initials": criterion(initials, 20),
             "finals": criterion(finals, 20),
             "tones": tones,
             "syllables": criterion(syllables, 25, extra=0 if sentence else extra),
-            "naturalness": criterion([pace], 10),
+            "naturalness": criterion([] if single else [pace], 10),
         }
         disagreement = any(row["outcome"] == "model_disagreement" for row in rows)
         if disagreement and evidence.get("preferred_transcript"):
             evidence["transcript_uncertain"] = True
         unresolved = disagreement or any(row["outcome"] in ("uncertain", "tone_uncertain") for row in rows)
-        complete = not unresolved and all(item["score"] is not None and item["evaluated"] == item["targets"]
-                                          for item in scores.values())
-        total = sum(item["score"] for item in scores.values()) if complete else None
-        summary = {"total_score": total}
         if sentence:
             summary = sentence_score(initials, finals, tone_values, syllables, scores["naturalness"]["score"],
-                                     extra, unresolved, measured_tones)
+                                     extra, unresolved, measured_tones, possible_extra=int(bool(disputed_tail)))
+        else:
+            summary = word_score(scores, rows)
         evidence["heard_pinyin"] = " ".join(filter(None, heard))
         return {"status": "model_disagreement" if disagreement else "ok", "syllables": rows,
                 "scores": scores, "pace_feedback": pace_feedback, **summary, **evidence}
@@ -754,9 +973,13 @@ def main():
                 else:
                     if assessor is None:
                         assessor = MandarinAssessor()
-                    if request.get("warm_up") is True:
+                    if request.get("isolated_path"):
+                        result = assessor.isolate_sample(request)
+                    elif request.get("warm_up") is True:
                         assessor.ensure_model()
                         result = {"status": "model_ready"}
+                    elif request.get("prepare_phonemes"):
+                        result = assessor.prepare_phonemes(request)
                     else:
                         result = assessor.assess(request, report_stage)
             response = json.dumps(result, ensure_ascii=False)

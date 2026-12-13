@@ -242,22 +242,22 @@ public class DashboardViewModel : StandingsViewModel
                 if (usesChapters)
                 {
                     var saved = FamilyLessonSession.Load(chapterPath, path, unit.Words, DateOnly.FromDateTime(DateTime.Today));
-                    if (!saved.Started || saved.Finished) continue;
+                    if (!saved.Started || saved.IsComplete(LessonApplication.For(level, i + 1))) continue;
                     string step = saved.CurrentCard().Exercise switch
                     {
                         FamilyExercise.Learn => "Học từ mới", FamilyExercise.Recall => "Nhớ nghĩa",
                         FamilyExercise.Speak => "Luyện nói", _ => "Tổng kết"
                     };
-                    _step = $"Chặng {saved.Chapter + 1}/{saved.ChapterCount} · {step}";
+                    _step = saved.Finished ? "Vận dụng" : $"Chặng {saved.Chapter + 1}/{saved.ChapterCount} · {step}";
                 }
                 else
                 {
                     var saved = GuidedLessonSession.Load(path, unit.Words.Length);
-                    if (saved.Exercise == LessonExercise.Finished || !saved.Words.Any(w => w.Seen)) continue;
+                    if (saved.IsComplete(LessonApplication.For(level, i + 1)) || !saved.Words.Any(w => w.Seen)) continue;
                     _step = saved.Exercise switch
                     {
                         LessonExercise.Learn => "Học từ mới", LessonExercise.Listen => "Luyện nghe",
-                        LessonExercise.Final => "Bài tổng hợp", _ => "Ôn từ"
+                        LessonExercise.Final => "Bài tổng hợp", LessonExercise.Finished => "Vận dụng", _ => "Ôn từ"
                     };
                 }
                 currentIndex = i;

@@ -13,3 +13,10 @@ notice, credit CC-CEDICT (https://cc-cedict.org), and keep the CC BY-SA 4.0
 license terms for the derived content: https://creativecommons.org/licenses/by-sa/4.0/
 
 Everything else in this repository is licensed CC BY 4.0 (see LICENSE).
+
+Vietnamese glosses in `hsk234-meanings-vi.tsv` are adapted from
+[CVDICT 1.0.1 by Phong Phan](https://github.com/ph0ngp/CVDICT/tree/c379d909e308343a247e51619f7839a2060a271c),
+based on CC-CEDICT (CEDICT © 1997, 1998 Paul Andrew Denisowski).
+Entries were matched by simplified Chinese and numbered Pinyin. The
+selection was shortened and missing readings were supplemented manually.
+This file is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

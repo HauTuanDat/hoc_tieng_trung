@@ -29,6 +29,8 @@ public partial class MainWindow : Window
         {
             speaking.Deactivate();
         }
+        if (DataContext is MainViewModel { CurrentViewModel: FamilyLessonViewModel lesson })
+            lesson.Deactivate();
 
         PetBattlePreloader.Instance.Dispose();
         base.OnClosed(e);

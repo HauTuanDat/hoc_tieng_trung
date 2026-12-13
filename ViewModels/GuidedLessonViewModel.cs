@@ -12,6 +12,7 @@ public sealed class GuidedLessonViewModel : ViewModelBase
     private readonly string? _path;
     private readonly Action<ChineseVocabulary, bool, bool, bool>? _onAnswer;
     private readonly Action<string>? _onCompleted;
+    private readonly LessonApplication? _application;
     private GuidedLessonSession _session;
     private bool _isReview;
     private readonly ChineseAudioService _audio = ChineseAudioService.Instance;
@@ -20,11 +21,18 @@ public sealed class GuidedLessonViewModel : ViewModelBase
     private bool _answered;
     private bool _correct;
     private string _storageStatus = "";
+    private bool _showTranscript;
+    private bool _showVietnamese;
+    private bool _applicationCorrect;
+    private bool _showExample;
+    private string _applicationFeedback = "";
+    private string _response = "";
 
     public GuidedLessonViewModel(LessonRow lesson, int? userId, Action back, Action<ChineseVocabulary, bool> speaking, Action browse,
         Action<ChineseVocabulary, bool, bool, bool>? onAnswer = null, Action<string>? onCompleted = null)
     {
         Title = lesson.Title;
+        _application = lesson.Application;
         _words = lesson.Words;
         _onAnswer = onAnswer;
         _onCompleted = onCompleted;
@@ -66,6 +74,30 @@ public sealed class GuidedLessonViewModel : ViewModelBase
         CheckCommand = new RelayCommand(() => Check(Answer), () => IsInput && !_answered && !string.IsNullOrWhiteSpace(Answer));
         SkipAnswerCommand = new RelayCommand(() => Check(string.Empty), () => IsInput && !_answered);
         ChoiceCommand = new RelayCommand(value => { if (value is string answer) Check(answer); }, _ => IsChoice && !_answered);
+        ListenContextCommand = new RelayCommand(async () =>
+        {
+            if (_application is { } task && !SoundService.Instance.IsMuted) await _audio.PlayAsync(task.Context);
+        }, () => IsApplication);
+        ToggleTranscriptCommand = new RelayCommand(() => { _showTranscript = !_showTranscript; RefreshCard(); },
+            () => IsApplication && CanToggleTranscript);
+        ToggleVietnameseCommand = new RelayCommand(() => { _showVietnamese = !_showVietnamese; RefreshCard(); },
+            () => IsApplication && ShowContext);
+        ApplicationChoiceCommand = new RelayCommand(value =>
+        {
+            if (value is not string answer || _application is not { } task) return;
+            _applicationCorrect = answer == task.Correct;
+            _applicationFeedback = _applicationCorrect ? task.Explanation : "Hãy nghe hoặc đọc lại tình huống rồi thử đáp án khác.";
+            RefreshCard();
+        }, _ => IsApplication && !_applicationCorrect);
+        ShowExampleCommand = new RelayCommand(() => { _showExample = true; RefreshCard(); },
+            () => CanCompareResponse && !_showExample);
+        CompleteApplicationCommand = new RelayCommand(() =>
+        {
+            _session.ApplicationCompleted = true;
+            if (!SaveProgress()) _session.ApplicationCompleted = false;
+            RecordCompletion();
+            RefreshCard();
+        }, () => CanCompareResponse && _showExample);
         RefreshCard();
         RecordCompletion();
     }
@@ -76,7 +108,33 @@ public sealed class GuidedLessonViewModel : ViewModelBase
     public bool HasIllustration => Illustration is not null;
     public string[] Choices { get; private set; } = [];
     public bool IsLearn => _session.Exercise == LessonExercise.Learn;
-    public bool IsFinished => _session.Exercise == LessonExercise.Finished;
+    public bool IsFinished => _session.IsComplete(_isReview ? null : _application);
+    public bool IsApplication => _application is not null && !_isReview
+        && _session.Exercise == LessonExercise.Finished && !_session.ApplicationCompleted;
+    public bool ShowVocabularyContinue => !IsFinished && !IsApplication;
+    public string? Objective => _application?.Objective;
+    public string? Context => _application?.Context;
+    public string? ContextVietnamese => _application?.ContextVietnamese;
+    public bool ShowVietnamese => ShowContext && _showVietnamese;
+    public string VietnameseButton => ShowVietnamese ? "Ẩn bản dịch" : "Xem bản dịch tiếng Việt";
+    public bool CanToggleTranscript => _application?.ListenFirst == true;
+    public bool ShowContext => !CanToggleTranscript || _showTranscript;
+    public string TranscriptButton => _showTranscript ? "Ẩn lời thoại" : "Xem lời thoại";
+    public string? ApplicationQuestion => _application?.Question;
+    public string[] ApplicationChoices => _application?.Choices ?? [];
+    public string ApplicationFeedback => _applicationFeedback;
+    public bool ShowResponse => IsApplication && _applicationCorrect;
+    public string? ApplicationTask => _application?.Task;
+    public string? ApplicationChecklist => _application?.Checklist;
+    public string? ApplicationExample => _application?.Example;
+    public string? ExampleVietnamese => _application?.ExampleVietnamese;
+    public bool ShowApplicationExample => _showExample;
+    private bool CanCompareResponse => ShowResponse && !string.IsNullOrWhiteSpace(Response);
+    public string Response
+    {
+        get => _response;
+        set { if (SetProperty(ref _response, value)) CommandManager.InvalidateRequerySuggested(); }
+    }
     public ListeningVocabulary? Vocabulary { get; private set; }
     public bool IsListen => _session.Exercise == LessonExercise.Listen;
     public bool IsChoice => Choices.Length > 1;
@@ -84,7 +142,8 @@ public sealed class GuidedLessonViewModel : ViewModelBase
     public bool IsAnswered => _answered;
     public bool HasExample => IsLearn && !string.IsNullOrWhiteSpace(Word?.ExampleHanzi);
     public bool CanMarkConfident => _answered && _correct && _session.Exercise != LessonExercise.Final;
-    public string Progress => $"Đã xem {_session.Words.Count(word => word.Seen)}/{_words.Length} từ · Nhớ đúng hai lượt {_session.Words.Count(word => word.Correct >= 2)}/{_words.Length} · Tổng hợp {_session.Words.Count(word => word.FinalPassed)}/{_words.Length}";
+    public string Progress => $"Đã xem {_session.Words.Count(word => word.Seen)}/{_words.Length} từ · Nhớ đúng hai lượt {_session.Words.Count(word => word.Correct >= 2)}/{_words.Length} · Tổng hợp {_session.Words.Count(word => word.FinalPassed)}/{_words.Length}"
+        + (_application is not null && !_isReview ? $" · Vận dụng {(_session.ApplicationCompleted ? 1 : 0)}/1" : "");
     public string ReviewWords => string.Join(" · ", _words.Where((_, i) => _session.Words[i].NeedsReview).Select(word => word.Word));
     public bool HasReviewWords => ReviewWords.Length > 0;
     public string StorageStatus => _storageStatus;
@@ -97,7 +156,7 @@ public sealed class GuidedLessonViewModel : ViewModelBase
         LessonExercise.Listen when IsChoice => "Nghe mẫu rồi chọn nghĩa phù hợp.",
         LessonExercise.Listen => "Nghe mẫu rồi nhập chữ Hán.",
         LessonExercise.Final => $"Kiểm tra tổng hợp · Nhập chữ Hán cho “{Word?.Meaning}”",
-        LessonExercise.Finished => "Đã hoàn thành bài học",
+        LessonExercise.Finished => IsApplication ? "Vận dụng vào tình huống" : "Đã hoàn thành bài học",
         _ => $"Nhập chữ Hán cho “{Word?.Meaning}”"
     };
     public string Answer
@@ -118,6 +177,12 @@ public sealed class GuidedLessonViewModel : ViewModelBase
     public ICommand SkipAnswerCommand { get; }
     public ICommand ChoiceCommand { get; }
     public ICommand ReviewCommand { get; }
+    public ICommand ListenContextCommand { get; }
+    public ICommand ToggleTranscriptCommand { get; }
+    public ICommand ToggleVietnameseCommand { get; }
+    public ICommand ApplicationChoiceCommand { get; }
+    public ICommand ShowExampleCommand { get; }
+    public ICommand CompleteApplicationCommand { get; }
 
     private Task PlayAsync(string? rate = null) =>
         !SoundService.Instance.IsMuted && Word is { } word
@@ -172,20 +237,25 @@ public sealed class GuidedLessonViewModel : ViewModelBase
         _session.Advance(_correct, confident);
         _answered = _correct = false;
         _answer = "";
-        if (_path is not null)
-        {
-            try
-            {
-                _session.Save(_isReview ? _path + ".review" : _path);
-                _storageStatus = "";
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-            {
-                _storageStatus = "Chưa lưu được tiến độ trên máy.";
-            }
-        }
+        SaveProgress();
         RecordCompletion();
         RefreshCard();
+    }
+
+    private bool SaveProgress()
+    {
+        if (_path is null) return true;
+        try
+        {
+            _session.Save(_isReview ? _path + ".review" : _path);
+            _storageStatus = "";
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _storageStatus = "Chưa lưu được tiến độ trên máy.";
+            return false;
+        }
     }
 
     private void RecordCompletion()

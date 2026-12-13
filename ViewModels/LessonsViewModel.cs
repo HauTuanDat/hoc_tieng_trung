@@ -15,9 +15,16 @@ public sealed record LessonRow(int Number, string Title, ChineseVocabulary[] Wor
     public bool GuidedStarted { get; init; }
     public int GuidedSeen { get; init; }
     public bool UsesChapters { get; init; }
+    public int CompletedChapters { get; init; }
+    public int ChapterCount { get; init; }
+    internal LessonApplication? Application { get; init; }
+    public string? Objective => Application?.Objective;
+    public bool ApplicationPending { get; init; }
     internal IReadOnlyList<ChineseVocabulary> RecallPool { get; init; } = [];
     public int ReviewsDue { get; init; }
     public string Status => GuidedComplete ? UsesChapters ? "Đã học hết các chặng" : "Đã qua bài tổng hợp"
+        : ApplicationPending ? "Còn phần vận dụng"
+        : GuidedStarted && UsesChapters ? $"Đã xong {CompletedChapters}/{ChapterCount} chặng"
         : GuidedStarted ? "Đang học" : Practiced == Words.Length ? "Đã luyện từ vựng" : Practiced > 0 ? "Đang học" : "Chưa học";
     public string Progress => $"{Math.Max(Practiced, GuidedSeen)}/{Words.Length} từ • {Status}";
 }
@@ -29,7 +36,9 @@ public sealed class LessonsViewModel : ViewModelBase
         ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "Công xưởng", "Kế toán", "Xuất nhập khẩu"];
 
     public string Level { get; }
-    public string Heading => $"Lộ trình {Level}";
+    public string Heading => Hsk30Lessons.RoadmapCaption(Level) is { Length: > 0 } caption
+        ? $"{Level} · {caption}"
+        : $"Lộ trình {Level}";
     public bool IsCombinedHsk => Hsk30Catalog.SourceLevelFor(Level) is not null;
     private IReadOnlyList<LessonRow> _lessons = [];
     public IReadOnlyList<LessonRow> Lessons
@@ -45,6 +54,7 @@ public sealed class LessonsViewModel : ViewModelBase
         {
             if (!SetProperty(ref _selected, value)) return;
             OnPropertyChanged(nameof(SelectedCaption));
+            OnPropertyChanged(nameof(HasChallenge));
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -66,9 +76,11 @@ public sealed class LessonsViewModel : ViewModelBase
     public ICommand ListeningCommand { get; }
     public ICommand SpeakingCommand { get; }
     public ICommand ReviewCommand { get; }
+    public ICommand ChallengeCommand { get; }
+    public bool HasChallenge => Selected is { } row && AppointmentChallenge.Available(Level, row.Number);
 
     public LessonsViewModel(string level, Action<string> changeLevel, Action<LessonRow> vocabulary,
-        Action<LessonRow> listening, Action<LessonRow> speaking, Action<LessonRow> review)
+        Action<LessonRow> listening, Action<LessonRow> speaking, Action<LessonRow> review, Action? challenge = null)
     {
         level = Hsk30Catalog.StudyLevel(level);
         Level = Levels.Contains(level) ? level : Levels[0];
@@ -76,6 +88,7 @@ public sealed class LessonsViewModel : ViewModelBase
         VocabularyCommand = LessonCommand(vocabulary);
         ListeningCommand = LessonCommand(listening);
         SpeakingCommand = LessonCommand(speaking);
+        ChallengeCommand = new RelayCommand(() => challenge?.Invoke(), () => HasChallenge && challenge is not null);
         ReviewCommand = new RelayCommand(() => { if (DueLesson is { } row) review(row); }, () => DueLesson is not null);
     }
 
@@ -90,7 +103,8 @@ public sealed class LessonsViewModel : ViewModelBase
             var today = DateOnly.FromDateTime(DateTime.Today);
             bool usesChapters = FamilyLessonContent.UsesChapters(Level);
             ChineseVocabulary[] recallPool = usesChapters ? lessons.SelectMany(lesson => lesson.Words).ToArray() : [];
-            Lessons = lessons.Select((lesson, index) => BuildRow(lesson, index + 1, userId, today, usesChapters, recallPool)).ToArray();
+            Lessons = lessons.Select((lesson, index) => BuildRow(lesson, index + 1, userId, today, usesChapters, recallPool,
+                LessonApplication.For(Level, index + 1))).ToArray();
             Selected = Lessons.FirstOrDefault(row => row.Number == selectedLesson)
                 ?? Lessons.FirstOrDefault(row => !row.GuidedComplete) ?? Lessons.FirstOrDefault();
             Status = Lessons.Count == 0 ? "Cấp độ này chưa có bài học." : "";
@@ -108,11 +122,12 @@ public sealed class LessonsViewModel : ViewModelBase
     }
 
     private static LessonRow BuildRow(VocabularyLesson lesson, int number, int? userId, DateOnly today,
-        bool usesChapters, ChineseVocabulary[] recallPool)
+        bool usesChapters, ChineseVocabulary[] recallPool, LessonApplication? application)
     {
         var row = new LessonRow(number, lesson.Title, lesson.Words, lesson.Words.Count(VocabStudyViewModel.HasPracticed))
         {
             UsesChapters = usesChapters,
+            Application = application,
             RecallPool = recallPool
         };
         if (userId is not > 0) return row;
@@ -123,7 +138,10 @@ public sealed class LessonsViewModel : ViewModelBase
             var session = FamilyLessonSession.Load(FamilyLessonSession.PathFor(userId.Value, lesson.Words), path, lesson.Words, today);
             return row with
             {
-                GuidedComplete = session.Finished,
+                GuidedComplete = session.IsComplete(application),
+                ApplicationPending = session.Finished && !session.IsComplete(application),
+                CompletedChapters = session.Chapter,
+                ChapterCount = session.ChapterCount,
                 GuidedStarted = session.Started,
                 GuidedSeen = session.Words.Count(word => word.Seen),
                 ReviewsDue = session.ReviewsDue(today)
@@ -133,7 +151,8 @@ public sealed class LessonsViewModel : ViewModelBase
         var saved = GuidedLessonSession.Load(path, lesson.Words.Length);
         return row with
         {
-            GuidedComplete = saved.Exercise == LessonExercise.Finished,
+            GuidedComplete = saved.IsComplete(application),
+            ApplicationPending = saved.Exercise == LessonExercise.Finished && !saved.IsComplete(application),
             GuidedStarted = saved.Turn > 0,
             GuidedSeen = saved.Words.Count(word => word.Seen)
         };

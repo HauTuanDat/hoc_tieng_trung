@@ -46,7 +46,7 @@ internal static class FamilyLessonContent
     ];
 
     private static readonly Dictionary<int, Entry> Examples = Family.Concat(Food).ToDictionary(entry => entry.Number);
-    internal static bool UsesChapters(string level) => level == "HSK 1";
+    internal static bool UsesChapters(string level) => level is "HSK 1" or "HSK 2" or "HSK 3" or "HSK 4";
 
     internal static ChineseVocabulary WithExample(ChineseVocabulary word)
     {
@@ -64,7 +64,7 @@ internal static class FamilyLessonContent
 
     internal static string? ReferenceAudio(ChineseVocabulary? word)
     {
-        if (word?.Hsk30OrderNumber is not int number) return null;
+        if (word?.Level != "HSK 1" || word.Hsk30OrderNumber is not int number) return null;
         string file = Path.Combine(AppContext.BaseDirectory, "Assets", "Hsk30", "ReferenceAudio", $"{number}.wav");
         return File.Exists(file) ? file : null;
     }

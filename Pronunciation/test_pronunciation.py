@@ -1,4 +1,6 @@
 import os
+import json
+import re
 import sys
 import tempfile
 import unittest
@@ -10,7 +12,7 @@ import soundfile as sf
 import torch
 from scipy.signal import butter, sosfilt
 
-from acoustics import grade_lexical_tone, grade_neutral_tone, pitch_contour, syllable_spans
+from acoustics import grade_lexical_tone, grade_neutral_tone, pitch_contour, syllable_spans, sentence_prosody, naturalness
 from recording import prepare_recording, read_recording
 
 
@@ -51,6 +53,51 @@ class RecordingTests(unittest.TestCase):
 
 
 class ToneTests(unittest.TestCase):
+    def test_short_pitch_recovery_needs_periodic_audio(self):
+        from acoustics import recover_short_pitch
+        times = np.arange(1600) / 16000
+        contour = recover_short_pitch(.002 * np.sin(2 * np.pi * 180 * times), 16000, (0, .1))
+        self.assertIsNotNone(contour)
+        self.assertLess(np.ptp(contour), .5)
+        self.assertIsNone(recover_short_pitch(np.zeros_like(times), 16000, (0, .1)))
+
+    def test_particle_needs_more_than_short_duration_when_loud_and_inflected(self):
+        falling = np.array([4, 3, 2, 1, 0])
+        self.assertIsNone(grade_neutral_tone(falling, 4, 20, 9, 0, 5, relative_db=2)[0])
+        self.assertEqual(grade_neutral_tone(np.zeros(5), 1, 20, 15, 0, 5, relative_db=-6)[1], "close")
+        self.assertNotEqual(grade_neutral_tone(np.zeros(5), 1, 20, 15, 0, 5, relative_db=0)[1], "close")
+
+    def test_sentence_prosody_tracks_focus_and_falling_question_without_penalty(self):
+        times = np.arange(100) / 100
+        spans = [(0, .2), (.2, .6), (.6, .8), (.8, 1)]
+        signal = np.ones(16000) * .04
+        signal[3200:9600] *= 3
+        contours = [np.zeros(5), np.ones(5) * 4, np.zeros(5), np.linspace(1, -2, 5)]
+        labels = dict(enumerate("你喜欢吗"))
+        data, penalty = sentence_prosody(signal, 16000, times, np.ones(100), spans, contours, labels, "你喜欢吗？”")
+        self.assertEqual((data["kind"], data["prominent"], data["ending_change"]), ("question", "喜", -3))
+        self.assertEqual(penalty, 0)
+        data, penalty = sentence_prosody(np.ones(16000), 16000, times, np.ones(100), spans,
+                                         [np.zeros(5)] * 4, labels, "太好了！")
+        self.assertEqual(data["kind"], "exclamation")
+        self.assertTrue(data["flat"])
+        self.assertGreater(penalty, 0)
+        self.assertNotIn("prominent", data)
+        data, penalty = sentence_prosody(signal, 16000, times, np.ones(100), spans, contours, {0: "你", 1: "喜"}, "你喜欢吗？")
+        self.assertNotIn("ending_change", data)
+        self.assertEqual(penalty, 0)
+
+    def test_relative_pause_and_pitch_coverage_at_three_rates(self):
+        for frames in (14, 23, 35):
+            gap = frames // 2
+            step = frames + gap
+            times = np.arange(4 * step) / 100
+            active = np.arange(len(times)) % step < frames
+            pitch = np.where(active, 160., np.nan)
+            spans = syllable_spans([(i * step + frames / 2) / 100 for i in range(4)], times, pitch, active, sentence=True)
+            self.assertEqual(sum(pitch_contour(times, pitch, span) is not None for span in spans), 4)
+            self.assertEqual(naturalness(times, active, spans, set(), sentence=True)[1], "steady_pace")
+
     def test_sentence_keeps_first_vowel_and_splits_at_silence(self):
         times = np.arange(80) * 0.01
         pitch = np.full(80, np.nan)
@@ -128,6 +175,23 @@ class ReferenceTests(unittest.TestCase):
         cls.asr_matches = staticmethod(asr_matches)
         cls.score = staticmethod(sentence_score)
 
+    def test_phonemes_are_reused_only_once_for_the_same_recording(self):
+        assessor = self.assessor
+        request = {"wav_path": "word.wav", "prepared": True, "phoneme_key": "first"}
+        with patch("assess.read_recording", return_value=("ok", np.zeros(1600), 16000)), \
+                patch.object(assessor, "model", object()), \
+                patch.object(assessor, "recognize", return_value=([], None)) as recognize:
+            assessor.prepare_phonemes({"wav_path": "word.wav", "prepare_phonemes": "first"})
+            assessor.assess(request, lambda _: None)
+            self.assertEqual(recognize.call_count, 1)
+            assessor.assess(request, lambda _: None)
+            self.assertEqual(recognize.call_count, 2)
+            for changed in ({"phoneme_key": "second"}, {"wav_path": "sentence.wav"}):
+                assessor.prepare_phonemes({"wav_path": "word.wav", "prepare_phonemes": "first"})
+                recognize.reset_mock()
+                assessor.assess({**request, **changed}, lambda _: None)
+                recognize.assert_called_once()
+
     def test_sentence_bounds_do_not_turn_unknowns_into_confirmed_matches(self):
         full = [True] * 5
         result = self.score(full, full, [1, 1, None, 1, 1], full, 10, 0, True, 4)
@@ -152,6 +216,10 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(self.score(short, short, short, short, 10, 0, False, 4)["total_score"], 82)
         partial = self.score(full, full, [1, 1, None, 1, 1], full, 10, 1, True, 4)
         self.assertEqual((partial["score_lower"], partial["score_upper"]), (80, 85))
+        disputed = self.score(full, full, full, full, 10, 0, True, 5, possible_extra=1)
+        self.assertEqual((disputed["score_lower"], disputed["score_upper"]), (85, 100))
+        self.assertIsNone(disputed["total_score"])
+        self.assertEqual(disputed["extra_penalty"], 0)
         long = [True] * 25
         self.assertEqual(self.score(long, long, long, long, 10, 1, False, 25)["total_score"], 88)
 
@@ -169,6 +237,60 @@ class ReferenceTests(unittest.TestCase):
     def test_independent_er_keeps_its_syllable(self):
         reference = self.assessor.reference("女儿", "nǚ’ér")
         self.assertEqual([row[:2] for row in reference], [("女", "nv3"), ("儿", "er2")])
+
+    def test_connected_readings_respect_context_and_punctuation(self):
+        for text, written, index, tones in [
+            ("我很好", "wǒ hén hǎo", 0, {2, 3}), ("我很好", "wǒ hén hǎo", 1, {2, 3}),
+            ("我，很好", "wǒ, hěn hǎo", 0, {3}), ("第一名", "", 1, {1}),
+            ("一九九一", "", 0, {1}), ("一个", "yī ge", 0, {1, 2}),
+            ("一杯", "yī bēi", 0, {1, 4}), ("看一看", "", 1, {1, 2, 5}),
+            ("好不好", "", 1, {4, 5}), ("不是", "bù shì", 0, {2, 4}),
+            ("不，好", "bù, hǎo", 0, {4}), ("的确", "", 0, {2}),
+            ("了解", "", 0, {2, 3}), ("着急", "", 0, {2}),
+            ("我的书", "", 1, {5}), ("我买了", "", 2, {5}), ("看着我", "", 1, {5})
+        ]:
+            with self.subTest(text=text, index=index):
+                self.assertEqual(set(self.assessor.reference(text, written)[index][3]), tones)
+
+    def test_weak_tail_requires_two_decodes_and_preserves_repetitions(self):
+        m = self.assessor
+        prediction = [("a", .96, .1), ("b", .95, .3), ("c", .6, .65)]
+        with patch("assess.Sound") as sound, patch.object(m, "transcript_agreements", return_value=[1]), \
+                patch.object(m, "recognize") as decode:
+            sound.return_value.lengthen.return_value.values = np.ones((1, 1600))
+            def check(tokens, text="你好"):
+                return m.transient_tail(np.ones(1600), 16000, tokens, [text], .60, 0)
+            decode.return_value = (prediction[:-1], None)
+            self.assertTrue(check(prediction))
+            self.assertEqual(decode.call_count, 2)
+            self.assertFalse(check(prediction, "你好啊"))
+            self.assertFalse(check(prediction[:-1] + [("b", .6, .65)]))
+            self.assertFalse(check(prediction[:-1] + [("c", .98, .65)]))
+            self.assertFalse(check(prediction[:-1] + [("c", .6, .45)]))
+            decode.side_effect = [(prediction[:-1], None), (prediction, None)]
+            self.assertFalse(check(prediction))
+
+    def test_particle_recheck_needs_original_audio_support_and_matching_neighbours(self):
+        m = self.assessor
+        ref = m.reference("买了书", "mǎi le shū")
+        base = ref[1][2]
+        neutral = next(m.tokens[k] for k in m.base_tokens[base] if m.tones.get(m.tokens[k]) == 5)
+        predicted = [(ref[0][2], .9, .0125), ("other", .65, .0725), (ref[2][2], .9, .1325)]
+        alternate = [predicted[0], (neutral, .8, .085), predicted[2]]
+        probs = torch.zeros(3, len(m.token_ids))
+        def check(support):
+            return m.check_sentence_tokens(np.ones(1600), 16000, predicted, probs, ref, support)
+        with patch("assess.Sound") as sound, patch.object(m, "frame_seconds", .06, create=True), \
+                patch.object(m, "recognize", return_value=(alternate, None)):
+            sound.return_value.lengthen.return_value.values = np.ones((1, 1600))
+            self.assertFalse(check({1})[1])
+            probs[1, m.token_ids[neutral]] = .25
+            self.assertFalse(check(set())[1])
+            revised, checked = check({1})
+            self.assertEqual(checked, {1})
+            self.assertEqual(revised[1], (neutral, .8, predicted[1][2]))
+            alternate[0] = ("changed", .9, .01)
+            self.assertFalse(check({1})[1])
 
     def test_transcript_indices_follow_syllables_after_rhotic_suffix(self):
         reference = self.assessor.reference("这儿有水", "zhèr yǒu shuǐ")
@@ -188,6 +310,12 @@ class ReferenceTests(unittest.TestCase):
             (192, "水", "shuǐ", "shuí"), (159, "苹果", "píngguǒ", None),
             (16, "菜", "cài", "cǎi"), (127, "面条儿", "miàntiáor", None),
         ]
+        known = {number for number, *_ in cases}
+        for number, word, reading in re.findall(r"\| (\d+)\.wav \| (.*?) \| (.*?) \|",
+                                                 (audio / "NOTICE.md").read_text(encoding="utf8")):
+            if int(number) not in known:
+                cases.append((int(number), word, reading, None))
+        cases.append((8, "包子", "bāozi", None))
         with tempfile.TemporaryDirectory() as directory:
             cleaned = Path(directory) / "clean.wav"
             for number, hanzi, pinyin, wrong in cases:
@@ -204,9 +332,53 @@ class ReferenceTests(unittest.TestCase):
                     self.assertEqual(result["status"], "ok")
                     self.assertIsNotNone(result["total_score"])
                     self.assertTrue(all(row["outcome"] == "match" for row in result["syllables"]))
+                    if len(result["syllables"]) == 1:
+                        self.assertEqual(result["scores"]["naturalness"]["targets"], 0)
+                        self.assertIsNone(result["pace_feedback"])
+                    if number == 221:
+                        self.assertEqual(result["scores"]["initials"]["targets"], 0)
+                    if number == 127:
+                        self.assertIn(result["syllables"][-1]["rhotic"], ("supported", "weak", "uncertain"))
+                    if number == 86:
+                        signal, rate = sf.read(raw)
+                        quiet = Path(directory) / "soft.wav"
+                        sf.write(quiet, signal * (.003 / np.max(np.abs(signal))), rate)
+                        self.assertEqual(prepare_recording(quiet, cleaned)["status"], "ok")
+                        soft = self.assessor.assess(request | {"original_wav_path": str(quiet)}, lambda _: None)
+                        self.assertEqual(soft["syllables"][0]["outcome"], "match")
                     if wrong:
                         result = self.assessor.assess(request | {"pinyin": wrong}, lambda stage: None)
                         self.assertTrue(any(row["outcome"] != "match" for row in result["syllables"]))
+                        if number in (16, 192, 221):
+                            self.assertEqual(result["syllables"][0]["outcome"], "tone_mismatch")
+                            self.assertLessEqual(result["total_score"], 69)
+
+    def test_catalog_references_and_alternative_readings(self):
+        m = self.assessor
+        root = Path(__file__).resolve().parent.parent / "Assets" / "Hsk30"
+        for level in range(1, 7):
+            items = json.loads((root / f"hsk30-words-{level}.json").read_text(encoding="utf8"))["items"]
+            for item in items:
+                readings = [d["pinyin"] for d in item["official_definitions"] if d["pinyin"]]
+                readings = readings or [d["pinyin"] for d in item["full_definitions"] if d["pinyin"]][:1]
+                self.assertTrue(m.word_reference(item["word"], " / ".join(readings), []), item["word"])
+        for hanzi, alternatives, reading in [("熟", "shú / shóu", "shóu"), ("熟", "shú / shóu", "shú"),
+                                              ("谁", "shéi / shuí", "shuí")]:
+            row = m.reference(hanzi, reading)[0]
+            token = next(m.tokens[k] for k in m.base_tokens[row[2]] if m.tones.get(m.tokens[k]) == 2)
+            self.assertEqual(m.word_reference(hanzi, alternatives, [(token, .99, .1)])[0], row)
+        for word, reading in [("丢", "diū"), ("丢失", "diūshī"), ("嗯", "gǹ"), ("谁", "shéi")]:
+            self.assertTrue(m.reference(word, reading)[0][2].startswith("reference/"))
+
+    def test_word_partial_credit_and_tone_limit(self):
+        from assess import segment_credit, word_score, criterion
+        self.assertEqual(segment_credit("zh", "z", True), .5)
+        self.assertEqual(segment_credit("ang", "an", False), .5)
+        self.assertEqual(segment_credit("b", "sh", True), 0)
+        scores = {"known": criterion([1], 90), "unused": criterion([], 10)}
+        self.assertEqual(word_score(scores, [{"outcome": "match"}])["total_score"], 100)
+        self.assertEqual(word_score(scores, [{"outcome": "tone_mismatch", "tone_feedback": "different"}])["total_score"], 69)
+        self.assertIsNone(word_score(scores, [{"outcome": "uncertain"}])["total_score"])
 
 
 if __name__ == "__main__":

@@ -14,13 +14,15 @@ internal static class VocabularyImages
     private static readonly Int32Rect ContextScene = new(16, 16, 352, 242);
     private static readonly Lazy<ILookup<(string Level, string Word), Illustration>> Catalog =
         new(LoadCatalog);
+    private static readonly Lazy<ILookup<string, LegacyCard>> Icons = new(LoadIcons);
 
     public static VocabularyIllustration? Load(ChineseVocabulary vocabulary)
     {
         var image = LoadForLevel(vocabulary, vocabulary.Level);
         string? sourceLevel = vocabulary.Hsk30OrderNumber.HasValue
             ? Hsk30Catalog.SourceLevelFor(vocabulary.Level) : null;
-        return image ?? (sourceLevel is null ? null : LoadForLevel(vocabulary, sourceLevel));
+        return image ?? (sourceLevel is null ? null : LoadForLevel(vocabulary, sourceLevel))
+            ?? LoadLegacyIcon(vocabulary);
     }
 
     private static VocabularyIllustration? LoadForLevel(ChineseVocabulary vocabulary, string sourceLevel)
@@ -50,9 +52,39 @@ internal static class VocabularyImages
         return illustrations.ToLookup(item => (item.Level, item.Word.Normalize()));
     }
 
+    private static ILookup<string, LegacyCard> LoadIcons()
+    {
+        using var stream = OpenResource("catalog.json");
+        var cards = stream is null ? [] : JsonSerializer.Deserialize<LegacyCard[]>(stream,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+        return cards.Where(card => card.Type == "icon").ToLookup(card => card.Word.Normalize());
+    }
+
+    private static VocabularyIllustration? LoadLegacyIcon(ChineseVocabulary word)
+    {
+        if (Hsk30Catalog.StudyLevel(word.Level) is not ("HSK 2" or "HSK 3" or "HSK 4")) return null;
+        string hanzi = word.Word.Trim().Normalize();
+        var card = Icons.Value[hanzi].FirstOrDefault();
+        if (card is null || ReadBitmap(card.File) is not { PixelWidth: 320, PixelHeight: 220 } bitmap) return null;
+        // The older cards print an English gloss beneath the icon.
+        var icon = new CroppedBitmap(bitmap, new Int32Rect(107, 10, 106, 90));
+        icon.Freeze();
+        return new VocabularyIllustration(icon, word.Meaning, null, null);
+    }
+
     private static VocabularyIllustration? LoadIllustration(Illustration illustration)
     {
-        using var stream = OpenResource(illustration.File);
+        if (ReadBitmap(illustration.File) is not { } bitmap) return null;
+        BitmapSource scene = illustration.HasEmbeddedCaption && bitmap.PixelWidth == 384 && bitmap.PixelHeight == 384
+            ? new CroppedBitmap(bitmap, ContextScene)
+            : bitmap;
+        scene.Freeze();
+        return new VocabularyIllustration(scene, illustration.Alt, illustration.ExampleHanzi, illustration.ExampleMeaning);
+    }
+
+    private static BitmapImage? ReadBitmap(string file)
+    {
+        using var stream = OpenResource(file);
         if (stream is null) return null;
 
         try
@@ -62,11 +94,8 @@ internal static class VocabularyImages
             bitmap.StreamSource = stream;
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
             bitmap.EndInit();
-            BitmapSource scene = illustration.HasEmbeddedCaption && bitmap.PixelWidth == 384 && bitmap.PixelHeight == 384
-                ? new CroppedBitmap(bitmap, ContextScene)
-                : bitmap;
-            scene.Freeze();
-            return new VocabularyIllustration(scene, illustration.Alt, illustration.ExampleHanzi, illustration.ExampleMeaning);
+            bitmap.Freeze();
+            return bitmap;
         }
         catch (Exception error) when (error is IOException or NotSupportedException or FormatException)
         {
@@ -88,4 +117,5 @@ internal static class VocabularyImages
 
     private sealed record Illustration(string Level, string Word, string[] Meanings, string File,
         bool DefaultForWord, string? Alt, string? ExampleHanzi, string? ExampleMeaning, bool HasEmbeddedCaption);
+    private sealed record LegacyCard(string Word, string File, string Type);
 }

@@ -144,7 +144,15 @@ public class HskService : IHskService
         level = Hsk30Catalog.StudyLevel(level);
         string? source = Hsk30Catalog.SourceLevelFor(level);
         var words = await ReadVocabulariesAsync(level, source, null, int.MaxValue, true);
-        return Hsk30Lessons.Build(level, Hsk30Lessons.MergeWords(level, words));
+        words = Hsk30Lessons.MergeWords(level, words);
+        var lessons = Hsk30Lessons.Build(level, words);
+        if (_userId > 0 && level is ("HSK 2" or "HSK 3" or "HSK 4"))
+        {
+            var folder = GuidedLessonSession.Folder(_userId);
+            if (Directory.Exists(folder))
+                GuidedLessonMigration.Import(folder, Hsk30Lessons.BuildPrevious(level, words), lessons);
+        }
+        return lessons;
     });
 
     private async Task<List<ChineseVocabulary>> ReadVocabulariesAsync(string? level, string? secondLevel, string? searchQuery,
@@ -623,6 +631,9 @@ public class HskService : IHskService
         string meaning = reader.GetString(5);
         string? vietnamese = level == Hsk30Catalog.SourceLevelFor("HSK 1")
             ? Hsk30Lessons.LocalizeHsk1Meaning(orderNumber, word, meaning.Trim()) : null;
+        if (meaning.Trim() is "" or "Chưa có nghĩa trong bộ dữ liệu" ||
+            meaning.TrimStart().StartsWith("[EN] ", StringComparison.Ordinal))
+            vietnamese ??= HskVietnameseGlossary.Lookup(level, orderNumber, word);
         return new ChineseVocabulary
         {
             Id = reader.GetInt32(0),

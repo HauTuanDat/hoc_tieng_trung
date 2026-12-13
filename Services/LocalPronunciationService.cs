@@ -8,11 +8,12 @@ namespace QuizApp.Services;
 public sealed record PronunciationSyllable(
     string? Hanzi, string? Pinyin, string? Ipa, int? Tone, string Outcome,
     string? ExpectedInitial, string? ExpectedFinal, string? ActualInitial, string? ActualFinal,
-    string? ToneFeedback, double? PitchChange, int? TargetIndex = null)
+    string? ToneFeedback, double? PitchChange, int? TargetIndex = null, bool TempoChecked = false,
+    bool LimitedReference = false, string? Rhotic = null, bool NearInitial = false, bool NearFinal = false)
 {
-    public string Target => Hanzi is null ? "Âm tiết đọc thêm" : $"{Hanzi}  {Pinyin}";
+    public string Target => Hanzi is null ? (Outcome == "extra" ? "Âm tiết đọc thêm" : "Âm chưa xác định") : $"{Hanzi}  {Pinyin}";
 
-    public string Feedback => Outcome switch
+    public string Feedback => LimitedReference ? "Bộ âm vị chưa hỗ trợ đầy đủ cách đọc này." : Outcome switch
     {
         "match" => "Âm tiết và thanh điệu sát mẫu",
         "tone_mismatch" => "Âm tiết khớp, thanh điệu cần luyện thêm",
@@ -31,8 +32,10 @@ public sealed record PronunciationSyllable(
         _ => Ipa
     });
 
-    public string PracticeTip => Outcome switch
+    public string PracticeTip => LimitedReference ? "Chỉ các phần đo được mới có điểm. Hãy nghe mẫu để đối chiếu phần còn lại." : Outcome switch
     {
+        "model_disagreement" when (Hanzi, Pinyin) is ("的", "de") or ("了", "le") or ("着", "zhe") =>
+            $"Chưa phân biệt rõ cách đọc của {Hanzi}. Trong câu này, hãy đọc nhẹ và ngắn âm {Pinyin}, rồi nối với phần còn lại.",
         "model_disagreement" or "uncertain" or "tone_uncertain" =>
             "Bộ chấm chưa đủ chắc về âm này. Hãy nghe mẫu rồi đọc lại bằng giọng bình thường.",
         "tone_mismatch" => "Nghe hướng lên xuống của giọng mẫu, bắt chước một lần chậm rồi đọc lại cả từ hoặc câu.",
@@ -48,7 +51,9 @@ public sealed record PronunciationSyllable(
     public string SegmentFeedback => string.Join(" · ", new[]
     {
         DescribeSegment("Thanh mẫu", ExpectedInitial, ActualInitial, DisplayInitial),
-        DescribeSegment("Vận mẫu", ExpectedFinal, ActualFinal, DisplayFinal)
+        DescribeSegment("Vận mẫu", ExpectedFinal, ActualFinal, DisplayFinal),
+        NearInitial ? "Âm đầu gần mẫu, được nửa điểm thành phần" : null,
+        NearFinal ? "Vần gần mẫu, được nửa điểm thành phần" : null
     }.OfType<string>());
 
     public string ToneDetail => (ToneFeedback, PitchChange) switch
@@ -85,6 +90,25 @@ public sealed record PronunciationScores(
     PronunciationCriterion Initials, PronunciationCriterion Finals, PronunciationCriterion Tones,
     PronunciationCriterion Syllables, PronunciationCriterion Naturalness);
 
+public sealed record SentenceProsody(string Kind, double PitchRange, int Observed, int Spoken,
+    double? EndingChange = null, double? PhraseChange = null, string? Prominent = null, bool Flat = false)
+{
+    private static string Direction(double delta) => delta >= 1 ? "đi lên" : delta <= -1 ? "đi xuống" : "khá ngang";
+
+    public string Describe()
+    {
+        string kind = Kind switch { "question" => "Câu hỏi", "exclamation" => "Câu cảm thán", _ => "Câu đọc" };
+        var details = new List<string> { $"{kind} · Đo được {Observed}/{Spoken} âm tiết. Cao độ giữa các âm chênh khoảng {PitchRange:0.0} bán âm." };
+        if (PhraseChange is double phrase) details.Add($"Từ đầu đến cuối phần đo được, giọng {Direction(phrase)}.");
+        if (EndingChange is double end) details.Add($"Âm cuối {Direction(end)}.");
+        if (Prominent is not null) details.Add($"Âm nổi bật nhất là {Prominent}.");
+        if (Flat) details.Add("Cao độ và âm lượng ít thay đổi. Hãy thử nhấn rõ từ mang ý chính.");
+        if (Kind == "question") details.Add("Giữ thanh của từng chữ khi hỏi. Không cần lên giọng ở mọi câu hỏi.");
+        if (Kind == "exclamation") details.Add("Thử nhấn từ thể hiện cảm xúc và giữ rõ thanh điệu.");
+        return string.Join(" ", details);
+    }
+}
+
 public sealed record PronunciationAssessment(
     string Status, IReadOnlyList<PronunciationSyllable>? Syllables = null,
     PronunciationScores? Scores = null, int? TotalScore = null, string? PaceFeedback = null,
@@ -92,7 +116,8 @@ public sealed record PronunciationAssessment(
     string? PreferredTranscript = null, string? HeardPinyin = null,
     string? AlternateTranscript = null, bool TranscriptUncertain = false, bool PlaybackReady = false,
     bool UsedLessonSpelling = false, bool HasUnscoredRhoticSuffix = false,
-    int? EstimatedScore = null, int? ScoreLower = null, int? ScoreUpper = null, int ExtraPenalty = 0);
+    int? EstimatedScore = null, int? ScoreLower = null, int? ScoreUpper = null, int ExtraPenalty = 0,
+    SentenceProsody? Prosody = null, bool DiscardedTail = false, bool UncertainTail = false, bool ToneCap = false);
 
 public sealed class LocalPronunciationService
 {
@@ -143,14 +168,69 @@ public sealed class LocalPronunciationService
     public Task<PronunciationAssessment> PrepareAudioAsync(string wavPath, string outputPath, CancellationToken cancellationToken,
         string? playbackPath = null) => RunAsync(new { wavPath, outputPath, playbackPath }, null, cancellationToken);
 
+    internal async Task<string?> IsolatedSampleAsync(string voice, string context, string hanzi, string pinyin)
+    {
+        if (hanzi == "哪" && pinyin.Trim().Normalize().ToLowerInvariant() is "nǎ" or "na3")
+        {
+            var recording = Path.Combine(AppContext.BaseDirectory, "Assets", "Hsk30", "ReferenceAudio", "131.wav");
+            if (File.Exists(recording)) return recording;
+        }
+        var key = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            Encoding.UTF8.GetBytes(string.Join("|", "isolated-v3", voice, context, hanzi, pinyin))));
+        string folder = Path.Combine(Root, "samples");
+        string file = Path.Combine(folder, key + ".wav");
+        string wavPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
+        string isolatedPath = Path.Combine(folder, Guid.NewGuid() + ".wav");
+        try
+        {
+            if (File.Exists(file)) return file;
+            var bytes = await WindowsMandarinSpeech.SynthesizeAsync(voice, context, 1, CancellationToken.None);
+            if (bytes is null) return null;
+            Directory.CreateDirectory(folder);
+            await File.WriteAllBytesAsync(wavPath, bytes);
+            var result = await RunAsync(new { wavPath, isolatedPath, context, hanzi, pinyin }, null, CancellationToken.None);
+            if (result.Status != "ok") return null;
+            File.Move(isolatedPath, file, overwrite: true);
+            return file;
+        }
+        catch (Exception ex) { Debug.WriteLine(ex); return null; }
+        finally
+        {
+            foreach (var path in new[] { wavPath, isolatedPath })
+                try { File.Delete(path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     public Task<PronunciationAssessment> AssessAsync(string wavPath, string hanzi, string pinyin,
         IProgress<string> progress, CancellationToken cancellationToken, IReadOnlyList<FunAsrCandidate>? transcripts = null,
         string? originalWavPath = null, double trimStartSeconds = 0, bool rumbleDominant = false,
-        bool sentenceMode = false) => RunAsync(new
+        bool sentenceMode = false) => AssessCoreAsync(wavPath, hanzi, pinyin, progress, cancellationToken, transcripts,
+            originalWavPath, trimStartSeconds, rumbleDominant, sentenceMode, null);
+
+    private Task<PronunciationAssessment> AssessCoreAsync(string wavPath, string hanzi, string pinyin,
+        IProgress<string> progress, CancellationToken cancellationToken, IReadOnlyList<FunAsrCandidate>? transcripts,
+        string? originalWavPath, double trimStartSeconds, bool rumbleDominant, bool sentenceMode, string? phonemeKey) => RunAsync(new
         {
             wavPath, hanzi, pinyin, transcripts = transcripts ?? [], originalWavPath, trimStartSeconds, rumbleDominant,
-            prepared = originalWavPath is not null, sentenceMode
+            prepared = originalWavPath is not null, sentenceMode, phonemeKey
         }, progress, cancellationToken);
+
+    internal async Task<PronunciationAssessment> AssessRecordingAsync(string wavPath, string hanzi, string pinyin,
+        Task<FunAsrTranscription> transcription, IProgress<string> progress, CancellationToken token,
+        string originalPath, double trimStartSeconds, bool rumbleDominant, bool sentenceMode)
+    {
+        // The IPA pass and ASR use different engines. Only the final comparison needs both.
+        string key = Guid.NewGuid().ToString("N");
+        var phonemes = RunAsync(new { wavPath, preparePhonemes = key }, null, token);
+        await Task.WhenAll(phonemes, transcription).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        var text = await transcription.ConfigureAwait(false);
+        if (text.RecordingIssue is string issue) return new(issue);
+        var prepared = await phonemes.ConfigureAwait(false);
+        if (prepared.Status != "phonemes_ready") return prepared;
+        return await AssessCoreAsync(wavPath, hanzi, pinyin, progress, token, text.Candidates, originalPath,
+            trimStartSeconds, rumbleDominant, sentenceMode, key).ConfigureAwait(false);
+    }
 
     private async Task<PronunciationAssessment> RunAsync(object payload, IProgress<string>? progress,
         CancellationToken cancellationToken)

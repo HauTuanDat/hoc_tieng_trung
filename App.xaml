@@ -20,6 +20,9 @@
             <converters:EqualityToBooleanConverter x:Key="EqualityConverter" />
             <BitmapImage x:Key="LessonRoadmapBanner" UriSource="/QuizApp;component/Assets/lesson-roadmap-banner.png"
                          DecodePixelWidth="960" />
+            <BitmapImage x:Key="Hsk2RoadmapBanner" UriSource="/QuizApp;component/Assets/hsk2-roadmap-banner.png" DecodePixelWidth="1200" />
+            <BitmapImage x:Key="Hsk3RoadmapBanner" UriSource="/QuizApp;component/Assets/hsk3-roadmap-banner.png" DecodePixelWidth="1200" />
+            <BitmapImage x:Key="Hsk4RoadmapBanner" UriSource="/QuizApp;component/Assets/hsk4-roadmap-banner.png" DecodePixelWidth="1200" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

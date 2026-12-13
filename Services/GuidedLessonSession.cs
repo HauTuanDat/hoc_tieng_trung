@@ -24,7 +24,11 @@ internal sealed class GuidedLessonSession
     public int Turn { get; set; }
     public int Current { get; set; } = -1;
     public LessonExercise Exercise { get; set; }
+    public bool ApplicationCompleted { get; set; }
     public LessonWordProgress[] Words { get; set; } = [];
+
+    internal bool IsComplete(LessonApplication? application) =>
+        Exercise == LessonExercise.Finished && (application is null || ApplicationCompleted);
 
     public bool IsQuestion => Current >= 0 && Exercise != LessonExercise.Learn;
     private static bool NeedsPractice(LessonWordProgress word) => word.Correct < 2 || word.Attempts < 3;
@@ -86,11 +90,13 @@ internal sealed class GuidedLessonSession
 
     internal static string Folder(int userId) => AccountSync.Folder(userId, "GuidedLessons");
 
-    internal static string PathFor(int userId, ChineseVocabulary[] words)
+    internal static string PathFor(int userId, ChineseVocabulary[] words) => PathFor(Folder(userId), words);
+
+    internal static string PathFor(string folder, ChineseVocabulary[] words)
     {
         string signature = string.Join("|", words.Select(word => SpeakingProgressStore.SourceWordKey(word)));
         string key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(signature)));
-        return Path.Combine(Folder(userId), key + ".json");
+        return Path.Combine(folder, key + ".json");
     }
 
     internal static GuidedLessonSession Load(string path, int count)
@@ -125,14 +131,14 @@ internal sealed class GuidedLessonSession
 
     internal void Save(string path) => WriteSaved(path, this);
 
-    internal static void WriteSaved<T>(string path, T progress)
+    internal static void WriteSaved<T>(string path, T progress, bool overwrite = true)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             File.WriteAllText(temporary, JsonSerializer.Serialize(progress));
-            File.Move(temporary, path, overwrite: true);
+            File.Move(temporary, path, overwrite);
             AccountSync.Saved(path);
         }
         finally

@@ -3,7 +3,7 @@ using QuizApp.Models;
 
 namespace QuizApp.Services;
 
-internal enum FamilyExercise { Learn, Recall, Speak, ChapterSummary, LessonSummary }
+internal enum FamilyExercise { Learn, Recall, Speak, ChapterSummary, LessonSummary, Application, ApplicationReview }
 internal enum FamilySpeechResult { InsufficientEvidence, NeedsPractice, Passed }
 
 internal sealed record FamilyCard(FamilyExercise Exercise, int Index = -1, bool Listen = false);
@@ -37,6 +37,7 @@ internal sealed class FamilyRecallProgress
     public bool Remembered { get; set; }
     public int Attempts { get; set; }
     public int RetryAt { get; set; }
+    public bool? LastListen { get; set; }
     public FamilyReviewDate Review { get; set; } = new();
 }
 
@@ -101,6 +102,12 @@ internal sealed class FamilyLessonSession
     public int Chapter { get; set; }
     public int Turn { get; set; }
     public FamilyAnswer? PendingAnswer { get; set; }
+    public bool ApplicationCompleted { get; set; }
+    public string? ApplicationChoice { get; set; }
+    public bool WritingResponse { get; set; }
+    public string Response { get; set; } = "";
+    public bool ComparedResponse { get; set; }
+    public FamilyReviewDate ApplicationReview { get; set; } = new();
     public FamilyRecallProgress[] Words { get; set; } = [];
     public FamilySpeechProgress[] Speech { get; set; } = [];
 
@@ -109,6 +116,7 @@ internal sealed class FamilyLessonSession
     internal int ChapterCount => Plan.Chapters.Length;
     internal FamilyLessonPlan.Chapter CurrentChapter => Plan.Chapters[Chapter];
     internal bool Finished => Chapter >= ChapterCount;
+    internal bool IsComplete(LessonApplication? application) => Finished && (application is null || ApplicationCompleted);
     internal bool Started => Chapter > 0 || Words.Any(word => word.Seen);
     internal bool HasDeferredSpeech => Speech.Any(entry => entry.Handled && !entry.Assessed);
 
@@ -136,6 +144,7 @@ internal sealed class FamilyLessonSession
         string? selected = null, string[]? choices = null)
     {
         var word = Words[card.Index];
+        word.LastListen = card.Listen;
         word.Remembered = correct;
         word.Review.Schedule(today, correct, review, word.Review.Stage);
         var answer = new FamilyAnswer(card, correct, skipped) { Selected = selected, Choices = choices };
@@ -183,12 +192,15 @@ internal sealed class FamilyLessonSession
     }
 
     internal int ReviewsDue(DateOnly today) =>
-        Words.Count(word => word.Review.Due <= today) + Speech.Count(entry => entry.Review.Due <= today);
+        Words.Count(word => word.Review.Due <= today) + Speech.Count(entry => entry.Review.Due <= today)
+        + (ApplicationReview.Due <= today ? 1 : 0);
 
     internal FamilyCard? NextReview(DateOnly today)
     {
+        if (ApplicationReview.Due <= today) return new(FamilyExercise.ApplicationReview);
         int word = Array.FindIndex(Words, item => item.Review.Due <= today);
-        if (word >= 0) return new(FamilyExercise.Recall, word, (word + Words[word].Review.Stage) % 2 == 0);
+        if (word >= 0) return new(FamilyExercise.Recall, word, Words[word].LastListen is bool listened
+            ? !listened : (word + Words[word].Review.Stage) % 2 == 0);
 
         int speech = Array.FindIndex(Speech, item => item.Review.Due <= today);
         return speech >= 0 ? new(FamilyExercise.Speak, speech) : null;
@@ -229,6 +241,8 @@ internal sealed class FamilyLessonSession
         if (lastStudy > today) lastStudy = today;
         if (legacy.Exercise == LessonExercise.Finished)
         {
+            session.ApplicationCompleted = legacy.ApplicationCompleted;
+            if (session.ApplicationCompleted) session.ApplicationReview.Schedule(lastStudy, true, false);
             session.Chapter = session.ChapterCount;
             foreach (var entry in session.Speech) entry.Handled = true;
         }

@@ -68,6 +68,12 @@ def _contains_speech(samples, rate):
 
 def _prepare_signal(samples, rate, *, rumble_retry=False):
     """Remove rumble and reduce steady background without gating speech frames."""
+    # Quiet but usable short recordings can otherwise fall below the absolute
+    # energy floor before VAD. Keep the original silence/clipping checks and
+    # require speech detection on the amplified signal as usual.
+    peak_input = float(np.max(np.abs(samples)))
+    if len(samples) <= 3 * rate and 0.001 <= peak_input < 0.035:
+        samples = samples * min(20.0, 0.035 / peak_input)
     # The retry is for phoneme recognition. Keep more of the low end in the
     # regular signal for pitch measurement, especially for low voices.
     high_pass = butter(4, 280 if rumble_retry else 60, btype="highpass", fs=rate, output="sos")

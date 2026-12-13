@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Networking;
@@ -11,6 +12,10 @@ public partial class PetBattleArenaController
     private Text _instructionText;
     private Text _hintText;
     private Button _replayButton;
+    private Button _nextButton;
+    private Button _retryButton;
+    private Button _doneButton;
+    private Text _shortcuts;
     private Text _replayLabel;
     private AudioSource _questionAudio;
     private AudioClip _sample;
@@ -35,8 +40,8 @@ public partial class PetBattleArenaController
         _questionAudio.playOnAwake = false;
         _questionAudio.spatialBlend = 0;
 
-        var panelColor = new Color(0.07f, 0.13f, 0.13f, 0.96f);
-        var pale = new Color(0.80f, 0.89f, 0.84f);
+        var panelColor = new Color(0.99f, 0.97f, 0.92f, 0.98f);
+        var ink = new Color(0.06f, 0.26f, 0.19f);
         var topLeft = new Vector2(0, 1);
         var topRight = Vector2.one;
         var topCenter = new Vector2(0.5f, 1);
@@ -55,7 +60,7 @@ public partial class PetBattleArenaController
 
         Text Band(string name, string text, int size, float y, float height, float right = -20) =>
             Fit(CreateText(panel, name, text, font, size, FontStyle.Normal, topLeft, topRight, topCenter,
-                new Vector2(0, -y), new Vector2(0, height), pale, TextAnchor.MiddleLeft), right: right);
+                new Vector2(0, -y), new Vector2(0, height), ink, TextAnchor.MiddleLeft), right: right);
 
         _questionHeaderText = Band("Round", "Đang tải trận…", 21, 10, 30, -198);
         _timerText = Band("Clock", "", 24, 10, 30);
@@ -64,13 +69,17 @@ public partial class PetBattleArenaController
         _timerText.alignment = TextAnchor.MiddleRight;
         _instructionText = Band("Instruction", "", 22, 42, 30);
         _questionPromptText = Band("Prompt", "", 37, 74, 52, -217);
-        _questionPromptText.color = Color.white;
+        _questionPromptText.color = ink;
         _hintText = Band("Hint", "", 18, 127, 30);
         _feedbackText = Band("Feedback", "", 19, 287, 32, -224);
-        var shortcuts = Band("Keyboard", "Phím 1–4 để chọn", 17, 287, 32);
-        shortcuts.rectTransform.anchorMin = topRight;
-        shortcuts.rectTransform.offsetMin = new Vector2(-210, shortcuts.rectTransform.offsetMin.y);
-        shortcuts.alignment = TextAnchor.MiddleRight;
+        _shortcuts = Band("Keyboard", "Phím 1–4 để chọn", 17, 287, 32);
+        _shortcuts.rectTransform.anchorMin = topRight;
+        _shortcuts.rectTransform.offsetMin = new Vector2(-210, _shortcuts.rectTransform.offsetMin.y);
+        _shortcuts.alignment = TextAnchor.MiddleRight;
+        _nextButton = CreateButton(panel, "Next", "Tiếp tục", font, topRight, topRight, topRight,
+            new Vector2(-20, -285), new Vector2(182, 42), ink);
+        _nextButton.onClick.AddListener(AdvancePractice);
+        _nextButton.gameObject.SetActive(false);
 
         _replayButton = CreateButton(panel, "Replay", "Nghe lại · Space", font, topRight, topRight, topRight,
             new Vector2(-20, -81), new Vector2(182, 40), new Color(0.22f, 0.40f, 0.31f));
@@ -98,9 +107,23 @@ public partial class PetBattleArenaController
 
         var center = new Vector2(0.5f, 0.5f);
         _resultOverlay = CreatePanel(root.transform, "ResultOverlay", center, center, center, Vector2.zero,
-            new Vector2(490, 185), panelColor);
+            new Vector2(600, 220), ink);
         _resultBannerText = Fit(CreateText(_resultOverlay.transform, "Result", "", font, 30, FontStyle.Bold,
             Vector2.zero, Vector2.one, center, Vector2.zero, Vector2.zero, Color.white, TextAnchor.MiddleCenter), 16);
+        _retryButton = CreateButton(_resultOverlay.transform, "Retry", "Luyện lại", font, bottom, bottom, bottom,
+            new Vector2(-133, 14), new Vector2(250, 45), new Color(0.2f, 0.43f, 0.30f));
+        _retryButton.onClick.AddListener(() =>
+        {
+            if (_practice == null || _practice.Retry.Count == 0 || _matchEnded) return;
+            _practice.RetryMissed();
+            _resultOverlay.SetActive(false);
+            ShowQuestion(_practice.Question);
+        });
+        _doneButton = CreateButton(_resultOverlay.transform, "Done", "Kết thúc", font, bottom, bottom, bottom,
+            new Vector2(133, 14), new Vector2(250, 45), new Color(0.22f, 0.36f, 0.32f));
+        _doneButton.onClick.AddListener(() => EndMatch(false));
+        _retryButton.gameObject.SetActive(false);
+        _doneButton.gameObject.SetActive(false);
         _resultOverlay.SetActive(false);
     }
 
@@ -129,7 +152,7 @@ public partial class PetBattleArenaController
 
     private void PlayQuestionAudio()
     {
-        if (_match == null || _matchEnded || _isResolvingTurn || _audioBusy ||
+        if (_match == null || _matchEnded || _resultOverlay.activeSelf || (_isResolvingTurn && _practice == null) || _audioBusy ||
             !_match.questions[_questionIndex].hasAudio) return;
         _audioBusy = true;
         _replayButton.interactable = false;
@@ -150,11 +173,13 @@ public partial class PetBattleArenaController
 
         if (_sample == null)
         {
-            _feedbackText.text = "Chưa phát được âm thanh. Bấm Nghe lại để thử lại.";
+            if (!_isResolvingTurn)
+                _feedbackText.text = "Chưa phát được âm thanh. Bấm Nghe lại để thử lại.";
+            if (_waitingForAudio && _practice != null) ShowPracticeAction("Bỏ qua câu lỗi");
         }
         else
         {
-            _feedbackText.text = "";
+            if (!_isResolvingTurn) _feedbackText.text = "";
             _questionAudio.clip = _sample;
             _questionAudio.Play();
             yield return new WaitForSecondsRealtime(_sample.length);
@@ -162,6 +187,9 @@ public partial class PetBattleArenaController
             if (_waitingForAudio)
             {
                 _waitingForAudio = false;
+                _nextButton.gameObject.SetActive(false);
+                _shortcuts.gameObject.SetActive(true);
+                if (Untimed) _timerText.text = "Tự luyện";
                 _questionDeadline = Time.realtimeSinceStartupAsDouble + _questionTimer;
                 foreach (var button in _optionButtons) button.interactable = true;
             }
@@ -170,6 +198,44 @@ public partial class PetBattleArenaController
         _audioBusy = false;
         _replayButton.interactable = true;
         _replayLabel.text = "Nghe lại · Space";
+    }
+
+    private void ShowPracticeAction(string label)
+    {
+        _nextButton.GetComponentInChildren<Text>(true).text = label;
+        _nextButton.gameObject.SetActive(true);
+        _shortcuts.gameObject.SetActive(false);
+        _replayButton.interactable = true;
+        _replayLabel.text = "Nghe lại";
+    }
+
+    private void AdvancePractice()
+    {
+        if (_practice == null || _matchEnded || !_nextButton.gameObject.activeSelf) return;
+        if (_waitingForAudio) _practice.Record(null);
+        _nextButton.gameObject.SetActive(false);
+        StopQuestionAudio();
+        if (_practice.Advance())
+        {
+            ShowQuestion(_practice.Question);
+            return;
+        }
+
+        _isResolvingTurn = true;
+        _resultOverlay.SetActive(true);
+        _resultBannerText.rectTransform.offsetMin = new Vector2(18, 62);
+        var summary = _practice.FirstAnswered == 0 ? "Lượt đầu chưa chấm được câu nào."
+            : $"Lượt đầu đúng {_practice.FirstCorrect}/{_practice.FirstAnswered} câu đã trả lời";
+        if (_practice.IsRetry && _practice.Count > _practice.Skipped)
+            summary += $"\nLượt luyện lại đúng {_practice.PassCorrect}/{_practice.Count - _practice.Skipped} câu đã trả lời";
+        if (_practice.Skipped > 0) summary += $"\n{_practice.Skipped} câu lỗi âm thanh được bỏ qua.";
+        if (_match.mode == "Hsk2Appointment" && _practice.Retry.Count > 0)
+            summary += "\nCần luyện thêm · " + string.Join(", ", _practice.Retry.Select(i => _match.questions[i].questionText));
+        _resultBannerText.text = summary;
+        _doneButton.gameObject.SetActive(true);
+        _retryButton.gameObject.SetActive(_practice.Retry.Count > 0);
+        _retryButton.GetComponentInChildren<Text>(true).text = _practice.Skipped > 0
+            ? $"Thử lại {_practice.Retry.Count} câu" : $"Luyện lại {_practice.Retry.Count} câu sai";
     }
 
     private void StopQuestionAudio()

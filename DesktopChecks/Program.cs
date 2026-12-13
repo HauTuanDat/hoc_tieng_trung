@@ -1,14 +1,83 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 using QuizApp.Models;
 using QuizApp.ViewModels;
 using QuizApp.Services;
 
+if (args is ["--sentence-audit", var auditManifest, var predictions])
+{
+    await SentenceChecks.ExportAsync(auditManifest, predictions);
+    return;
+}
+
+if (args is ["--speaking-speed"])
+{
+    await SpeakingSpeedChecks.RunAsync();
+    return;
+}
+
+if (args is ["--speaking-cancel"])
+{
+    await SpeakingSpeedChecks.CheckCancellationAsync();
+    return;
+}
+
+if (args is ["--speaking-open"])
+{
+    SpeakingSpeedChecks.MeasureOpen();
+    return;
+}
+
+if (args is ["--words"])
+{
+    var engine = LocalPronunciationService.Instance;
+    var voice = WindowsMandarinSpeech.YaoyaoVoiceId ?? throw new InvalidOperationException("Yaoyao unavailable");
+    var clean = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
+    int failures = 0;
+    try
+    {
+        foreach (var (word, reading) in new[] { ("哪", "nǎ"), ("呢", "ne"), ("哪个", "nǎge"), ("一半", "yíbàn"), ("先生", "xiānsheng") })
+        {
+            var context = WindowsMandarinSpeech.GetYaoyaoContextSample(word, reading)!;
+            var file = await engine.IsolatedSampleAsync(voice, context, word, reading);
+            Console.WriteLine($"Sample {word} {file ?? "fallback"}");
+            if (file == null) failures++;
+        }
+        foreach (var (id, word, reading, wrong) in new[] {
+            (16, "采", "cǎi", true), (221, "握", "wò", true), (192, "谁", "shéi / shuí", true),
+            (221, "我", "wǒ", false), (131, "哪", "nǎ", false), (127, "面条儿", "miàntiáor", false), (3, "爸爸", "bàba", false) })
+        {
+            string raw = Path.Combine(AppContext.BaseDirectory, "Assets", "Hsk30", "ReferenceAudio", $"{id}.wav");
+            var prep = await engine.PrepareAudioAsync(raw, clean, default);
+            var wordProgress = new Progress<string>();
+            var recognition = FunAsrTranscriptionService.Instance.TranscribeAsync(clean, wordProgress, default, raw, true);
+            var result = await engine.AssessRecordingAsync(clean, word, reading, recognition, wordProgress, default, raw,
+                prep.TrimStartSeconds, prep.RumbleDominant, sentenceMode: false);
+            bool ok = wrong ? result.TotalScore is <= 69 && result.Syllables!.Any(r => r.Outcome == "tone_mismatch")
+                : result.TotalScore is >= 80 && result.Syllables!.All(r => r.Outcome == "match");
+            if (word == "我") ok &= result.Scores is { Initials.Targets: 0, Naturalness.Targets: 0 };
+            if (word == "面条儿") ok &= result.Syllables!.Any(r => r.Rhotic != null);
+            Console.WriteLine($"{(ok ? "PASS" : "FAIL")} {word} {result.TotalScore} {result.HeardPinyin}");
+            if (!ok) failures++;
+        }
+    }
+    finally { engine.StopWorker(); File.Delete(clean); }
+    if (failures > 0) throw new InvalidOperationException($"{failures} word checks failed");
+    return;
+}
+
 if (args is ["--sentences", var manifest])
 {
     await SentenceChecks.RunAsync(manifest);
+    return;
+}
+
+if (args is ["--lesson-ui"])
+{
+    LessonChapterChecks.CheckView();
     return;
 }
 
@@ -71,6 +140,104 @@ Check(SqlServerDatabaseService.MatchesPassword(password, Convert.ToHexString(SHA
 Check(!SqlServerDatabaseService.MatchesPassword(password, "broken"), "malformed password record");
 
 string root = Directory.CreateTempSubdirectory("MocNguChecks-").FullName;
+var roadmapTitles = new HashSet<string>();
+foreach (int grade in new[] { 2, 3, 4 })
+{
+    string level = $"HSK {grade}";
+    using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+        "Assets", "Hsk30", $"hsk30-words-{grade}.json")));
+    var catalogWords = catalog.RootElement.GetProperty("items").EnumerateArray().Select(item => new ChineseVocabulary
+    {
+        Id = item.GetProperty("id").GetInt32(),
+        Level = level,
+        Word = item.GetProperty("word").GetString()!,
+        Meaning = string.Join(", ", item.GetProperty("full_definitions").EnumerateArray()
+            .SelectMany(definition => definition.GetProperty("meanings").EnumerateArray())
+            .Select(meaning => meaning.GetString()))
+    }).ToList();
+    var roadmap = Hsk30Lessons.Build(level, catalogWords);
+    string sourceLevel = Hsk30Catalog.SourceLevelFor(level)!;
+    Check(catalogWords.All(word => HskVietnameseGlossary.Lookup(sourceLevel, word.Id, word.Word) is { Length: > 0 }) &&
+          HskVietnameseGlossary.Lookup(sourceLevel, catalogWords[0].Id, "不存在") is null,
+        $"{level} bundled Vietnamese glosses cover every entry and check written form");
+    var translations = Hsk30Lessons.MergeWords(level, catalogWords.Select(word => new ChineseVocabulary
+    {
+        Id = word.Id, OrderNumber = word.Id, Level = sourceLevel, Word = word.Word, Pinyin = $"test {word.Id}",
+        Meaning = HskVietnameseGlossary.Lookup(sourceLevel, word.Id, word.Word)!,
+        MeaningBeforeLocalization = word.Meaning
+    }).ToList());
+    var translatedRoadmap = Hsk30Lessons.Build(level, translations);
+    Check(translatedRoadmap.SelectMany(lesson => lesson.Words).Select(word => word.Id)
+        .SequenceEqual(roadmap.SelectMany(lesson => lesson.Words).Select(word => word.Id)),
+        $"{level} translated glosses preserve the vocabulary order");
+    string iconWord = grade == 2 ? "咖啡" : grade == 3 ? "衬衫" : "爱情";
+    var icon = VocabularyImages.Load(new ChineseVocabulary { Level = level, Word = iconWord });
+    Check(icon?.Image is { PixelWidth: 106, PixelHeight: 90 }, $"{level} legacy icons exclude the English caption");
+    Check(roadmap.All(lesson => lesson.Words.Length is > 0 and <= 15) &&
+          roadmap.SelectMany(lesson => lesson.Words).Select(word => word.Id).Order()
+              .SequenceEqual(catalogWords.Select(word => word.Id).Order()),
+        $"{level} roadmap covers all {catalogWords.Count} catalog entries in {roadmap.Length} lessons");
+    Check(roadmap.All(lesson => roadmapTitles.Add(lesson.Title[(lesson.Title.IndexOf(": ", StringComparison.Ordinal) + 2)..])),
+        $"{level} roadmap titles are distinct");
+    var previous = Hsk30Lessons.BuildPrevious(level, catalogWords);
+    Check(!roadmap.Select(lesson => lesson.Words.Select(word => word.Id).First())
+        .SequenceEqual(previous.Select(lesson => lesson.Words.Select(word => word.Id).First())),
+        $"{level} has its own lesson grouping");
+    var application = LessonApplication.For(level, 1)!;
+    LessonChapterChecks.Run(level, roadmap[0], application, root, Check);
+    var pilotWord = new ChineseVocabulary { Word = "时间", Pinyin = "shíjiān", Meaning = "thời gian" };
+    var pilot = new GuidedLessonViewModel(new LessonRow(1, roadmap[0].Title, [pilotWord], 0)
+        { Application = application }, null, () => { }, (_, _) => { }, () => { });
+    pilot.ContinueCommand.Execute(null);
+    for (int turn = 0; turn < 4; turn++)
+    {
+        pilot.Answer = pilotWord.Word;
+        pilot.CheckCommand.Execute(null);
+        pilot.ContinueCommand.Execute(null);
+    }
+    Check(pilot.IsApplication && !pilot.IsFinished && pilot.ShowContext == (grade != 2)
+          && LessonApplication.For(level, 2) is null, $"{level} pilot opens its own application after vocabulary");
+    if (grade == 2) pilot.ToggleTranscriptCommand.Execute(null);
+    pilot.ToggleVietnameseCommand.Execute(null);
+    Check(pilot.ShowVietnamese && !string.IsNullOrWhiteSpace(pilot.ContextVietnamese)
+          && !string.IsNullOrWhiteSpace(pilot.ExampleVietnamese), $"{level} application exposes the Vietnamese translation");
+    pilot.ApplicationChoiceCommand.Execute(application.Choices.First(choice => choice != application.Correct));
+    Check(!pilot.ShowResponse && !pilot.CompleteApplicationCommand.CanExecute(null), $"{level} lets the learner retry comprehension");
+    pilot.ApplicationChoiceCommand.Execute(application.Correct);
+    pilot.Response = application.Example;
+    Check(pilot.ShowResponse && !pilot.CompleteApplicationCommand.CanExecute(null), $"{level} waits for the learner to compare responses");
+    pilot.ShowExampleCommand.Execute(null);
+    pilot.CompleteApplicationCommand.Execute(null);
+    Check(pilot.IsFinished && !pilot.IsApplication, $"{level} completes the lesson after the application");
+
+    var finishedWords = new GuidedLessonSession { Exercise = LessonExercise.Finished };
+    Check(!finishedWords.IsComplete(application) && finishedWords.IsComplete(null),
+        $"{level} keeps previous vocabulary completion and opens the new activity");
+    var applicationFile = Path.Combine(root, $"application-{grade}.json");
+    finishedWords.ApplicationCompleted = true;
+    finishedWords.Save(applicationFile);
+    Check(GuidedLessonSession.Load(applicationFile, 0).IsComplete(application),
+        $"{level} retains completion after reloading");
+}
+
+var migrationWords = new[] { "时间", "火车", "医院" }.Select((word, i) => new ChineseVocabulary
+    { Word = word, Id = i + 1, Level = "HSK 2" }).ToArray();
+var migrationFolder = Path.Combine(root, "roadmap");
+var oldRoadmap = new[] { new VocabularyLesson("Cũ", migrationWords[..2]) };
+var newRoadmap = new[] { new VocabularyLesson("Mới", migrationWords[1..]) };
+var oldProgress = GuidedLessonSession.Create(2);
+oldProgress.Turn = 10;
+oldProgress.Words[1] = new LessonWordProgress { Seen = true, Correct = 2, Attempts = 3, NeedsReview = true, FinalPassed = true, Due = 14 };
+oldProgress.Save(GuidedLessonSession.PathFor(migrationFolder, migrationWords[..2]));
+GuidedLessonMigration.Import(migrationFolder, oldRoadmap, newRoadmap);
+var newPath = GuidedLessonSession.PathFor(migrationFolder, migrationWords[1..]);
+var movedProgress = GuidedLessonSession.Load(newPath, 2);
+Check(movedProgress.Words[0] is { Seen: true, Correct: 2, Attempts: 3, NeedsReview: true, FinalPassed: true } &&
+      !movedProgress.Words[1].Seen && movedProgress.Current == 1, "moved vocabulary keeps guided progress");
+movedProgress.Words[0].Correct = 4;
+movedProgress.Save(newPath);
+GuidedLessonMigration.Import(migrationFolder, oldRoadmap, newRoadmap);
+Check(GuidedLessonSession.Load(newPath, 2).Words[0].Correct == 4, "roadmap migration preserves newer progress");
 string first = Path.Combine(root, "device1", "A"), second = Path.Combine(root, "device2", "A");
 string other = Path.Combine(root, "device1", "B");
 const string favorites = "Notebook/favorites.json";
@@ -196,9 +363,19 @@ static PronunciationSyllable SpeechRow(int? index, string outcome) =>
 
 var speech = FamilyLessonSession.Load(null, null, foods[..1], today);
 var wrongAndUncertain = new PronunciationAssessment("ok", [SpeechRow(0, "tone_mismatch"), SpeechRow(1, "tone_uncertain")]);
-Check(speech.AssessSpeech(0, wrongAndUncertain, today, false, 0) == FamilySpeechResult.InsufficientEvidence
-      && !speech.Speech[0].Assessed && speech.ReviewsDue(today.AddDays(1)) == 0,
-    "a partial recording with uncertain tones gives feedback without changing the saved grade");
+Check(speech.AssessSpeech(0, wrongAndUncertain, today, false, 0) == FamilySpeechResult.NeedsPractice
+      && speech.Speech[0].Assessed && speech.ReviewsDue(today.AddDays(1)) == 1
+      && speech.Speech[0].Issues is [{ TargetIndex: 0, Outcome: "tone_mismatch" }],
+    "save only the confirmed mistake and schedule review even when another tone is uncertain");
+var mixed = new PronunciationAssessment("model_disagreement",
+    [SpeechRow(0, "model_disagreement"), SpeechRow(1, "syllable_mismatch") with { Hanzi = "你", Pinyin = "nǐ" }]);
+Check(speech.AssessSpeech(0, mixed, today, false, 0) == FamilySpeechResult.NeedsPractice
+      && speech.Speech[0].Issues.Length == 2, "keep earlier unresolved errors alongside new confirmed errors");
+string speechPath = Path.Combine(root, "speech.json");
+GuidedLessonSession.WriteSaved(speechPath, speech);
+speech = FamilyLessonSession.Load(speechPath, null, foods[..1], today);
+Check(speech.Speech[0].Issues.Any(issue => issue.Description.Contains("你") && issue.TargetIndex == 1)
+      && speech.Speech[0].Review.Due == today.AddDays(1), "speech issues and review date survive reload");
 foreach (var issue in new[] { SpeechRow(1, "missing"), SpeechRow(null, "extra") })
 {
     var result = new PronunciationAssessment("ok", [SpeechRow(0, "match"), issue], TotalScore: 70);
@@ -206,13 +383,17 @@ foreach (var issue in new[] { SpeechRow(1, "missing"), SpeechRow(null, "extra") 
           && speech.Speech[0].NeedsPractice && speech.ReviewsDue(today.AddDays(1)) == 1,
         $"confirmed {issue.Outcome} syllable is saved and scheduled for review");
 }
-Check(speech.AssessSpeech(0, wrongAndUncertain, today, false, 0) == FamilySpeechResult.InsufficientEvidence
+var uncertainOnly = new PronunciationAssessment("ok", [SpeechRow(0, "tone_uncertain")]);
+Check(speech.AssessSpeech(0, uncertainOnly, today, false, 0) == FamilySpeechResult.InsufficientEvidence
       && speech.Speech[0].NeedsPractice, "an uncertain retry preserves the earlier grade");
 var validSpeech = new PronunciationAssessment("ok", [SpeechRow(0, "match")], TotalScore: 95);
 Check(speech.AssessSpeech(0, validSpeech, today.AddDays(1), true, 0) == FamilySpeechResult.Passed
-      && speech.Speech[0] is { Assessed: true, NeedsPractice: false } && speech.Speech[0].Review.Due == today.AddDays(4),
+      && speech.Speech[0] is { Assessed: true, NeedsPractice: false, Issues.Length: 0 } && speech.Speech[0].Review.Due == today.AddDays(4),
     "a passed speaking review advances the review interval");
 var toneCoverage = new PronunciationCriterion(null, 25, 1, 2, 0);
+var questionInfo = new SentenceProsody("question", 4, 3, 3, -2, 1, "好 (2)");
+Check(questionInfo.Describe().Contains("Câu hỏi") && questionInfo.Describe().Contains("Âm cuối đi xuống")
+      && questionInfo.Describe().Contains("好 (2)"), "question feedback describes the measured ending and prominence");
 var scoreSummary = SpeakingPracticeViewModel.BuildScoreSummary(null, [new("Âm tiết", new(18, 20, 2, 2, null))],
     toneCoverage, hasUnscoredRhoticSuffix: true);
 Check(scoreSummary.Title == "Điểm một phần" && scoreSummary.Value == "18/20"
@@ -252,6 +433,35 @@ var arenaVm = new GameMapViewModel((lvl, mode, pet) => { pickedLevel = lvl; pick
 Check(arenaVm.SelectedPetId == "Carrot", "default arena pet is Carrot");
 arenaVm.SelectPetCommand.Execute(arenaVm.AvailablePets.Single(p => p.Id == "Frog"));
 Check(arenaVm.SelectedPetId == "Frog", "select Frog pet");
+arenaVm.AppointmentCommand.Execute(null);
+Check(pickedLevel == "HSK 2" && pickedMode == AppointmentChallenge.Mode && pickedPet == "Frog", "appointment challenge starts directly with the selected pet");
+Check(AppointmentChallenge.Available("HSK 2", 1) && !AppointmentChallenge.Available("HSK 2", 2)
+    && !AppointmentChallenge.Available("HSK 1", 1), "lesson challenge belongs to HSK 2 lesson one");
+var appointment = AppointmentChallenge.Create(today);
+var tomorrowRound = AppointmentChallenge.Create(today.AddDays(1));
+Check(appointment.Count == 3 && appointment.Select(x => x.Question.QuestionText).SequenceEqual(tomorrowRound.Select(x => x.Question.QuestionText)) &&
+    !appointment.Select(x => x.Audio).Intersect(tomorrowRound.Select(x => x.Audio)).Any(), "next day practises the same skills in different situations");
+foreach (var item in appointment.Concat(tomorrowRound))
+{
+    using var wave = new NAudio.Wave.WaveFileReader(item.Audio!);
+    Check(wave.TotalTime.TotalSeconds > 2 && wave.WaveFormat.Channels == 1 && wave.WaveFormat.SampleRate >= 16000 &&
+        "ABCD".Select(c => item.Question.GetOptionText(c.ToString())).Distinct().Count() == 4 &&
+        item.Question.Explanation.Length > 15, "playable Mandarin WAV and four choices for " + Path.GetFileName(item.Audio));
+}
+var practice = new PetBattle.PracticeRound(3);
+practice.Record(false);
+Check(practice.Advance() && practice.Question == 1, "practice continues after an error");
+practice.Record(null);
+Check(practice.Advance() && practice.Question == 2, "skipping failed audio advances without an answer");
+practice.Record(true);
+Check(!practice.Advance() && practice.FirstCorrect == 1 && practice.FirstAnswered == 2 && practice.Skipped == 1 &&
+    practice.Retry.SequenceEqual([0, 1]), "first pass excludes unavailable audio and retains missed questions");
+practice.RetryMissed();
+practice.Record(true);
+Check(practice.Advance() && practice.Question == 1, "retry targets the original audio index");
+practice.Record(true);
+Check(!practice.Advance() && practice.Retry.Count == 0 && practice.PassCorrect == 2 && practice.FirstCorrect == 1 &&
+    practice.FirstAnswered == 2, "retries keep the original score");
 arenaVm.OpenModeModalCommand.Execute("quick");
 arenaVm.SelectMatchLevelCommand.Execute(arenaVm.AvailableHskLevels[0]);
 arenaVm.StartArenaMatchCommand.Execute(null);

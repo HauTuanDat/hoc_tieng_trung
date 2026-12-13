@@ -33,6 +33,66 @@ internal static class Hsk30Lessons
         Theme("Cảm xúc và giao tiếp", "cảm xúc|tình cảm|vui mừng|lo lắng|buồn|giao tiếp|thảo luận|ý kiến|cảm ơn|xin lỗi|feelings?|emotion|happy|worry|sad|apology|discussion|opinion|communication")
     ];
 
+    private static readonly (string Title, Regex Gloss)[] Hsk2Themes =
+    [
+        Theme("Sắp xếp một ngày và hẹn giờ", "ngày mai|buổi sáng|thời gian|hôm nay|hôm qua|tuần|hẹn|giờ|tomorrow|yesterday|today|morning|time|appointment|week|clock|late|early"),
+        Theme("Hỏi đường và chọn phương tiện", "hỏi đường|đi lại|tàu|xe|đường|trạm|trái|phải|station|bus|train|subway|taxi|road|street|stop|bicycle|left|right|direction|turn"),
+        Theme("Gọi món và thanh toán", "gọi món|ăn|uống|cơm|nhà hàng|bữa ăn|trà|noodles|food|drink|meal|vegetables?|fruits?|rice|restaurant|menu|tea|breakfast"),
+        Theme("Hỏi giá và chọn đồ dùng", "giá|mua|bán|tiền|quần áo|màu sắc|color|shopping|buy|sell|price|money|clothes|dress|shoes?|cheap|expensive"),
+        Theme("Nói về người thân và sinh hoạt", "gia đình|cha mẹ|anh trai|chị gái|em gái|nhà|family|father|mother|siblings?|brother|sister|wife|husband|home|room|house"),
+        Theme("Mô tả thời tiết và sức khỏe", "thời tiết|bệnh|khỏe|ốm|mưa|nắng|weather|rain|snow|wind|cold|warm|fever|illness|medicine|health|hospital|doctor"),
+        Theme("Kể về lớp học và sở thích", "lớp học|bài tập|giáo viên|sở thích|thể thao|study|school|class|books?|teacher|exam|sports?|swim|games?|movie|song|hobby")
+    ];
+
+    private static readonly (string Title, Regex Gloss)[] Hsk3Themes =
+    [
+        Theme("Kể lại trải nghiệm và thay đổi", "trải nghiệm|kỷ niệm|thay đổi|trước đây|experience|remember|memory|change|used to|past|happen|grow|begin|finish"),
+        Theme("Lên kế hoạch và giải thích lý do", "kế hoạch|nguyên nhân|kết quả|lý do|dự định|plans?|reason|cause|result|decide|prepare|because|therefore|intend|arrange"),
+        Theme("Xử lý sự cố khi đi xa", "hành lý|du lịch|khách sạn|sân bay|hộ chiếu|travel|trip|hotel|airport|luggage|passport|ticket|lost|visit|journey|transport"),
+        Theme("So sánh và đưa lời khuyên", "so sánh|lựa chọn|đề nghị|khuyên|chất lượng|compare|choice|choose|suggest|advice|prefer|quality|better|worse|price|shopping"),
+        Theme("Phối hợp học tập và công việc", "công việc|trách nhiệm|bài tập|thi cử|phân công|work|job|office|company|colleagues?|task|exam|class|meeting|team|school|learn"),
+        Theme("Chia sẻ cảm xúc và giữ liên lạc", "cảm xúc|xin lỗi|cảm ơn|bạn bè|tình cảm|feelings?|emotion|happy|sad|worry|friends?|contact|sorry|thank|relationship|trust|hope"),
+        Theme("Giải thích thói quen và lối sống", "thói quen|lối sống|môi trường|sức khỏe|habits?|lifestyle|health|exercise|environment|custom|culture|food|diet|daily")
+    ];
+
+    private static readonly (string Title, Regex Gloss)[] Hsk4Themes =
+    [
+        Theme("Trình bày quan điểm và dẫn chứng", "quan điểm|lập luận|dẫn chứng|ý kiến|viewpoints?|opinions?|evidence|arguments?|express|explain|perspective|believe|discuss"),
+        Theme("Phân tích nguyên nhân và tác động", "nguyên nhân|tác động|hệ quả|phân tích|cause|reason|effects?|results?|influence|consequence|impact|analy[sz]e|affect|lead to"),
+        Theme("Cân nhắc lựa chọn và thương lượng", "thương lượng|quyết định|thỏa thuận|so sánh|negotiat[a-z]*|agreement|decision|compare|options?|advantages?|conditions?|trade|price|offer"),
+        Theme("Góp ý và giải quyết bất đồng", "góp ý|mâu thuẫn|phản hồi|bất đồng|feedback|disagreement|conflict|critic[a-z]*|suggest|advice|complain[a-z]*|apolog[a-z]*|forgive"),
+        Theme("Trao đổi về công việc và công nghệ", "công nghệ|chuyên môn|công ty|văn phòng|technology|technical|software|internet|computers?|jobs?|projects?|office|company|employee|industry|career"),
+        Theme("Thảo luận vấn đề xã hội và môi trường", "xã hội|môi trường|pháp luật|chính sách|society|social|community|law|government|environment|pollution|education|economy|culture|public"),
+        Theme("Đề xuất giải pháp và trình bày kế hoạch", "giải pháp|đề xuất|mục tiêu|trình bày|solutions?|goals?|plans?|proposal|strategy|improve|measures?|presentation|problems?|methods?|develop")
+    ];
+
+    private static (string Title, Regex Gloss)[] ThemesFor(string level) => level switch
+    {
+        "HSK 2" => Hsk2Themes,
+        "HSK 3" => Hsk3Themes,
+        "HSK 4" => Hsk4Themes,
+        _ => Themes
+    };
+
+    internal static string RoadmapCaption(string level) => level switch
+    {
+        "HSK 2" => "Xoay xở hằng ngày",
+        "HSK 3" => "Kể chuyện và trao đổi",
+        "HSK 4" => "Trình bày và thuyết phục",
+        _ => ""
+    };
+
+    private static readonly Regex ActionGloss = new(@"(?:^|;s*|[EN]s*)tos+[a-z]", RegexOptions.IgnoreCase);
+    private static readonly Regex ConnectorGloss = new(@"(?:particle|conjunction|adverb|classifier|measure word|preposition|pronoun)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private static string[] SupplementTitles(string level) => level switch
+    {
+        "HSK 2" => ["Từ nối trong hội thoại ngắn", "Những việc làm hằng ngày", "Từ bổ trợ cho tình huống thường gặp"],
+        "HSK 3" => ["Nối các ý khi kể chuyện", "Diễn tả hành động và diễn biến", "Từ bổ trợ khi kể lại trải nghiệm"],
+        _ => ["Liên kết lập luận và làm rõ ý", "Diễn đạt hành động và quá trình", "Từ bổ trợ khi trình bày quan điểm"]
+    };
+
     internal static IEnumerable<IGrouping<(string Word, string Reading), ChineseVocabulary>> GroupWords(
         IEnumerable<ChineseVocabulary> words) => words.GroupBy(word =>
         (WrittenWord(word), ReadingKey(word.Pinyin, word.Id)));
@@ -49,7 +109,9 @@ internal static class Hsk30Lessons
                 var example = !string.IsNullOrWhiteSpace(primary.ExampleHanzi) ? primary
                     : group.FirstOrDefault(word => !string.IsNullOrWhiteSpace(word.ExampleHanzi)) ?? primary;
                 int? hsk30Order = group.Where(word => word.Level == source).Select(word => (int?)word.OrderNumber).Min();
-                string meaning = MergeMeaning(group);
+                string meaning = MergeMeaning(group, useOriginal: true);
+                string? localized = level is ("HSK 2" or "HSK 3" or "HSK 4") &&
+                    group.Any(word => word.MeaningBeforeLocalization is not null) ? MergeMeaning(group, useOriginal: false) : null;
                 string? vietnamese = level == "HSK 1" && hsk30Order is int order
                     ? LocalizeHsk1Meaning(order, group.Key.Word, meaning) : null;
                 string pinyin = level == "HSK 1" && group.Key.Word == "东西" && primary.Pinyin == "dōngxī"
@@ -58,8 +120,8 @@ internal static class Hsk30Lessons
                 return new ChineseVocabulary
                 {
                     Id = primary.Id, Level = level, OrderNumber = primary.OrderNumber,
-                    Word = group.Key.Word, Pinyin = pinyin, Meaning = vietnamese ?? meaning,
-                    MeaningBeforeLocalization = vietnamese is null ? null : meaning,
+                    Word = group.Key.Word, Pinyin = pinyin, Meaning = vietnamese ?? localized ?? meaning,
+                    MeaningBeforeLocalization = vietnamese is null && localized is null ? null : meaning,
                     ExampleHanzi = example.ExampleHanzi, ExamplePinyin = example.ExamplePinyin, ExampleMeaning = example.ExampleMeaning,
                     IsMastered = group.Any(word => word.IsMastered),
                     PracticeCount = group.Max(word => word.PracticeCount),
@@ -75,19 +137,35 @@ internal static class Hsk30Lessons
             .ToList();
     }
 
-    internal static VocabularyLesson[] Build(string level, List<ChineseVocabulary> words)
+    internal static VocabularyLesson[] Build(string level, List<ChineseVocabulary> words) =>
+        Build(level, words, ThemesFor(level));
+
+    internal static VocabularyLesson[] BuildPrevious(string level, List<ChineseVocabulary> words) =>
+        Build(level, words, Themes);
+
+    private static VocabularyLesson[] Build(string level, List<ChineseVocabulary> words,
+        (string Title, Regex Gloss)[] themes)
     {
+        bool dedicated = !ReferenceEquals(themes, Themes);
         var lessons = new List<VocabularyLesson>();
-        void Add(IEnumerable<ChineseVocabulary> group, string? topic)
+        void Add(IEnumerable<ChineseVocabulary> group, string? topic, bool supplement = false)
         {
-            foreach (var batch in group.Chunk(WordsPerLesson))
+            var batches = group.Chunk(WordsPerLesson).ToArray();
+            for (int i = 0; i < batches.Length; i++)
             {
+                var batch = batches[i];
                 string title = topic ?? (level switch
                 {
                     "HSK 1" => Hsk1ReviewTitle(batch[0].Word),
                     "HSK 2" => Hsk2ReviewTitle(batch[0].Word),
                     _ => $"Ôn từ vựng tổng hợp · Phần {lessons.Count + 1}"
                 });
+                if (dedicated && batches.Length > 1)
+                    title += $" · Phần {i + 1}";
+                if (supplement)
+                    title += $" · {batch[0].Word}";
+                if (dedicated && LessonApplication.For(level, lessons.Count + 1) is { } application)
+                    title = application.Title;
                 lessons.Add(new VocabularyLesson($"Bài {lessons.Count + 1}: {title}", batch));
             }
         }
@@ -117,11 +195,26 @@ internal static class Hsk30Lessons
             words = words.Where(word => !used.Contains(word.Id)).ToList();
         }
 
-        var buckets = words.ToLookup(word => Array.FindIndex(Themes,
+        var buckets = words.ToLookup(word => Array.FindIndex(themes,
             theme => theme.Gloss.IsMatch(word.MeaningBeforeLocalization ?? word.Meaning)));
-        for (int index = 0; index < Themes.Length; index++)
-            Add(buckets[index], Themes[index].Title);
-        Add(buckets[-1], null);
+        for (int index = 0; index < themes.Length; index++)
+            Add(buckets[index], themes[index].Title);
+        if (dedicated)
+        {
+            var supplements = buckets[-1].ToLookup(word =>
+            {
+                string meaning = word.MeaningBeforeLocalization ?? word.Meaning;
+                if (ConnectorGloss.IsMatch(meaning)) return 0;
+                return ActionGloss.IsMatch(meaning) ? 1 : 2;
+            });
+            var titles = SupplementTitles(level);
+            for (int i = 0; i < titles.Length; i++)
+                Add(supplements[i], titles[i], supplement: true);
+        }
+        else
+        {
+            Add(buckets[-1], null);
+        }
         return lessons.ToArray();
     }
 
@@ -198,9 +291,9 @@ internal static class Hsk30Lessons
         return key.Length == 0 ? $"#{id}" : key;
     }
 
-    private static string MergeMeaning(IEnumerable<ChineseVocabulary> group)
+    private static string MergeMeaning(IEnumerable<ChineseVocabulary> group, bool useOriginal)
     {
-        var meanings = group.Select(word => (word.MeaningBeforeLocalization ?? word.Meaning).Trim())
+        var meanings = group.Select(word => (useOriginal ? word.MeaningBeforeLocalization ?? word.Meaning : word.Meaning).Trim())
             .Where(value => value.Length > 0 && value != MissingMeaning).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var vietnamese = meanings.Where(value => !value.StartsWith("[EN] ", StringComparison.Ordinal)).ToArray();
         if (vietnamese.Length > 0) return string.Join("; ", vietnamese);

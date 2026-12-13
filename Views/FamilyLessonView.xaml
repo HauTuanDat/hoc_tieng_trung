@@ -248,7 +248,20 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                    <StackPanel Margin="0,12,0,0" Visibility="{Binding IsRecall, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding IsSituationQuestion, Converter={StaticResource BoolToVisibility}}">
+                        <WrapPanel>
+                            <Button Content="Nghe tình huống" Command="{Binding PlayCommand}" Style="{StaticResource Pill}" />
+                            <Button Content="{Binding TranscriptLabel}" Command="{Binding TranscriptCommand}" Style="{StaticResource Pill}"
+                                    Visibility="{Binding ShowTranscriptButton, Converter={StaticResource BoolToVisibility}}" />
+                            <Button Content="{Binding TranslationLabel}" Command="{Binding TranslationCommand}" Style="{StaticResource Pill}"
+                                    Visibility="{Binding ShowTranslationButton, Converter={StaticResource BoolToVisibility}}" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding SituationText}" Style="{StaticResource LessonText}" FontSize="20" Margin="0,8,0,0"
+                                   Visibility="{Binding ShowSituationText, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Text="{Binding SituationVietnamese}" Style="{StaticResource LessonText}" Margin="0,6,0,0"
+                                   Visibility="{Binding ShowTranslation, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,12,0,0" Visibility="{Binding ShowsChoices, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="Lượt luyện này giữ nguyên điểm và tiến độ của câu trả lời đã chấm."
                                    Style="{StaticResource LessonText}" Margin="0,0,0,8"
                                    Visibility="{Binding IsRecallPractice, Converter={StaticResource BoolToVisibility}}" />
@@ -287,6 +300,9 @@
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource LessonAction}">
                                     <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRecall}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding HasAnswer}" Value="True">
                                             <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
@@ -340,6 +356,19 @@
                             </Grid>
                         </Border>
                     </StackPanel>
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding IsWriting, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding ResponseChecklist}" Style="{StaticResource LessonText}" />
+                        <TextBox Text="{Binding Response, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="78"
+                                 MaxLength="1000" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,8"
+                                 AutomationProperties.Name="Câu trả lời vận dụng" />
+                        <Button Content="Đối chiếu câu mẫu" Command="{Binding CompareResponseCommand}" Style="{StaticResource Pill}" HorizontalAlignment="Left" />
+                        <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowModel, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding ExampleResponse}" Style="{StaticResource LessonText}" FontSize="20" />
+                            <TextBlock Text="{Binding ExampleTranslation}" Style="{StaticResource LessonText}" Margin="0,6" />
+                            <Button Content="Đã tự đối chiếu · Hoàn thành bài" Command="{Binding FinishResponseCommand}"
+                                    Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </StackPanel>
                     <StackPanel Margin="0,12,0,0" Visibility="{Binding IsSpeech, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel DataContext="{Binding Speaking}">
                             <TextBlock Text="{Binding CurrentHanzi}" Style="{StaticResource LessonText}" FontSize="38" />
@@ -363,6 +392,8 @@
                             <TextBlock Text="{Binding SamplePlaybackStatus}" Style="{StaticResource LessonText}" />
                             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource LessonText}" />
                             <TextBlock Text="{Binding PronunciationStatus}" Style="{StaticResource LessonText}" Margin="0,4" />
+                            <TextBlock Text="{Binding PronunciationPace}" Style="{StaticResource LessonText}" TextWrapping="Wrap"
+                                       Visibility="{Binding PronunciationPace, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}" />
                             <StackPanel Visibility="{Binding PronunciationSummary.Value, Converter={StaticResource StringToVisibility}, FallbackValue=Collapsed}">
                                 <TextBlock Text="{Binding PronunciationSummary.Title}" Style="{StaticResource LessonText}" />
                                 <TextBlock Text="{Binding PronunciationSummary.Value}" Style="{StaticResource LessonText}" FontWeight="Bold" />
@@ -379,7 +410,7 @@
                             </Border>
                             <TextBlock Text="{Binding RetryComparison}" Style="{StaticResource LessonText}" />
                         </StackPanel>
-                        <TextBlock Text="{Binding SpeechSavedStatus}" Style="{StaticResource LessonText}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding SpeechSavedStatus}" Style="{StaticResource LessonText}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,8,0,0" />
                     </StackPanel>
                     <StackPanel Margin="0,8,0,0" Visibility="{Binding IsSummary, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{Binding Summary}" Style="{StaticResource LessonText}" FontSize="18" />
@@ -391,7 +422,7 @@
                                Visibility="{Binding StorageStatus, Converter={StaticResource StringToVisibility}}" />
                     <WrapPanel Margin="0,12,0,0" HorizontalAlignment="Center">
                         <Button Content="Luyện lại" Command="{Binding RetryAnswerCommand}" Style="{StaticResource Pill}"
-                                Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}" />
+                                Visibility="{Binding HasRecallAnswer, Converter={StaticResource BoolToVisibility}}" />
                         <Button Content="↻   Nghe lại" Command="{Binding PlayCommand}" Style="{StaticResource Pill}"
                                 MinWidth="162" MinHeight="46" Foreground="#16563D" BorderBrush="#658264"
                                 Visibility="{Binding HasAnswer, Converter={StaticResource BoolToVisibility}}" />
@@ -399,6 +430,8 @@
                                 Command="{Binding ContinueCommand}" Style="{StaticResource Pill}" FontSize="19"
                                 Background="{StaticResource Jade}" Foreground="White" BorderBrush="#24664A" MinHeight="46" MinWidth="180"
                                 Visibility="{Binding ShowContinue, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Content="Chơi thử thách bài này" Command="{Binding ChallengeCommand}" Style="{StaticResource Pill}"
+                                Visibility="{Binding CanPlayChallenge, Converter={StaticResource BoolToVisibility}}" />
                         <Button Content="Sang bài tiếp theo" Command="{Binding NextLessonCommand}" Style="{StaticResource PrimaryButton}"
                                 Margin="0,0,8,6" Visibility="{Binding CanOpenNextLesson, Converter={StaticResource BoolToVisibility}}" />
                         <Button Content="Luyện nói sau" Command="{Binding DeferSpeechCommand}" Style="{StaticResource LessonAction}"

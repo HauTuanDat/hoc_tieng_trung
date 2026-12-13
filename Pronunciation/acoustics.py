@@ -40,7 +40,7 @@ def measure_audio(samples, sample_rate):
     return times, pitch, (energy >= energy_floor) | np.isfinite(pitch)
 
 
-def sentence_boundaries(anchors, times, pitch, edges):
+def sentence_boundaries(anchors, times, pitch, edges, energy=None):
     """Choose all cuts together, independently of the lesson text and expected tones."""
     start, end = edges
     voiced = np.isfinite(pitch)
@@ -60,13 +60,17 @@ def sentence_boundaries(anchors, times, pitch, edges):
             cuts, local = np.array([end]), np.zeros(1)
         else:
             left, right = anchors[i:i + 2]
-            mid = (left + right) / 2
+            mid = (left + right) / 2 - min(.045, (right - left) * .18)
             radius = min(0.32, max(0.10, min(typical * 0.55, 0.18), (right - left) * 0.65))
             indices = np.flatnonzero((times > start) & (times < end) & (np.abs(times - mid) <= radius))
             if not len(indices):
                 return None
             cuts = times[indices]
             local = ((cuts - mid) / radius) ** 2 + 0.95 * voiced[indices] - 0.8 * resets[indices]
+            if energy is not None:
+                # A dip between two voiced vowels can mark a boundary even
+                # when the pitch tracker never loses the speaker's voice.
+                local += .7 * energy[indices] / max(1.e-8, energy[indices].max())
         frames = counts[np.searchsorted(times, cuts)] - counts[np.searchsorted(times, previous)][:, None]
         # Keep a measurable nucleus on both sides when possible. Never invent
         # pitch for unvoiced speech or reuse frames in neighbouring syllables.
@@ -85,7 +89,7 @@ def sentence_boundaries(anchors, times, pitch, edges):
     return boundaries[::-1]
 
 
-def syllable_spans(anchors, times, pitch, active, *, sentence=False):
+def syllable_spans(anchors, times, pitch, active, *, sentence=False, energy=None):
     """Use CTC token times and nearby dips in voicing or energy to find boundaries."""
     if not anchors or not active.any():
         return []
@@ -93,7 +97,7 @@ def syllable_spans(anchors, times, pitch, active, *, sentence=False):
     edges = (times[first], times[last] + HOP_SECONDS)
     anchors = np.clip(anchors, *edges)
     if sentence and len(anchors) > 1:
-        boundaries = sentence_boundaries(anchors, times, pitch, edges)
+        boundaries = sentence_boundaries(anchors, times, pitch, edges, energy)
         if boundaries is not None:
             return list(zip(boundaries, boundaries[1:]))
     boundaries = [edges[0]]
@@ -134,7 +138,7 @@ def syllable_spans(anchors, times, pitch, active, *, sentence=False):
     return list(zip(boundaries, boundaries[1:]))
 
 
-def pitch_contour(times, pitch, span, creaky_activity=None):
+def pitch_contour(times, pitch, span, creaky_activity=None, isolated_third=False):
     if span is None:
         return None
     indices = np.flatnonzero((times >= span[0]) & (times < span[1]) & np.isfinite(pitch))
@@ -153,6 +157,14 @@ def pitch_contour(times, pitch, span, creaky_activity=None):
     # large jumps into a different pitch register.
     def joins(left, right):
         gap = indices[right] - indices[left]
+        if isolated_third and 12 < gap <= 30 and left >= 9 and right + 9 < len(indices):
+            # A single glottalized third can briefly lose periodicity at its
+            # minimum. Both voiced limbs must approach the same low register.
+            if (indices[left] - indices[left - 9] == indices[right + 9] - indices[right] == 9
+                    and semitones[left - 9] - semitones[left] >= 1
+                    and semitones[right + 9] - semitones[right] >= 1
+                    and abs(semitones[right] - semitones[left]) <= 2.5):
+                return True
         active_break = creaky_activity is not None and gap <= 16 and np.mean(creaky_activity[indices[left]:indices[right]]) >= 0.7
         return (gap <= 12 or active_break) and abs(semitones[right] - semitones[left]) <= 8
 
@@ -169,6 +181,45 @@ def pitch_contour(times, pitch, span, creaky_activity=None):
     merged = semitones[np.concatenate(runs[first:last + 1])]
     smoothed = median_filter(merged, size=3, mode="nearest")
     return np.asarray([np.median(part) for part in np.array_split(smoothed, 5)])
+
+
+def recover_short_pitch(samples, rate, span):
+    """Try a shorter cross-correlation window on a weak isolated vowel."""
+    if span is None:
+        return None
+    lo, hi = span
+    signal = samples[round(lo * rate):round(hi * rate)]
+    if len(signal) < rate * .055 or np.max(np.abs(signal)) < .00035:
+        return None
+    track = Sound(signal / np.max(np.abs(signal)), rate).to_pitch_cc(
+        time_step=.005, pitch_floor=75, pitch_ceiling=550, silence_threshold=.02)
+    f = track.selected_array["frequency"].copy()
+    f[(f <= 0) | (track.selected_array["strength"] < .70)] = np.nan
+    if np.count_nonzero(np.isfinite(f)) < 8:
+        return None
+    return pitch_contour(track.xs(), f, (0, hi - lo))
+
+
+def rhotic_suffix(samples, rate, times, pitch, span):
+    """Look for F3 approaching F2 towards the end of a voiced vowel."""
+    lo, hi = span
+    frames = times[(times >= lo) & (times < hi) & np.isfinite(pitch)]
+    if len(frames) < 12:
+        return "uncertain"
+    track = Sound(samples, rate).to_formant_burg(time_step=HOP_SECONDS)
+    ratios = []
+    for part in (frames[:len(frames)//3], frames[-len(frames)//3:]):
+        pairs = [(track.get_value_at_time(2, t), track.get_value_at_time(3, t)) for t in part]
+        valid = [third / second for second, third in pairs if 700 <= second < third <= 4000]
+        if len(valid) < 4:
+            return "uncertain"
+        ratios.append(float(np.median(valid)))
+    start, end = ratios
+    if end <= 1.40 and start - end >= .12:
+        return "supported"
+    if end >= 1.65 and end >= start - .05:
+        return "weak"
+    return "uncertain"
 
 
 def proportion(value, minimum, full):

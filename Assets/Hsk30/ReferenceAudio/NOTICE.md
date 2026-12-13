@@ -10,6 +10,7 @@ Các tệp được đổi từ FLAC sang WAV PCM 16 bit, giữ nguyên mẫu â
 | Tệp trong Mộc Ngữ | Chữ Hán | Pinyin theo bản thu | Tệp gốc |
 |---|---|---|---|
 | 3.wav | 爸爸 | bàba | flac/chi-ee6825ed.flac |
+| 131.wav | 哪 | nǎ | flac/chi-015113ae.flac |
 | 114.wav | 妈妈 | māma | flac/chi-75b3ff5b.flac |
 | 58.wav | 哥哥 | gēge | flac/chi-5dfad60c.flac |
 | 31.wav | 弟弟 | dìdi | flac/chi-ccd1ca26.flac |

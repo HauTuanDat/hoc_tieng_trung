@@ -41,6 +41,7 @@ public sealed class ReviewViewModel : ViewModelBase
                 var session = GuidedLessonSession.ReadSaved<FamilyLessonSession>(file);
                 total += session?.Words?.Count(w => w?.Review?.Due <= today) ?? 0;
                 total += session?.Speech?.Count(w => w?.Review?.Due <= today) ?? 0;
+                if (session?.ApplicationReview?.Due <= today) total++;
             }
             return total;
         }
@@ -59,7 +60,8 @@ public sealed class ReviewViewModel : ViewModelBase
             for (int i = 0; i < lessons.Length; i++)
             {
                 var lesson = lessons[i];
-                var row = new LessonRow(i + 1, lesson.Title, lesson.Words, 0) { UsesChapters = usesChapters, RecallPool = recallPool };
+                var row = new LessonRow(i + 1, lesson.Title, lesson.Words, 0)
+                    { UsesChapters = usesChapters, RecallPool = recallPool, Application = LessonApplication.For(Level, i + 1) };
                 string path = GuidedLessonSession.PathFor(_user.Value, row.Words);
                 List<SectionLink> actions = [];
                 if (row.UsesChapters)

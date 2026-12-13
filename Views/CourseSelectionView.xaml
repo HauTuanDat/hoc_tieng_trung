@@ -268,6 +268,28 @@
                                     <views:CourseIllustrationControl IllustrationKey="{Binding IllustrationKey}"
                                                                      Margin="0,30,0,42"
                                                                      Opacity="0.92" />
+                                    <Border HorizontalAlignment="Right" Width="134" Height="122" VerticalAlignment="Center"
+                                            Margin="0,0,14,0" CornerRadius="12" IsHitTestVisible="False">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LevelKey}" Value="HSK 2">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Background"><Setter.Value><ImageBrush ImageSource="{StaticResource Hsk2RoadmapBanner}" Viewbox="0,0,0.43,1" Stretch="UniformToFill"/></Setter.Value></Setter>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LevelKey}" Value="HSK 3">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Background"><Setter.Value><ImageBrush ImageSource="{StaticResource Hsk3RoadmapBanner}" Viewbox="0,0,0.43,1" Stretch="UniformToFill"/></Setter.Value></Setter>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding LevelKey}" Value="HSK 4">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Background"><Setter.Value><ImageBrush ImageSource="{StaticResource Hsk4RoadmapBanner}" Viewbox="0,0,0.45,1" Stretch="UniformToFill"/></Setter.Value></Setter>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
 
                                     <!-- Card Foreground Content -->
                                     <Grid Margin="24,22,24,22">

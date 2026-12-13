@@ -119,6 +119,8 @@ public partial class PetBattleArenaController : MonoBehaviour
 	private bool _isResolvingTurn;
 
 	private bool _matchEnded;
+	private PracticeRound _practice;
+	private bool Untimed => _match.isPractice && _match.questionSeconds == 0;
 
 	private GameObject _playerInstance;
 
@@ -187,6 +189,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 			ReadKeyboard();
 			if (_isResolvingTurn || _waitingForAudio) return;
 			_matchElapsed += Time.unscaledDeltaTime;
+			if (Untimed) return;
 			_questionTimer = (float)GetQuestionSecondsLeft();
 			if (_questionTimer < 0f)
 			{
@@ -196,7 +199,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 			{
 				int num = Mathf.CeilToInt(_questionTimer);
 				_timerText.text = $"{num} giây";
-				_timerText.color = ((num <= 10) ? new Color(0.95f, 0.3f, 0.3f) : Color.white);
+				_timerText.color = ((num <= 10) ? new Color(0.66f, 0.15f, 0.14f) : new Color(0.06f, 0.26f, 0.19f));
 			}
 			if (_questionTimer <= 0f)
 			{
@@ -268,6 +271,10 @@ public partial class PetBattleArenaController : MonoBehaviour
 		_totalAnswered = 0;
 		_matchElapsed = 0f;
 		_matchEnded = false;
+		_practice = _match.isPractice ? new PracticeRound(num) : null;
+		_retryButton.gameObject.SetActive(false);
+		_doneButton.gameObject.SetActive(false);
+		_resultBannerText.rectTransform.offsetMin = new Vector2(18, 0);
 		_isResolvingTurn = false;
 		if (_playerInstance != null)
 		{
@@ -427,16 +434,19 @@ public partial class PetBattleArenaController : MonoBehaviour
 		_questionDeadline = Time.realtimeSinceStartupAsDouble + _questionTimer;
 		_isResolvingTurn = false;
 		_feedbackText.text = string.Empty;
+		_nextButton.gameObject.SetActive(false);
+		_shortcuts.gameObject.SetActive(true);
 		QuestionPayload questionPayload = _match.questions[index];
 		string title = string.IsNullOrWhiteSpace(_match.lessonTitle) ? _match.level : _match.lessonTitle;
-		_questionHeaderText.text = $"{title} · Câu {index + 1}/{_match.questions.Length}";
+		_questionHeaderText.text = _practice == null ? $"{title} · Câu {index + 1}/{_match.questions.Length}"
+			: $"{title} · {(_practice.IsRetry ? "Luyện lại" : "Lượt đầu")} {_practice.Number}/{_practice.Count}";
 		_instructionText.text = questionPayload.questionText;
 		_questionPromptText.text = questionPayload.prompt;
 		_hintText.text = questionPayload.hasAudio ? "" : questionPayload.explanation;
 		_replayButton.gameObject.SetActive(questionPayload.hasAudio);
 		_waitingForAudio = questionPayload.hasAudio;
-		_timerText.color = Color.white;
-		_timerText.text = _waitingForAudio ? "Nghe trước" : $"{Mathf.CeilToInt(_questionTimer)} giây";
+		_timerText.color = new Color(0.06f, 0.26f, 0.19f);
+		_timerText.text = _waitingForAudio ? "Nghe trước" : Untimed ? "Tự luyện" : $"{Mathf.CeilToInt(_questionTimer)} giây";
 		for (int i = 0; i < 4; i++)
 		{
 			string arg = ((questionPayload.options != null && i < questionPayload.options.Length) ? questionPayload.options[i] : string.Empty);
@@ -453,7 +463,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 		{
 			return;
 		}
-		if (!(GetQuestionSecondsLeft() > 0.0))
+		if (!Untimed && !(GetQuestionSecondsLeft() > 0.0))
 		{
 			StartLockedTurn(answeredCorrectly: false, timedOut: true);
 			return;
@@ -466,19 +476,22 @@ public partial class PetBattleArenaController : MonoBehaviour
 		}
 		else
 		{
+			_optionTexts[optionIndex].text += "   × Bạn đã chọn";
 			_optionButtons[optionIndex].GetComponent<UnityEngine.UI.Image>().color = new Color(0.78f, 0.2f, 0.2f, 1f);
 			if (questionPayload.correctIndex >= 0 && questionPayload.correctIndex < 4)
 			{
 				_optionButtons[questionPayload.correctIndex].GetComponent<UnityEngine.UI.Image>().color = new Color(0.1f, 0.62f, 0.36f, 1f);
 			}
 		}
+		_optionTexts[questionPayload.correctIndex].text += "   ✓ Đáp án đúng";
 		StartLockedTurn(flag, timedOut: false);
 	}
 
 	private IEnumerator ResolveTurnRoutine(bool answeredCorrectly, bool timedOut)
 	{
 		_isResolvingTurn = true;
-		_totalAnswered++;
+		_practice?.Record(answeredCorrectly);
+		if (_practice?.IsRetry != true) _totalAnswered++;
 		UnityEngine.UI.Button[] optionButtons = _optionButtons;
 		for (int i = 0; i < optionButtons.Length; i++)
 		{
@@ -486,10 +499,10 @@ public partial class PetBattleArenaController : MonoBehaviour
 		}
 		if (answeredCorrectly)
 		{
-			_correctCount++;
+			if (_practice?.IsRetry != true) _correctCount++;
 			int num = Mathf.RoundToInt(_botDamagePerCorrect);
 			_feedbackText.text = $"Đúng · {PetReaction(_match.playerPet, true)} · Bot mất {num} HP";
-			_feedbackText.color = new Color(0.35f, 0.95f, 0.55f);
+			_feedbackText.color = new Color(0.08f, 0.34f, 0.20f);
 			PlayAttackAndHitVfx(_playerAnimator, _playerAttackState, _playerIdleState, BotSpawnPos);
 			React(_match.playerPet, _playerInstance, true);
 			_botHp = Mathf.Max(0f, _botHp - _botDamagePerCorrect);
@@ -506,7 +519,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 			var question = _match.questions[_questionIndex];
 			if (question.options != null && (uint)question.correctIndex < (uint)question.options.Length)
 				_hintText.text = $"Đáp án đúng: {question.options[question.correctIndex]}";
-			_feedbackText.color = new Color(1f, 0.45f, 0.45f);
+			_feedbackText.color = new Color(0.65f, 0.15f, 0.13f);
 			PlayAttackAndHitVfx(_botAnimator, _botAttackState, _botIdleState, PlayerSpawnPos);
 			React(_match.playerPet, _playerInstance, false);
 			React(_match.botPet, _botInstance, true);
@@ -514,6 +527,15 @@ public partial class PetBattleArenaController : MonoBehaviour
 		}
 		UpdateHpUi();
 		MatchPayload match = _match;
+		if (_practice != null)
+		{
+			if (_match.questions[_questionIndex].hasAudio && !string.IsNullOrWhiteSpace(_match.questions[_questionIndex].explanation))
+				_hintText.text = _match.questions[_questionIndex].explanation;
+			if (timedOut)
+				_optionTexts[_match.questions[_questionIndex].correctIndex].text += "   ✓ Đáp án đúng";
+			ShowPracticeAction("Tiếp tục");
+			yield break;
+		}
 		yield return new WaitForSeconds(1.15f);
 		if (!_matchEnded && _match == match)
 		{
@@ -584,7 +606,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 		bool practice = _match?.isPractice == true;
 		bool scoreEligible = !practice && !aborted && !(flag2 && flag3);
 		bool playerWon = !aborted && (flag || (!flag2 && _playerHp >= _botHp));
-		if (!aborted && _resultOverlay != null)
+		if (!aborted && _resultOverlay != null && _practice == null)
 		{
 			_resultOverlay.SetActive(value: true);
 			string outcome = flag ? "CHIẾN THẮNG" : flag2 ? "THẤT BẠI" : "HOÀN THÀNH";
@@ -597,7 +619,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 
 	private IEnumerator SendResultAndQuitRoutine(bool aborted, bool playerWon, bool scoreEligible)
 	{
-		if (!aborted)
+		if (!aborted && _practice == null)
 		{
 			yield return new WaitForSeconds(2f);
 		}

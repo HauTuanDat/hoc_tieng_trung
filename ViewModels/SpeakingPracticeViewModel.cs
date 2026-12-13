@@ -95,6 +95,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
     private List<ChineseVocabulary> _vocabPool = new();
     private int _currentIndex = 0;
     private PronunciationSyllable? _previousFocus;
+    private int? _previousToneCount;
     private string _retryComparison = string.Empty;
 
     public SpeakingPracticeViewModel(IHskService hskService, Action onBack, ChineseVocabulary? initialWord = null,
@@ -171,9 +172,14 @@ public class SpeakingPracticeViewModel : ViewModelBase
             IsSentenceMode = startInSentenceMode && !string.IsNullOrWhiteSpace(initialWord.ExampleHanzi);
         }
         DisplayCurrent();
-        _pronunciationService.StartWarmUp();
-        _transcriptionService.StartWarmUp();
         _ = LoadVocabForLevelAsync(CurrentLevel, initialWord, lessonWords);
+        // Let WPF render the prompt and enable the microphone before cold model I/O starts.
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+        {
+            if (!_isActive) return;
+            _pronunciationService.StartWarmUp();
+            _transcriptionService.StartWarmUp();
+        }));
     }
 
     public string CurrentLevel
@@ -400,6 +406,8 @@ public class SpeakingPracticeViewModel : ViewModelBase
     private Task PlayCurrentSampleAsync(string? rate = null) =>
         PlaySampleAsync(CurrentHanzi, rate, IsSentenceMode ? null : CurrentPinyin);
 
+    private string? _offeredContext;
+
     private async Task PlaySampleAsync(string sample, string? rate = null, string? pinyin = null)
     {
         if (string.IsNullOrWhiteSpace(sample)) return;
@@ -408,10 +416,29 @@ public class SpeakingPracticeViewModel : ViewModelBase
         SamplePlaybackStatus = string.Empty;
         string? context = _audioService.SelectedVoice == WindowsMandarinSpeech.YaoyaoVoiceId
             ? WindowsMandarinSpeech.GetYaoyaoContextSample(sample, pinyin) : null;
+        if (context is not null && _offeredContext != context && _audioService.SelectedVoice is string voice)
+        {
+            SamplePlaybackStatus = "Đang tách từ mẫu…";
+            var isolated = await _pronunciationService.IsolatedSampleAsync(voice, context, sample, pinyin ?? "");
+            if (!_isActive || request != _sampleRequest || IsRecording) return;
+            if (isolated is not null && _audioService.TryPlayReference(isolated, rate ?? _audioService.SelectedSpeed))
+            {
+                SamplePlaybackStatus = sample == "哪" && Path.GetFileName(isolated) == "131.wav"
+                    ? "Mẫu đọc riêng chữ 哪 (nǎ) · Wei Gao, Shtooka."
+                    : $"Chỉ đọc «{sample}» ({pinyin}).";
+                return;
+            }
+            _offeredContext = context;
+            SamplePlaybackStatus = $"Chưa tách được mẫu riêng. Bấm nghe lần nữa để nghe «{context}». Khi thu âm, chỉ đọc «{sample}» ({pinyin}).";
+            return;
+        }
+        string hint = context is null ? string.Empty :
+            $"Mẫu có ngữ cảnh «{context}». Khi thu âm, chỉ đọc «{sample}» ({pinyin}).";
+        SamplePlaybackStatus = hint;
         bool started = await _audioService.TryPlayAsync(sample, rate: rate, allowFallback: false, pinyin: pinyin);
         if (_isActive && request == _sampleRequest)
             SamplePlaybackStatus = started
-                ? context is null ? string.Empty : $"Mẫu đọc trong ngữ cảnh · {context}"
+                ? hint
                 : string.IsNullOrEmpty(_audioService.SelectedVoice)
                 ? "Chưa có giọng khả dụng. Hãy cài giọng tiếng Trung trong Windows."
                 : "Chưa phát được giọng đã chọn. Hãy thử lại hoặc chọn giọng khác.";
@@ -419,6 +446,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
 
     private void ClearSamplePlayback()
     {
+        _offeredContext = null;
         ++_sampleRequest;
         SamplePlaybackStatus = string.Empty;
         _audioService.Stop();
@@ -517,6 +545,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
             {
                 StatusMessage = "Đã hủy phân tích. Bạn có thể nghe lại bản thu hoặc thu lại.";
                 PronunciationStatus = PronunciationReadyMessage;
+                _pronunciationService.StartWarmUp();
             }
         }
         catch (Exception ex)
@@ -545,6 +574,12 @@ public class SpeakingPracticeViewModel : ViewModelBase
     {
         PronunciationSyllables = result.Syllables ?? [];
         RetryComparison = DescribeRetry(_previousFocus, PronunciationSyllables);
+        if (IsSentenceMode && result.Scores?.Tones is { } tones)
+        {
+            if (_previousToneCount is int before && before != tones.Evaluated)
+                RetryComparison = $"{RetryComparison} Thanh điệu chấm được ở {tones.Evaluated}/{tones.Targets} âm tiết (lần trước {before}/{tones.Targets}).".Trim();
+            _previousToneCount = tones.Evaluated;
+        }
         if (PrioritySyllable is { TargetIndex: not null } focus &&
             focus.Outcome is "tone_mismatch" or "syllable_mismatch")
         {
@@ -556,17 +591,41 @@ public class SpeakingPracticeViewModel : ViewModelBase
         }
         if (result.Scores is PronunciationScores scores)
         {
-            PronunciationCriteria =
-            [
+            PronunciationCriteria = new PronunciationCriterionRow[]
+            {
                 new("Thanh mẫu · 声母", scores.Initials),
                 new("Vận mẫu · 韵母", scores.Finals),
                 new("Thanh điệu · 声调", scores.Tones),
                 new("Độ chính xác âm tiết · 音节准确度", scores.Syllables),
                 new("Độ tự nhiên · 自然度", scores.Naturalness)
-            ];
+            }.Where(row => row.Criterion.Targets > 0).ToArray();
             PronunciationSummary = BuildScoreSummary(result.TotalScore, PronunciationCriteria, scores.Tones,
                 result.HasUnscoredRhoticSuffix, result.EstimatedScore, result.ScoreLower, result.ScoreUpper,
                 result.ExtraPenalty);
+            if (!IsSentenceMode)
+            {
+                var notes = new List<string>();
+                if (scores.Initials.Targets == 0) notes.Add("Không tính thanh mẫu.");
+                if (scores.Naturalness.Targets == 0) notes.Add("Một âm tiết nên không tính nhịp đọc.");
+                if (notes.Count > 0) notes.Add("Điểm được quy đổi theo các tiêu chí áp dụng.");
+                if (result.ToneCap) notes.Add("Có lỗi thanh điệu nên điểm tối đa là 6,9/10.");
+                if (PronunciationSyllables.Any(row => row.LimitedReference))
+                    notes.Add("Mô hình chưa hỗ trợ đủ âm vị cho cách đọc này. Chỉ hiển thị phần xác định được.");
+                if (CurrentPinyin.Contains('/') || CurrentPinyin.Contains('／'))
+                    notes.Add("Cách đọc đang đối chiếu là " + string.Join(" ", PronunciationSyllables.Where(r => r.Hanzi != null).Select(r => r.Pinyin)) + ".");
+                foreach (var row in PronunciationSyllables.Where(r => r.Rhotic != null))
+                    notes.Add(row.Rhotic switch
+                    {
+                        "supported" => $"Nghe thấy dấu hiệu uốn lưỡi ở đuôi {row.Hanzi}.",
+                        "weak" => $"Dấu hiệu uốn lưỡi ở đuôi {row.Hanzi} còn yếu. Hãy nghe lại âm -r.",
+                        _ => $"Chưa đo rõ âm -r ở {row.Hanzi}."
+                    });
+                PronunciationSummary = PronunciationSummary with
+                {
+                    Title = result.HasUnscoredRhoticSuffix && result.TotalScore.HasValue ? "Điểm phần âm chính" : PronunciationSummary.Title,
+                    Coverage = (PronunciationSummary.Coverage + " " + string.Join(" ", notes)).Trim()
+                };
+            }
             PronunciationPace = result.PaceFeedback switch
             {
                 "steady_pace" => "Nhịp đọc tương đối đều.",
@@ -574,6 +633,15 @@ public class SpeakingPracticeViewModel : ViewModelBase
                 "uneven_pace" => "Tốc độ hoặc độ dài âm tiết chưa đều.",
                 _ => string.Empty
             };
+            if (result.Prosody is { } prosody)
+                PronunciationPace = $"{PronunciationPace} {prosody.Describe()}".Trim();
+            var checkedSounds = PronunciationSyllables.Where(row => row.TempoChecked).Select(row => row.Target).ToArray();
+            if (checkedSounds.Length > 0)
+                PronunciationPace += $" Đã đối chiếu thêm ở tốc độ khác cho {string.Join(", ", checkedSounds)}.";
+            if (result.DiscardedTail)
+                PronunciationPace += " Âm yếu sau khi hết tiếng nói không xuất hiện khi kiểm tra lại ở hai tốc độ, nên không bị trừ điểm.";
+            if (result.UncertainTail)
+                PronunciationPace += " Chưa rõ có âm đọc thêm ở cuối câu. Chỉ mức thấp của khoảng điểm tính lỗi này. Bài học chưa ghi nhận lỗi đọc thừa.";
         }
 
         ShowSentenceRetry = !IsSentenceMode && HasExampleSentence && result.TotalScore is null &&
@@ -669,7 +737,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         int? lower = null, int? upper = null, int extraPenalty = 0)
     {
         static string Grade(int points) => (points / 10m).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
-        string suffixNote = hasUnscoredRhoticSuffix ? "Âm đuôi -r chưa được chấm riêng." : "";
+        string suffixNote = hasUnscoredRhoticSuffix ? "Điểm chưa bao gồm âm đuôi -r." : "";
         string penalty = extraPenalty > 0 ? $"Đã trừ {Grade(extraPenalty)} điểm trên thang 10 do đọc thêm hoặc lặp âm." : "";
         string notes = string.Join(" ", new[] { penalty, suffixNote }.Where(note => note.Length > 0));
         if (total is int fullScore)
@@ -701,7 +769,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
     {
         var missing = new[]
         {
-            scores.Initials.Score is null || scores.Initials.Evaluated < scores.Initials.Targets ? "phụ âm đầu" : null,
+            scores.Initials.Targets > 0 && (scores.Initials.Score is null || scores.Initials.Evaluated < scores.Initials.Targets) ? "phụ âm đầu" : null,
             scores.Finals.Score is null || scores.Finals.Evaluated < scores.Finals.Targets ? "phần vần" : null,
             scores.Tones.Score is null || scores.Tones.Evaluated < scores.Tones.Targets ? "thanh điệu" : null
         }.OfType<string>().ToArray();
@@ -734,11 +802,8 @@ public class SpeakingPracticeViewModel : ViewModelBase
             return preparation.Status == "error" ? new("filter_error") : preparation;
         }
 
-        var transcription = await RecognizeSpeechAsync(cleanedPath, audioPath, request);
-        request.Token.ThrowIfCancellationRequested();
-        if (transcription.RecordingIssue is string issue) return new(issue);
-
-        PronunciationStatus = "Bước 3/6 · Đang chuẩn bị phân tích âm vị…";
+        var recognition = RecognizeSpeechAsync(cleanedPath, audioPath, request);
+        PronunciationStatus = "Bước 3/6 · Đang nhận dạng và phân tích âm vị…";
         var progress = new Progress<string>(stage =>
         {
             if (!_isActive || _transcription != request || request.IsCancellationRequested || PronunciationSummary is not null) return;
@@ -751,11 +816,11 @@ public class SpeakingPracticeViewModel : ViewModelBase
                 _ => PronunciationStatus
             };
         });
-        var result = await _pronunciationService.AssessAsync(cleanedPath, CurrentHanzi, CurrentPinyin, progress, request.Token,
-            transcription.Candidates, audioPath, preparation.TrimStartSeconds, driftRemoved || preparation.RumbleDominant,
+        var result = await _pronunciationService.AssessRecordingAsync(cleanedPath, CurrentHanzi, CurrentPinyin,
+            recognition, progress, request.Token, audioPath, preparation.TrimStartSeconds, driftRemoved || preparation.RumbleDominant,
             sentenceMode: IsSentenceMode);
         request.Token.ThrowIfCancellationRequested();
-        ApplyRecognition(transcription, result);
+        ApplyRecognition(await recognition, result);
         return result;
     }
 
@@ -849,7 +914,12 @@ public class SpeakingPracticeViewModel : ViewModelBase
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            var list = lessonWords?.ToList() ?? await _hskService.GetVocabulariesAsync(level, limit: int.MaxValue, throwOnError: true);
+            var vocabulary = lessonWords is null
+                ? _hskService.GetVocabulariesAsync(level, limit: int.MaxValue, throwOnError: true)
+                : Task.FromResult(lessonWords.ToList());
+            var progress = LoadPracticedKeysAsync();
+            await Task.WhenAll(vocabulary, progress);
+            var list = await vocabulary;
             if (!_isActive) return;
 
             if (list.Count == 0)
@@ -861,21 +931,12 @@ public class SpeakingPracticeViewModel : ViewModelBase
 
             CurrentLevel = level;
 
-            try
-            {
-                _progressLoaded = false;
-                _practicedKeys = _progressStore is null ? [] : await _progressStore.LoadAsync();
-                if (!_isActive) return;
-                _progressLoaded = _progressStore is not null;
-                ProgressMessage = _progressLoaded ? string.Empty : "Đăng nhập bằng tài khoản để lưu tiến độ luyện nói.";
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-                if (!_isActive) return;
-                _practicedKeys = [];
-                ProgressMessage = "Chưa tải được tiến độ từ cơ sở dữ liệu. Hãy chọn lại cấp độ để thử tải lại.";
-            }
+            var keys = await progress;
+            _progressLoaded = keys is not null;
+            _practicedKeys = keys ?? [];
+            ProgressMessage = _progressLoaded ? string.Empty : _progressStore is null
+                ? "Đăng nhập bằng tài khoản để lưu tiến độ luyện nói."
+                : "Chưa tải được tiến độ từ cơ sở dữ liệu. Hãy chọn lại cấp độ để thử tải lại.";
 
             int initialIndex = initialWord is null
                 ? list.FindIndex(word => !HasPracticed(word))
@@ -901,9 +962,15 @@ public class SpeakingPracticeViewModel : ViewModelBase
         }
     }
 
-    private bool HasPracticed(ChineseVocabulary word) => word.SpeakingProgressKeys.Count > 0
+    private async Task<HashSet<string>?> LoadPracticedKeysAsync()
+    {
+        try { return _progressStore is null ? null : await _progressStore.LoadAsync(); }
+        catch (Exception ex) { Debug.WriteLine(ex); return null; }
+    }
+
+    private bool HasPracticed(ChineseVocabulary word) => _practicedKeys.Count > 0 && (word.SpeakingProgressKeys.Count > 0
         ? word.SpeakingProgressKeys.Any(_practicedKeys.Contains)
-        : _practicedKeys.Contains(SpeakingProgressStore.WordKey(word));
+        : _practicedKeys.Contains(SpeakingProgressStore.WordKey(word)));
 
     private void RefreshSpeakingProgress()
     {
@@ -911,7 +978,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         {
             int practiced = words.Count(HasPracticed);
             string state = !_progressLoaded ? "Chưa rõ tiến độ"
-                : practiced == words.Length ? "Hoàn thành"
+                : practiced == words.Length ? "Đã luyện hết"
                 : practiced > 0 ? "Đang học" : "Chưa học";
             string count = _progressLoaded ? $" · {practiced}/{words.Length} từ" : string.Empty;
             return new SpeakingLessonChoice(index + 1, $"Bài {index + 1} · {state}{count}");
@@ -981,6 +1048,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasExampleSentence));
         RefreshSpeakingProgress();
         _previousFocus = null;
+        _previousToneCount = null;
 
         ClearRecording();
         StatusMessage = ReadyMessage;
