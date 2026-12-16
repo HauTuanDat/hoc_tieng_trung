@@ -65,10 +65,25 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+app.Use(async (context, next) =>
+{
+    var rawPath = context.Request.Path.Value ?? string.Empty;
+    var badIdx = rawPath.IndexOf("](", StringComparison.Ordinal);
+    if (badIdx >= 0)
+    {
+        var cleanPath = badIdx == 0 ? "/" : rawPath[..badIdx];
+        if (cleanPath.Equals("/mobile", StringComparison.OrdinalIgnoreCase))
+            cleanPath = "/mobile/";
+        context.Response.Redirect(string.IsNullOrWhiteSpace(cleanPath) ? "/" : cleanPath);
+        return;
+    }
+    await next();
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapStaticAssets();
 app.MapGet("/mobile", () => Results.Redirect("/mobile/"));
+app.MapGet("/mobile/{**rest}", () => Results.Redirect("/mobile/"));
 app.MapGet("/images/da-large.png", () =>
 {
     var image = typeof(Program).Assembly.GetManifestResourceStream("MocNgu.Vocabulary.DaLarge");
