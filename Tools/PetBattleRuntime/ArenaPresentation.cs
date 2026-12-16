@@ -10,6 +10,9 @@ namespace PetBattle;
 public partial class PetBattleArenaController
 {
     private Text _instructionText;
+    private GameObject _quizPanel;
+    private Sprite _roundedFrame;
+    private Texture2D _roundedTexture;
     private Text _hintText;
     private Button _replayButton;
     private Button _nextButton;
@@ -41,7 +44,7 @@ public partial class PetBattleArenaController
         _questionAudio.spatialBlend = 0;
 
         var panelColor = new Color(0.99f, 0.97f, 0.92f, 0.98f);
-        var ink = new Color(0.06f, 0.26f, 0.19f);
+        var ink = new Color(0.08f, 0.17f, 0.31f);
         var topLeft = new Vector2(0, 1);
         var topRight = Vector2.one;
         var topCenter = new Vector2(0.5f, 1);
@@ -55,22 +58,33 @@ public partial class PetBattleArenaController
             new Vector2(0, -16), new Vector2(150, 46), new Color(0.32f, 0.15f, 0.15f)).onClick.AddListener(OnExitClicked);
 
         var bottom = new Vector2(0.5f, 0);
-        var panel = CreatePanel(root.transform, "QuizPanel", Vector2.zero, new Vector2(1, 0), bottom,
-            new Vector2(0, 12), new Vector2(-28, 338), panelColor).transform;
+        var center = new Vector2(0.5f, 0.5f);
+        _quizPanel = CreatePanel(root.transform, "QuizPanel", bottom, bottom, bottom,
+            new Vector2(0, 10), new Vector2(1000, 338), panelColor);
+        _quizPanel.transform.localScale = Vector3.one * .84f;
+        var panel = _quizPanel.transform;
+        var header = CreatePanel(panel, "Question header", topLeft, topRight, topCenter, Vector2.zero,
+            new Vector2(0, 41), new Color(.10f, .20f, .36f));
+        header.GetComponent<Image>().raycastTarget = false;
+        _quizPanel.SetActive(false);
 
         Text Band(string name, string text, int size, float y, float height, float right = -20) =>
             Fit(CreateText(panel, name, text, font, size, FontStyle.Normal, topLeft, topRight, topCenter,
                 new Vector2(0, -y), new Vector2(0, height), ink, TextAnchor.MiddleLeft), right: right);
 
         _questionHeaderText = Band("Round", "Đang tải trận…", 21, 10, 30, -198);
+        _questionHeaderText.color = Color.white;
         _timerText = Band("Clock", "", 24, 10, 30);
         _timerText.rectTransform.anchorMin = topRight;
         _timerText.rectTransform.offsetMin = new Vector2(-175, _timerText.rectTransform.offsetMin.y);
         _timerText.alignment = TextAnchor.MiddleRight;
         _instructionText = Band("Instruction", "", 22, 42, 30);
-        _questionPromptText = Band("Prompt", "", 37, 74, 52, -217);
+        _instructionText.alignment = TextAnchor.MiddleCenter;
+        _questionPromptText = Band("Prompt", "", 48, 74, 52);
+        _questionPromptText.alignment = TextAnchor.MiddleCenter;
         _questionPromptText.color = ink;
         _hintText = Band("Hint", "", 18, 127, 30);
+        _hintText.alignment = TextAnchor.MiddleCenter;
         _feedbackText = Band("Feedback", "", 19, 287, 32, -224);
         _shortcuts = Band("Keyboard", "Phím 1–4 để chọn", 17, 287, 32);
         _shortcuts.rectTransform.anchorMin = topRight;
@@ -105,7 +119,6 @@ public partial class PetBattleArenaController
             _optionTexts[index] = label;
         }
 
-        var center = new Vector2(0.5f, 0.5f);
         _resultOverlay = CreatePanel(root.transform, "ResultOverlay", center, center, center, Vector2.zero,
             new Vector2(600, 220), ink);
         _resultBannerText = Fit(CreateText(_resultOverlay.transform, "Result", "", font, 30, FontStyle.Bold,
@@ -125,6 +138,24 @@ public partial class PetBattleArenaController
         _retryButton.gameObject.SetActive(false);
         _doneButton.gameObject.SetActive(false);
         _resultOverlay.SetActive(false);
+        // Slice the rounded border so its corners keep the same radius on wide panels and buttons.
+        _roundedTexture = new Texture2D(40, 40, TextureFormat.RGBA32, false);
+        for (int y = 0; y < 40; y++)
+        for (int x = 0; x < 40; x++)
+        {
+            var corner = new Vector2(Mathf.Max(0, Mathf.Abs(x - 19.5f) - 8), Mathf.Max(0, Mathf.Abs(y - 19.5f) - 8));
+            _roundedTexture.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(12 - corner.magnitude)));
+        }
+        _roundedTexture.wrapMode = TextureWrapMode.Clamp;
+        _roundedTexture.Apply(false, true);
+        _roundedFrame = Sprite.Create(_roundedTexture, new Rect(0, 0, 40, 40), center, 100,
+            0, SpriteMeshType.FullRect, new Vector4(13,13,13,13));
+        foreach (var image in root.GetComponentsInChildren<Image>(true))
+        {
+            if (image == _playerHpFill || image == _botHpFill) continue;
+            image.sprite = _roundedFrame;
+            image.type = Image.Type.Sliced;
+        }
     }
 
     private static Text Fit(Text text, int min = 14, float right = -20, float left = 20)
@@ -152,7 +183,7 @@ public partial class PetBattleArenaController
 
     private void PlayQuestionAudio()
     {
-        if (_match == null || _matchEnded || _resultOverlay.activeSelf || (_isResolvingTurn && _practice == null) || _audioBusy ||
+        if (_match == null || _matchEnded || !_quizPanel.activeSelf || _resultOverlay.activeSelf || (_isResolvingTurn && !_nextButton.gameObject.activeSelf) || _audioBusy ||
             !_match.questions[_questionIndex].hasAudio) return;
         _audioBusy = true;
         _replayButton.interactable = false;
@@ -222,6 +253,7 @@ public partial class PetBattleArenaController
         }
 
         _isResolvingTurn = true;
+        _quizPanel.SetActive(false);
         _resultOverlay.SetActive(true);
         _resultBannerText.rectTransform.offsetMin = new Vector2(18, 62);
         var summary = _practice.FirstAnswered == 0 ? "Lượt đầu chưa chấm được câu nào."
@@ -253,7 +285,8 @@ public partial class PetBattleArenaController
     {
         "Dragon" => pleased ? "Rồng lửa giương cánh" : "Rồng lửa cúi đầu",
         "Frog" => pleased ? "Ếch bật lên" : "Ếch chụm người",
-        _ => pleased ? "Thỏ cà rốt nhảy vui" : "Thỏ cà rốt rụt người"
+        "Carrot" => pleased ? "Thỏ cà rốt nhảy vui" : "Thỏ cà rốt rụt người",
+        _ => PetName(pet) + (pleased ? " lao tới" : " lùi lại")
     };
 
     private void React(string pet, GameObject instance, bool pleased)
@@ -299,7 +332,7 @@ public partial class PetBattleArenaController
                     body.localScale = Vector3.Scale(scale, new Vector3(1f, 1f + 0.14f * curve, 1f));
                     break;
                 default:
-                    body.position = origin + Vector3.up * (0.16f * curve);
+                    body.position = origin + Vector3.up * (0.16f * curve) + forward * (pet == "Carrot" ? 0 : 0.32f * curve);
                     body.rotation = rotation * Quaternion.Euler(0, 0, -11f * curve);
                     break;
             }

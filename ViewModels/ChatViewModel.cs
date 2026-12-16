@@ -23,6 +23,7 @@ public sealed class ChatViewModel : ViewModelBase
                 await SendMessageAsync(text);
         }, parameter => !IsBusy && parameter is string text && !string.IsNullOrWhiteSpace(text));
         ClearChatCommand = new RelayCommand(ResetConversation);
+        ChatService.StartWarmUp();
         ResetConversation();
     }
 

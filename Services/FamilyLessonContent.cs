@@ -1,4 +1,3 @@
-using System.IO;
 using QuizApp.Models;
 
 namespace QuizApp.Services;
@@ -64,8 +63,6 @@ internal static class FamilyLessonContent
 
     internal static string? ReferenceAudio(ChineseVocabulary? word)
     {
-        if (word?.Level != "HSK 1" || word.Hsk30OrderNumber is not int number) return null;
-        string file = Path.Combine(AppContext.BaseDirectory, "Assets", "Hsk30", "ReferenceAudio", $"{number}.wav");
-        return File.Exists(file) ? file : null;
+        return word is null ? null : CardReading.Parse(word.Word, word.Pinyin)?.ReferenceFile();
     }
 }

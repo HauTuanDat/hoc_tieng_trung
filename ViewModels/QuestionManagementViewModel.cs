@@ -172,7 +172,7 @@ public class QuestionManagementViewModel : ViewModelBase
         try
         {
             IsLoading = true;
-            StatusMessage = "Đang tải dữ liệu từ SQL Server...";
+            StatusMessage = "Đang tải danh sách câu hỏi...";
 
             var list = await _databaseService.GetAllQuestionsAsync();
             Questions.Clear();
@@ -181,11 +181,12 @@ public class QuestionManagementViewModel : ViewModelBase
                 Questions.Add(q);
             }
 
-            StatusMessage = $"Đã tải {Questions.Count} câu hỏi từ CSDL.";
+            StatusMessage = $"Đã tải {Questions.Count} câu hỏi.";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Lỗi tải dữ liệu: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(ex);
+            StatusMessage = "Không thể tải danh sách câu hỏi lúc này.";
         }
         finally
         {
@@ -260,7 +261,7 @@ public class QuestionManagementViewModel : ViewModelBase
                 int newId = await _databaseService.AddQuestionAsync(question);
                 question.Id = newId;
                 Questions.Add(question);
-                StatusMessage = $"Đã thêm câu hỏi #{newId} thành công vào SQL Server!";
+                StatusMessage = $"Đã thêm câu hỏi #{newId} thành công!";
             }
             else
             {
@@ -278,7 +279,8 @@ public class QuestionManagementViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Lỗi khi lưu vào SQL Server: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(ex);
+            StatusMessage = "Không thể lưu câu hỏi lúc này. Vui lòng kiểm tra lại nội dung.";
         }
         finally
         {
@@ -298,13 +300,14 @@ public class QuestionManagementViewModel : ViewModelBase
             if (success)
             {
                 Questions.Remove(SelectedQuestion);
-                StatusMessage = $"Đã xóa câu hỏi #{id} khỏi SQL Server.";
+                StatusMessage = $"Đã xóa câu hỏi #{id}.";
                 PrepareNewQuestion();
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Lỗi khi xóa: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(ex);
+            StatusMessage = "Không thể xóa câu hỏi lúc này.";
         }
         finally
         {

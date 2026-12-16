@@ -14,7 +14,7 @@
                 HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel HorizontalAlignment="Center">
                 <ProgressBar IsIndeterminate="True" Width="200" Height="6" Style="{StaticResource ModernProgressBarStyle}" />
-                <TextBlock Text="Đang tải dữ liệu từ SQL Server..."
+                <TextBlock Text="Đang chuẩn bị bộ câu hỏi..."
                            Foreground="{DynamicResource TextSecondaryBrush}"
                            FontSize="14" Margin="0,16,0,0" HorizontalAlignment="Center" />
             </StackPanel>

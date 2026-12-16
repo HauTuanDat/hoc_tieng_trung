@@ -59,20 +59,24 @@ internal static class Hsk30Catalog
             WHERE source.HasVietnameseMeaning = 1
               AND (currentWord.Meaning LIKE N'[[]EN] %' OR currentWord.Meaning = N'Chưa có nghĩa trong bộ dữ liệu');
 
-            INSERT INTO dbo.ChineseVocabularies (Level, OrderNumber, Word, Pinyin, Meaning)
+            INSERT INTO dbo.ChineseVocabularies (Level, OrderNumber, Word, Pinyin, Meaning, ExampleHanzi, ExamplePinyin, ExampleMeaning)
             SELECT source.Level, source.OrderNumber, source.Word, source.Pinyin,
                    CASE WHEN source.HasVietnameseMeaning = 1 THEN source.Meaning
-                        ELSE COALESCE(legacy.Meaning, source.Meaning) END
+                        ELSE COALESCE(legacy.Meaning, source.Meaning) END,
+                   legacy.ExampleHanzi, legacy.ExamplePinyin, legacy.ExampleMeaning
             FROM #Hsk30 AS source
             OUTER APPLY (
-                SELECT TOP (1) existing.Meaning
+                SELECT TOP (1) existing.Meaning, existing.ExampleHanzi, existing.ExamplePinyin, existing.ExampleMeaning
                 FROM dbo.ChineseVocabularies AS existing
                 WHERE existing.Level IN (N'HSK 1', N'HSK 2', N'HSK 3', N'HSK 4', N'HSK 5', N'HSK 6')
-                  AND existing.Word COLLATE Latin1_General_100_BIN2 = source.Word
-                  AND LOWER(REPLACE(existing.Pinyin, N' ', N'')) COLLATE Latin1_General_100_BIN2
-                    = LOWER(REPLACE(source.Pinyin, N' ', N''))
+                  AND existing.Word COLLATE Latin1_General_100_BIN2 = CASE
+                      WHEN source.Word LIKE N'%[0-9]' THEN LEFT(source.Word, LEN(source.Word) - 1)
+                      ELSE source.Word END COLLATE Latin1_General_100_BIN2
                   AND LTRIM(RTRIM(existing.Meaning)) <> N''
-                ORDER BY existing.Id
+                ORDER BY CASE
+                    WHEN LOWER(REPLACE(existing.Pinyin, N' ', N'')) COLLATE Latin1_General_100_BIN2
+                       = LOWER(REPLACE(source.Pinyin, N' ', N'')) THEN 0
+                    ELSE 1 END, existing.Id
             ) AS legacy
             WHERE NOT EXISTS (
                 SELECT 1 FROM dbo.ChineseVocabularies AS currentWord

@@ -10,10 +10,11 @@ from unittest.mock import patch
 import numpy as np
 import soundfile as sf
 import torch
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, resample_poly, sosfilt, sosfiltfilt
 
 from acoustics import grade_lexical_tone, grade_neutral_tone, pitch_contour, syllable_spans, sentence_prosody, naturalness
-from recording import prepare_recording, read_recording
+from recording import playback_audio, prepare_recording, read_recording
+from benchmark_filter import measure
 
 
 class RecordingTests(unittest.TestCase):
@@ -37,6 +38,42 @@ class RecordingTests(unittest.TestCase):
         samples[self.rate // 2] = 32767 / 32768
         sf.write(self.raw, samples, self.rate, subtype="PCM_16")
         self.assertEqual(read_recording(self.raw)[0], "ok")
+
+    def test_playback_preserves_low_voice_and_quiet_onset(self):
+        times = np.arange(self.rate) / self.rate
+        samples = np.where(times < .15, .015 * np.sin(2 * np.pi * 3000 * times),
+                           .20 * np.sin(2 * np.pi * 105 * times)).astype(np.float32)
+        original = samples.copy()
+        replay = playback_audio(samples, self.rate, False)
+        np.testing.assert_array_equal(samples, original)
+        self.assertLessEqual(np.max(np.abs(replay)), .461)
+        np.testing.assert_allclose(replay / np.max(np.abs(replay)), original / .2, atol=1e-5)
+
+    def test_steady_noise_reduction_for_both_outputs(self):
+        audio = Path(__file__).resolve().parent.parent / "Assets" / "Hsk30" / "ReferenceAudio"
+        rng = np.random.default_rng(576)
+        reference = self.raw.with_name("reference.wav")
+        playback = self.raw.with_name("replay.wav")
+        # 水, 茶, 菜 and 喝 have relatively soft or unvoiced onsets.
+        for number in (192, 17, 16, 77):
+            word, rate = sf.read(audio / f"{number}.wav")
+            word = resample_poly(word, self.rate, rate)
+            word *= .42 / np.max(np.abs(word))
+            sf.write(reference, word, self.rate)
+            for kind in ("fan", "white"):
+                with self.subTest(word=number, noise=kind):
+                    noise = rng.standard_normal(len(word))
+                    if kind == "fan":
+                        noise = sosfiltfilt(butter(3, (110, 1800), btype="bandpass",
+                                                  fs=self.rate, output="sos"), noise)
+                    noise *= np.linalg.norm(word) / (np.sqrt(10) * np.linalg.norm(noise))
+                    sf.write(self.raw, word + noise, self.rate)
+                    prep = prepare_recording(self.raw, self.cleaned, playback)
+                    self.assertTrue(prep.get("playback_ready"), prep)
+                    quality = measure(reference, self.raw, self.cleaned, playback, prep["trim_start_seconds"])
+                    self.assertGreater(quality["retained_percent"], 99)
+                    for output in ("voice_asr", "voice_replay"):
+                        self.assertGreater(quality[output], quality["voice_raw"] + 1, quality)
 
     def test_intermittent_noise_is_rejected_before_recognition(self):
         times = np.arange(2 * self.rate) / self.rate

@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <DefaultItemExcludes>$(DefaultItemExcludes);MocNgu.Web/**;qz-interface-login-review/**;DesktopChecks/**;Tools/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);MocNgu.Web/**;MocNgu.Mobile/**;qz-interface-login-review/**;DesktopChecks/**;Tools/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +20,9 @@
 
   <ItemGroup>
     <Resource Include="Assets\**" />
+    <Resource Include="Game\PetBattle_Data\StreamingAssets\Companions\portraits.png" Link="Assets\Arena\companions.png" />
+    <Resource Include="Game\PetBattle_Data\StreamingAssets\Companions\fire-claw.png" Link="Assets\Arena\fire-claw.png" />
+    <Resource Include="Game\PetBattle_Data\StreamingAssets\Arena\court-768.jpg" Link="Assets\Arena\court-preview.jpg" />
     <None Include="Assets\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

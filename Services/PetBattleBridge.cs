@@ -26,7 +26,7 @@ public sealed record ArenaMatchPayload(
     string LessonTitle = "",
     int QuestionSeconds = 60,
     bool IsPractice = false,
-    bool ReduceEffects = false);
+    bool ReduceEffects = false, int GraphicsTier = 1, bool Muted = false);
 
 public sealed record ArenaMatchResult(
     bool Completed,
@@ -44,7 +44,7 @@ public sealed record ArenaMatchResult(
 /// </summary>
 public sealed class PetBattleBridge : IDisposable
 {
-    private static readonly string[] AllPets = ["Carrot", "Dragon", "Frog"];
+    private static readonly string[] AllPets = ArenaCompanion.All.Select(pet => pet.Id).ToArray();
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping

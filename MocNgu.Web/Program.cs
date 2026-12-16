@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Identity;
 using MocNgu.Web;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddCors(options =>
+    options.AddPolicy("MobileCors", policy =>
+        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
@@ -32,11 +35,33 @@ else
     builder.Services.AddScoped<IStudyStore, StudyStore>();
 
 var app = builder.Build();
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    QuizApp.Services.LocalPronunciationService.Instance.StartWarmUp();
+    QuizApp.Services.FunAsrTranscriptionService.Instance.StartWarmUp();
+    QuizApp.Services.ChatService.StartWarmUp();
+});
 app.Lifetime.ApplicationStopping.Register(() => QuizApp.Services.LocalPronunciationService.Instance.StopWorker(shuttingDown: true));
 if (useDemo) app.Logger.LogInformation("Using in-memory HSK 1 demo data.");
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.ContentType = "application/json; charset=utf-8";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = "Dịch vụ tạm thời gián đoạn, vui lòng thử lại sau giây lát."
+            });
+            return;
+        }
+        context.Response.Redirect("/study/error");
+    });
+});
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/study/error");
     app.UseHsts();
     app.UseHttpsRedirection();
 }
@@ -47,8 +72,10 @@ app.MapGet("/images/da-large.png", () =>
     return image is null ? Results.NotFound() : Results.Stream(image, "image/png");
 });
 app.UseRouting();
+app.UseCors("MobileCors");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapMobileApi(useDemo);
 app.MapControllerRoute("default", "{controller=Study}/{action=Index}/{id?}");
 app.Run();

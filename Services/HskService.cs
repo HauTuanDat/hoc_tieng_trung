@@ -572,6 +572,7 @@ public class HskService : IHskService
             Id = word.Id,
             Category = word.Level,
             AudioPinyin = word.Pinyin,
+            AudioHanzi = word.Word,
             CreatedAt = DateTime.Now
         };
 
@@ -754,7 +755,7 @@ public class HskService : IHskService
                 }
             }
 
-            progress?.Report((50, 100, $"Đang nạp {totalRows} từ vựng vào SQL Server..."));
+            progress?.Report((50, 100, $"Đang chuẩn bị {totalRows} từ vựng cho khóa học..."));
 
             await using (var staging = new SqlCommand("""
                 SELECT TOP (0) Level, OrderNumber, Word, Pinyin, Meaning, ExampleHanzi, ExamplePinyin,

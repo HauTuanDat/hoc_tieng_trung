@@ -22,11 +22,13 @@ public sealed record LessonRow(int Number, string Title, ChineseVocabulary[] Wor
     public bool ApplicationPending { get; init; }
     internal IReadOnlyList<ChineseVocabulary> RecallPool { get; init; } = [];
     public int ReviewsDue { get; init; }
-    public string Status => GuidedComplete ? UsesChapters ? "Đã học hết các chặng" : "Đã qua bài tổng hợp"
+    internal bool IsProgressPending { get; init; }
+    public string Status => IsProgressPending ? $"{Words.Length} từ"
+        : GuidedComplete ? UsesChapters ? "Đã học hết các chặng" : "Đã qua bài tổng hợp"
         : ApplicationPending ? "Còn phần vận dụng"
         : GuidedStarted && UsesChapters ? $"Đã xong {CompletedChapters}/{ChapterCount} chặng"
         : GuidedStarted ? "Đang học" : Practiced == Words.Length ? "Đã luyện từ vựng" : Practiced > 0 ? "Đang học" : "Chưa học";
-    public string Progress => $"{Math.Max(Practiced, GuidedSeen)}/{Words.Length} từ • {Status}";
+    public string Progress => IsProgressPending ? Status : $"{Math.Max(Practiced, GuidedSeen)}/{Words.Length} từ • {Status}";
 }
 
 public sealed class LessonsViewModel : ViewModelBase
@@ -65,7 +67,7 @@ public sealed class LessonsViewModel : ViewModelBase
         private set => SetProperty(ref _status, value);
     }
     public string Progress => $"{Lessons.Count(row => row.IsComplete)}/{Lessons.Count} bài đã học xong";
-    public bool HasLessons => Lessons.Count != 0;
+    public bool HasProgress => Lessons.Count != 0 && !Lessons[0].IsProgressPending;
     public string ReviewLabel => DueLesson is { } row ? $"Ôn hôm nay · {row.ReviewsDue} mục" : "";
     private LessonRow? DueLesson => Lessons.FirstOrDefault(row => row.ReviewsDue > 0);
 
@@ -95,49 +97,74 @@ public sealed class LessonsViewModel : ViewModelBase
     private ICommand LessonCommand(Action<LessonRow> action) =>
         new RelayCommand(() => { if (Selected is { } row) action(row); }, () => Selected is not null);
 
-    public async Task LoadAsync(IHskService service, int? selectedLesson = null, int? userId = null)
+    internal async Task LoadAsync(Func<string, Task<VocabularyLesson[]>> getLessons, int? selectedLesson, int? userId)
     {
         try
         {
-            var lessons = await service.GetStudyLessonsAsync(Level);
-            var today = DateOnly.FromDateTime(DateTime.Today);
+            var lessons = await getLessons(Level);
             bool usesChapters = FamilyLessonContent.UsesChapters(Level);
             ChineseVocabulary[] recallPool = usesChapters ? lessons.SelectMany(lesson => lesson.Words).ToArray() : [];
-            Lessons = lessons.Select((lesson, index) => BuildRow(lesson, index + 1, userId, today, usesChapters, recallPool,
-                LessonApplication.For(Level, index + 1))).ToArray();
-            Selected = Lessons.FirstOrDefault(row => row.Number == selectedLesson)
-                ?? Lessons.FirstOrDefault(row => !row.GuidedComplete) ?? Lessons.FirstOrDefault();
-            Status = Lessons.Count == 0 ? "Cấp độ này chưa có bài học." : "";
-            OnPropertyChanged(nameof(HasLessons));
-            OnPropertyChanged(nameof(Progress));
-            OnPropertyChanged(nameof(ProgressPercent));
-            OnPropertyChanged(nameof(ReviewLabel));
+            var rows = lessons.Select((lesson, index) =>
+                new LessonRow(index + 1, lesson.Title, lesson.Words, lesson.Words.Count(VocabStudyViewModel.HasPracticed))
+                {
+                    UsesChapters = usesChapters,
+                    Application = LessonApplication.For(Level, index + 1),
+                    RecallPool = recallPool,
+                    IsProgressPending = userId is > 0
+                }).ToArray();
+            ShowLessons(rows, selectedLesson);
+            Status = rows.Length == 0 ? "Cấp độ này chưa có bài học." : "";
         }
         catch (Exception ex)
         {
             Debug.WriteLine(ex);
-            Status = "Không tải được danh sách bài. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+            Status = "Không tải được danh sách bài học lúc này. Vui lòng thử lại.";
         }
+    }
+
+    internal async Task LoadProgressAsync(int? userId, int? selectedLesson)
+    {
+        if (userId is not > 0 || Lessons.Count == 0) return;
+
+        var rows = Lessons;
+        int defaultSelection = rows.FirstOrDefault(row => row.Number == selectedLesson)?.Number ?? rows[0].Number;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        try
+        {
+            var updated = await Task.Run(() => rows.Select(row => ReadProgress(row, userId.Value, today)).ToArray());
+            int? selection = Selected?.Number == defaultSelection ? selectedLesson : Selected?.Number;
+            ShowLessons(updated, selection);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            Status = "Không tải được tiến độ bài học.";
+        }
+    }
+
+    private void ShowLessons(IReadOnlyList<LessonRow> rows, int? selectedLesson)
+    {
+        var selected = rows.FirstOrDefault(row => row.Number == selectedLesson)
+            ?? rows.FirstOrDefault(row => !row.GuidedComplete) ?? rows.FirstOrDefault();
+        Lessons = rows;
+        Selected = selected;
+        OnPropertyChanged(nameof(HasProgress));
+        OnPropertyChanged(nameof(Progress));
+        OnPropertyChanged(nameof(ProgressPercent));
+        OnPropertyChanged(nameof(ReviewLabel));
         CommandManager.InvalidateRequerySuggested();
     }
 
-    private static LessonRow BuildRow(VocabularyLesson lesson, int number, int? userId, DateOnly today,
-        bool usesChapters, ChineseVocabulary[] recallPool, LessonApplication? application)
+    private static LessonRow ReadProgress(LessonRow row, int userId, DateOnly today)
     {
-        var row = new LessonRow(number, lesson.Title, lesson.Words, lesson.Words.Count(VocabStudyViewModel.HasPracticed))
-        {
-            UsesChapters = usesChapters,
-            Application = application,
-            RecallPool = recallPool
-        };
-        if (userId is not > 0) return row;
-
-        string path = GuidedLessonSession.PathFor(userId.Value, lesson.Words);
+        string path = GuidedLessonSession.PathFor(userId, row.Words);
+        var application = row.Application;
         if (row.UsesChapters)
         {
-            var session = FamilyLessonSession.Load(FamilyLessonSession.PathFor(userId.Value, lesson.Words), path, lesson.Words, today);
+            var session = FamilyLessonSession.Load(FamilyLessonSession.PathFor(userId, row.Words), path, row.Words, today);
             return row with
             {
+                IsProgressPending = false,
                 GuidedComplete = session.IsComplete(application),
                 ApplicationPending = session.Finished && !session.IsComplete(application),
                 CompletedChapters = session.Chapter,
@@ -148,9 +175,10 @@ public sealed class LessonsViewModel : ViewModelBase
             };
         }
 
-        var saved = GuidedLessonSession.Load(path, lesson.Words.Length);
+        var saved = GuidedLessonSession.Load(path, row.Words.Length);
         return row with
         {
+            IsProgressPending = false,
             GuidedComplete = saved.IsComplete(application),
             ApplicationPending = saved.Exercise == LessonExercise.Finished && !saved.IsComplete(application),
             GuidedStarted = saved.Turn > 0,

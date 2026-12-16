@@ -7,7 +7,7 @@ namespace QuizApp.ViewModels;
 public sealed record ArenaModeItem(string Title, string TagText, string Description, string QuizMode, bool RequiresLesson = false);
 public sealed record ArenaLessonOption(string Title, VocabularyLesson? Lesson);
 public sealed record ArenaSetup(string Level, string Mode, string Pet, VocabularyLesson? Lesson, bool Practice,
-    int Seconds, bool ReduceEffects);
+    int Seconds, bool ReduceEffects, int GraphicsTier = 1);
 
 public sealed class ArenaHskLevelOption(string level) : ViewModelBase
 {
@@ -16,12 +16,19 @@ public sealed class ArenaHskLevelOption(string level) : ViewModelBase
     public bool IsSelected { get => _selected; set => SetProperty(ref _selected, value); }
 }
 
-public sealed class ArenaPetOption(string id, string name, string role, string badgeColor) : ViewModelBase
+public sealed class ArenaPetOption(ArenaCompanion pet) : ViewModelBase
 {
-    public string Id => id;
-    public string Name => name;
-    public string Role => role;
-    public string BadgeColor => badgeColor;
+    private static readonly Lazy<System.Windows.Media.Imaging.BitmapImage> Atlas = new(() =>
+    {
+        var bitmap = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/QuizApp;component/Assets/Arena/companions.png"));
+        bitmap.Freeze();
+        return bitmap;
+    });
+    public string Id => pet.Id;
+    public string Name => pet.Name;
+    public string Role => pet.Role;
+    public System.Windows.Media.Imaging.CroppedBitmap Portrait { get; } = new(Atlas.Value,
+        new System.Windows.Int32Rect(pet.X, pet.Y, pet.Width, pet.Height));
     private bool _selected;
     public bool IsSelected { get => _selected; set => SetProperty(ref _selected, value); }
 }
@@ -36,16 +43,11 @@ public class GameMapViewModel : StandingsViewModel
     public ArenaHskLevelOption[] AvailableHskLevels { get; } =
         Enumerable.Range(1, 6).Select(i => new ArenaHskLevelOption($"HSK {i}")).ToArray();
 
-    public ArenaPetOption[] AvailablePets { get; } =
-    [
-        new("Carrot", "Carrot (Thỏ Cà Rốt)", "Bật nhảy ăn mừng khi trả lời đúng.", "#F97316"),
-        new("Dragon", "Dragon (Rồng Lửa)", "Lướt tới và giương cánh khi tấn công.", "#EF4444"),
-        new("Frog", "Frog (Ếch Chiến Binh)", "Chụm người rồi bật lên trong lượt tấn công.", "#22C55E")
-    ];
+    public ArenaPetOption[] AvailablePets { get; } = ArenaCompanion.All.Select(pet => new ArenaPetOption(pet)).ToArray();
 
     public string SelectedMatchLevel { get; private set; } = "HSK 1";
-    public string SelectedPetId { get; private set; } = "Carrot";
-    public string SelectedPetDisplayName => AvailablePets.FirstOrDefault(p => p.Id == SelectedPetId)?.Name ?? "Carrot";
+    public string SelectedPetId { get; private set; } = ArenaCompanion.All[0].Id;
+    public string SelectedPetDisplayName => AvailablePets.Single(p => p.Id == SelectedPetId).Name;
 
     public ArenaModeItem? SelectedMode { get; private set; }
     public bool IsModeModalOpen => SelectedMode != null;
@@ -70,6 +72,24 @@ public class GameMapViewModel : StandingsViewModel
     public int QuestionSeconds { get => _questionSeconds; set => SetProperty(ref _questionSeconds, value); }
     public int[] TimeOptions { get; } = [0, 30, 60, 90];
     public bool ReduceEffects { get; set; }
+    public string[] GraphicsOptions { get; } = ["Nhẹ · 30 FPS", "Cân bằng · 60 FPS", "Cao · 60 FPS"];
+    private int _graphicsTier = ArenaGraphicsPreferences.Read();
+    public int GraphicsTier
+    {
+        get => _graphicsTier;
+        set
+        {
+            if (value is < 0 or > 2 || !SetProperty(ref _graphicsTier, value)) return;
+            ArenaGraphicsPreferences.Save(value);
+            OnPropertyChanged(nameof(GraphicsDetails));
+        }
+    }
+    public string GraphicsDetails => GraphicsTier switch
+    {
+        0 => "Ảnh nền nhẹ, bóng chân cố định, tắt cánh hoa bay.",
+        2 => "Ảnh nền chi tiết, nhiều cánh hoa và ánh lửa phản chiếu khi ra đòn.",
+        _ => "Bóng chân theo bước nhảy và cánh hoa bay nhẹ."
+    };
 
     private bool _isPetModalOpen;
     public bool IsPetModalOpen
@@ -102,7 +122,7 @@ public class GameMapViewModel : StandingsViewModel
 
         BackCommand = new RelayCommand(back);
         AppointmentCommand = new RelayCommand(() => start(new ArenaSetup("HSK 2", AppointmentChallenge.Mode,
-            SelectedPetId, null, true, 0, ReduceEffects)));
+            SelectedPetId, null, true, 0, ReduceEffects, GraphicsTier)));
         SelectLeaderboardPeriodCommand = new RelayCommand(value => SelectedLeaderboardPeriod = value as string ?? "Tuần này");
         SelectMatchLevelCommand = new RelayCommand(value =>
         {
@@ -128,7 +148,7 @@ public class GameMapViewModel : StandingsViewModel
         {
             if (!CanStart() || SelectedMode is not { } mode) return;
             var setup = new ArenaSetup(SelectedMatchLevel, mode.QuizMode, SelectedPetId, SelectedLesson?.Lesson,
-                IsPractice, IsPractice && TimeOptions.Contains(QuestionSeconds) ? QuestionSeconds : 60, ReduceEffects);
+                IsPractice, IsPractice && TimeOptions.Contains(QuestionSeconds) ? QuestionSeconds : 60, ReduceEffects, GraphicsTier);
             SetMode(null);
             start(setup);
         }, CanStart);

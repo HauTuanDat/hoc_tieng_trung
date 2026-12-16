@@ -71,7 +71,7 @@
                 </StackPanel>
                 <Border Grid.Column="1" Background="#FCF7EA" BorderBrush="#E1D4BE" BorderThickness="1"
                         CornerRadius="12" Padding="14,10" MaxWidth="306" VerticalAlignment="Center"
-                        Visibility="{Binding HasLessons, Converter={StaticResource BoolToVisibility}}">
+                        Visibility="{Binding HasProgress, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
                         <TextBlock Text="{Binding Progress}" FontSize="13" FontWeight="SemiBold"
                                    TextWrapping="Wrap" Foreground="#173A30" />

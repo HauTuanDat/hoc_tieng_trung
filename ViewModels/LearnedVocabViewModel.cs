@@ -85,7 +85,7 @@ public class LearnedVocabViewModel : ViewModelBase
                 }
                 catch (Microsoft.Data.SqlClient.SqlException)
                 {
-                    StatusMessage = "Chưa bỏ được đánh dấu. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+                    StatusMessage = "Chưa bỏ được đánh dấu lúc này. Vui lòng thử lại sau.";
                 }
             }
         });
@@ -100,7 +100,7 @@ public class LearnedVocabViewModel : ViewModelBase
             }
             catch (Microsoft.Data.SqlClient.SqlException)
             {
-                StatusMessage = "Chưa đặt lại được tiến độ. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+                StatusMessage = "Chưa đặt lại được tiến độ lúc này. Vui lòng thử lại sau.";
             }
         });
 

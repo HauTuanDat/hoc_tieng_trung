@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, maximum_filter1d, median_filter
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, median_filter
 from scipy.signal import butter, istft, resample_poly, sosfiltfilt, stft
 
 
@@ -66,6 +66,25 @@ def _contains_speech(samples, rate):
     return False
 
 
+def _spectral_gain(power, background, steady):
+    """Estimate a soft gain per frequency without treating each quiet frame as silence."""
+    noise = np.median(power[:, background], axis=1, keepdims=True)
+    if not steady:
+        # With little evidence of continuous noise, keep the light, short-word filter.
+        gain = np.sqrt(np.clip(1 - 1.7 * noise / np.maximum(power, 1e-12), 0.035, 1))
+        return gaussian_filter(gain, sigma=(0.7, 0.8))
+
+    # For stationary Gaussian noise the median bin power is ln(2) times its mean.
+    # Smooth along time before estimating SNR, so a single noisy frame cannot
+    # open a bin and a brief dip cannot punch a hole in a voiced harmonic.
+    noise = gaussian_filter1d(noise, 0.45, axis=0) / np.log(2)
+    local = gaussian_filter1d(power, 1.6, axis=1)
+    # Keep short bursts (e.g. the release of an aspirated consonant).
+    local = np.maximum(local, 0.35 * power)
+    gain = np.clip(1 - 1.4 * noise / np.maximum(local, 1e-12), 0.12, 1)
+    return gaussian_filter(gain, sigma=(0.35, 0.5))
+
+
 def _prepare_signal(samples, rate, *, rumble_retry=False):
     """Remove rumble and reduce steady background without gating speech frames."""
     # Quiet but usable short recordings can otherwise fall below the absolute
@@ -80,20 +99,25 @@ def _prepare_signal(samples, rate, *, rumble_retry=False):
     high_passed = sosfiltfilt(high_pass, samples).astype(np.float32)
     filtered = high_passed
     rumble = bool(np.linalg.norm(filtered) < 0.35 * np.linalg.norm(samples))
-    window, hop = round(0.032 * rate), round(0.010 * rate)
+    # Longer utterances give enough frames for finer frequency resolution;
+    # isolate consonant transients in short words with a shorter window.
+    window = round((0.048 if len(samples) > 1.5 * rate else 0.032) * rate)
+    hop = round(0.010 * rate)
     _, times, spectrum = stft(filtered, fs=rate, nperseg=window, noverlap=window - hop)
     power = np.abs(spectrum) ** 2
     level = np.sqrt(power.sum(axis=0))
     nonzero = level >= max(0.00004, float(np.median(level)) * 0.08)
     background = np.zeros_like(nonzero)
+    steady = False
     if not rumble_retry and np.count_nonzero(nonzero) >= 18:
         quiet_level = np.quantile(level[nonzero], 0.3)
         background = nonzero & (level <= quiet_level)
         if background.sum() >= 8 and quiet_level * 1.8 < median_filter(level, size=5).max():
-            noise = np.median(power[:, background], axis=1, keepdims=True)
-            gain = np.sqrt(np.clip(1 - 1.7 * noise / np.maximum(power, 1e-12), 0.035, 1))
-            gain = gaussian_filter(gain, sigma=(0.7, 0.8))
-            spectrum *= gain
+            # A stable, audible floor across the whole clip distinguishes
+            # background noise from quiet syllables in otherwise clean speech.
+            low, loud = np.quantile(level, [0.1, 0.9])
+            steady = low >= max(0.5 * quiet_level, 0.08 * loud)
+            spectrum *= _spectral_gain(power, background, steady)
             _, filtered = istft(spectrum, fs=rate, nperseg=window, noverlap=window - hop)
             filtered = filtered[:len(samples)].astype(np.float32)
             level = np.linalg.norm(spectrum, axis=0)
@@ -113,7 +137,9 @@ def _prepare_signal(samples, rate, *, rumble_retry=False):
 
     if floor > 0.0001:
         first, last = times[active_frames[[0, -1]]]
-        edges = (times < first - 0.035) | (times > last + 0.04)
+        # A quiet consonant can precede the first vowel that clears the threshold.
+        lead, tail = (0.10, 0.10) if steady else (0.035, 0.04)
+        edges = (times < first - lead) | (times > last + tail)
         edge_gain = np.where(edges & (envelope < threshold), 0.10, 1.0)
         edge_gain = gaussian_filter1d(edge_gain, sigma=1.25)
         filtered *= np.interp(np.arange(len(filtered)) / rate, times, edge_gain).astype(np.float32)
@@ -150,11 +176,15 @@ def reduce_noise(samples, rate, *, rumble_retry=False):
 
 
 def playback_audio(samples, rate, rumble):
-    high_pass = butter(4, 150 if rumble else 100, btype="highpass", fs=rate, output="sos")
-    speech = sosfiltfilt(high_pass, samples).astype(np.float32)
+    # The shared signal has already passed the 60 Hz filter. Only a recording
+    # dominated by rumble needs another pass. Keep low voices and quiet onsets.
+    speech = samples
+    if rumble:
+        high_pass = butter(4, 100, btype="highpass", fs=rate, output="sos")
+        speech = sosfiltfilt(high_pass, samples).astype(np.float32)
     peak = float(np.max(np.abs(speech)))
     if peak < 0.001:
-        return speech
+        return speech.copy()
 
     frame_length = round(0.02 * rate)
     frames = np.pad(speech, (0, -len(speech) % frame_length)).reshape(-1, frame_length)
@@ -164,14 +194,8 @@ def playback_audio(samples, rate, rumble):
     audible = levels[levels >= max(0.00008, loudness * 0.08)]
     background = float(np.quantile(audible, 0.25)) if audible.size else 0
     contrast = loudness / max(background, 0.00008)
-    if background and contrast >= 2.2:
-        # Keep 60 ms around stronger frames to preserve softer consonants.
-        attenuation = np.clip((levels / background - 1.4) / 1.3, 0.08, 1)
-        attenuation = gaussian_filter1d(maximum_filter1d(attenuation, size=7), sigma=1)
-        speech *= np.interp(np.arange(len(speech)) / frame_length, np.arange(len(levels)) + 0.5,
-                            attenuation).astype(np.float32)
-
-    # Apply one gain stage and boost less when the foreground is hard to distinguish.
+    # Use one constant gain per take. A second frame gate attenuates softer
+    # syllables and can pump audibly between them.
     gain_limit = float(np.interp(contrast, (1.8, 5), (1, 5)))
     gain = min(gain_limit, 0.065 / max(loudness, 0.001), 0.46 / peak)
     return speech * gain

@@ -143,7 +143,11 @@ public sealed partial class FamilyLessonViewModel : ViewModelBase
     public string AnswerDetails => IsSituation ? SituationExplanation : Word is { } word ? $"{word.Word} · {word.Pinyin} · {word.Meaning}" : "";
     public VocabularyIllustration? Illustration { get; private set; }
     public bool HasIllustration => Illustration is not null;
-    public bool HasExample => IsLearn && !string.IsNullOrWhiteSpace(Word?.ExampleHanzi);
+    private bool UsesWordExample => !string.IsNullOrWhiteSpace(Word?.ExampleHanzi);
+    public string? ExampleHanzi => UsesWordExample ? Word!.ExampleHanzi : Illustration?.ExampleHanzi;
+    public string? ExamplePinyin => UsesWordExample ? Word!.ExamplePinyin : null;
+    public string? ExampleMeaning => UsesWordExample ? Word!.ExampleMeaning : Illustration?.ExampleMeaning;
+    public bool HasExample => IsLearn && !string.IsNullOrWhiteSpace(ExampleHanzi);
     public bool HasReferenceAudio => IsLearn && FamilyLessonContent.ReferenceAudio(Word) is not null;
     public string ReferenceCredit => Word?.Hsk30OrderNumber == 8
         ? "Yue Tan · Dự án Shtooka · CC BY-SA 3.0 US"
@@ -314,15 +318,23 @@ public sealed partial class FamilyLessonViewModel : ViewModelBase
     private string[] BuildChoices(ChineseVocabulary target)
     {
         string answer = target.Meaning.Trim();
-        var distractors = _words.Select(word => word.Meaning.Trim())
-            .Where(meaning => meaning.Length > 0 && meaning != answer)
-            .Distinct().OrderBy(_ => Random.Shared.Next()).Take(3).ToList();
-        if (distractors.Count < 3)
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        static string[] Senses(string text) => text.Normalize().Split([',', ';', '/'],
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        used.UnionWith(Senses(answer));
+        var distractors = new List<string>();
+        foreach (var pool in new[] { (IEnumerable<ChineseVocabulary>)_words, _recallPool })
         {
-            distractors.AddRange(_recallPool.Where(word => word.Word != target.Word)
-                .Select(word => word.Meaning.Trim())
-                .Where(meaning => meaning.Length > 0 && meaning != answer && !distractors.Contains(meaning))
-                .Distinct().OrderBy(_ => Random.Shared.Next()).Take(3 - distractors.Count).ToArray());
+            foreach (var word in pool.Where(w => w.Word.Trim() != target.Word.Trim()).OrderBy(_ => Random.Shared.Next()))
+            {
+                string meaning = word.Meaning.Trim();
+                var senses = Senses(meaning);
+                if (senses.Length == 0 || used.Overlaps(senses)) continue;
+                distractors.Add(meaning);
+                used.UnionWith(senses);
+                if (distractors.Count == 3) break;
+            }
+            if (distractors.Count == 3) break;
         }
         return distractors.Append(answer).OrderBy(_ => Random.Shared.Next()).ToArray();
     }
@@ -348,18 +360,8 @@ public sealed partial class FamilyLessonViewModel : ViewModelBase
         var card = _card;
         _audioStatus = "Đang mở âm mẫu…";
         OnPropertyChanged(nameof(AudioStatus));
-        string? reference = example ? null : FamilyLessonContent.ReferenceAudio(word);
-        bool played = false;
-        if (!SoundService.Instance.IsMuted)
-        {
-            played = IsListening && reference is not null && _audio.TryPlayReference(reference, rate);
-            if (!played)
-                played = await _audio.TryPlayAsync(example ? word.ExampleHanzi! : word.Word,
-                    rate: rate, pinyin: example ? word.ExamplePinyin : word.Pinyin);
-            if (request != _audioRequest || !ReferenceEquals(card, _card)) return;
-            if (!played && reference is not null && !IsListening)
-                played = _audio.TryPlayReference(reference, rate);
-        }
+        bool played = !SoundService.Instance.IsMuted && await _audio.TryPlayAsync(
+            example ? ExampleHanzi! : word.Word, rate: rate, pinyin: example ? null : word.Pinyin);
         if (request != _audioRequest || !ReferenceEquals(card, _card)) return;
         _playedPrompt |= played;
         _audioStatus = played ? "" : SoundService.Instance.IsMuted

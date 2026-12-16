@@ -443,7 +443,7 @@ public class TypingPracticeViewModel : ViewModelBase
             OnPropertyChanged(nameof(VocabMasteryStatusText));
 
             SuccessMessage = $"🎉 Chính xác tuyệt vời! Bạn đã viết đúng từ: {CurrentVocab.Word} ({CurrentVocab.Pinyin}) - {CurrentVocab.Meaning}!\n" +
-                             $"💾 Đã lưu kết quả & đánh dấu từ đã thuộc vào cơ sở dữ liệu.";
+                             $"💾 Đã lưu kết quả & đánh dấu từ đã thuộc.";
 
             _ = _hskService.RecordPracticeAsync(CurrentVocab.Id, typedWord: rawWordInput, typedSentence: InputSentence, markMastered: true);
             _ = _hskService.SaveTypingProgressAsync(SelectedLevel, CurrentIndex, CurrentVocab.Id);

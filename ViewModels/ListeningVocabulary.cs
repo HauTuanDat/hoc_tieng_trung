@@ -40,22 +40,18 @@ public sealed class ListeningVocabulary : ViewModelBase
         {
             if (value is not ListeningTerm term || !Answered) return;
             var sound = ChineseAudioService.Instance;
-            string? file = FamilyLessonContent.ReferenceAudio(FindWord?.Invoke(term));
-            bool played = !SoundService.Instance.IsMuted && (file != null && sound.TryPlayReference(file)
-                || await sound.TryPlayAsync(term.Hanzi, pinyin: term.Pinyin));
+            bool played = !SoundService.Instance.IsMuted && await sound.TryPlayAsync(term.Hanzi, pinyin: term.Pinyin);
             Status = played ? "" : "Chưa phát được từ này. Hãy kiểm tra âm thanh và giọng đọc.";
             OnPropertyChanged(nameof(Status));
         });
     }
-
-    private Func<ListeningTerm, ChineseVocabulary?>? FindWord { get; init; }
 
     internal static ListeningVocabulary ForWord(ChineseVocabulary target, IEnumerable<ChineseVocabulary> pool,
         IEnumerable<string> choices, bool answered = false)
     {
         var words = pool.Prepend(target).GroupBy(w => w.Meaning.Trim()).ToDictionary(g => g.Key, g => g.First());
         var terms = choices.Select(c => c.Trim()).Where(words.ContainsKey).Select(c => ListeningTerm.From(words[c]));
-        return new(ListeningTerm.From(target), terms, answered) { FindWord = t => words.GetValueOrDefault(t.Meaning.Trim()) };
+        return new(ListeningTerm.From(target), terms, answered);
     }
 
     internal void Complete()

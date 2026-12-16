@@ -239,27 +239,17 @@ public partial class MainViewModel : ViewModelBase
         IsLoggedIn = false;
         ActiveViewName = "Login";
         CurrentTopicTitle = "Đăng nhập • Mộc Ngữ";
-        CurrentViewModel = new LoginViewModel(
-            _databaseService,
-            OnLoginSuccess,
-            onOpenDatabaseSettings: () => NavigateToDatabaseSettings(returnToProfile: false));
+        CurrentViewModel = new LoginViewModel(_databaseService, OnLoginSuccess);
     }
 
-    public void NavigateToDatabaseSettings(bool returnToProfile)
+    private void NavigateToDatabaseSettings()
     {
         CurrentViewModel = new DatabaseSettingsViewModel(_databaseService, changed =>
         {
-            if (returnToProfile)
-            {
-                if (changed)
-                    Logout();
-                else
-                    NavigateToProfileSettings();
-            }
+            if (changed)
+                Logout();
             else
-            {
-                NavigateToLogin();
-            }
+                NavigateToProfileSettings();
         });
         ActiveViewName = "DatabaseSettings";
         CurrentTopicTitle = "Cấu hình máy chủ CSDL • Mộc Ngữ";
@@ -281,7 +271,8 @@ public partial class MainViewModel : ViewModelBase
         try { sync = await AccountSync.ConnectAsync(_databaseService, user.Id); }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Đã xác thực tài khoản nhưng chưa đồng bộ được hồ sơ. Hãy thử đăng nhập lại. " + ex.Message, ex);
+            System.Diagnostics.Debug.WriteLine(ex);
+            throw new InvalidOperationException("Đã xác thực tài khoản nhưng chưa đồng bộ được hồ sơ. Hãy thử đăng nhập lại.", ex);
         }
         if (!ReferenceEquals(login, CurrentViewModel)) return;
         _sync = sync;
@@ -446,7 +437,18 @@ public partial class MainViewModel : ViewModelBase
 
         async Task LoadLessonsAsync()
         {
-            await vm.LoadAsync(_hskService, selectedLesson, CurrentUser?.Id);
+            var userId = CurrentUser?.Id;
+            await vm.LoadAsync(_hskService.GetStudyLessonsAsync, selectedLesson, userId);
+            loadedLessons = vm.Lessons;
+            if (!ReferenceEquals(CurrentViewModel, vm)) return;
+
+            if (openSelected && vm.Selected is { } requested && requested.Number == selectedLesson)
+            {
+                OpenGuided(requested);
+                return;
+            }
+
+            await vm.LoadProgressAsync(userId, selectedLesson);
             loadedLessons = vm.Lessons;
             if (openSelected && ReferenceEquals(CurrentViewModel, vm) && vm.Selected is { } row)
                 OpenGuided(row);
@@ -558,8 +560,7 @@ public partial class MainViewModel : ViewModelBase
     {
         if (CurrentUser is not { } user) return;
         var vm = new ProfileSettingsViewModel(_databaseService, user, onLogout: Logout, onBack: NavigateToDashboard,
-            onSoundEnabledChanged: enabled => IsSoundMuted = !enabled,
-            onOpenDatabaseSettings: () => NavigateToDatabaseSettings(returnToProfile: true));
+            onSoundEnabledChanged: enabled => IsSoundMuted = !enabled);
         if (_studyEvents != null) _ = vm.LoadSummaryAsync(_studyEvents, _hskService);
         vm.ProfileSaved = () => { OnPropertyChanged(nameof(UserDisplayName)); OnPropertyChanged(nameof(CurrentUser)); };
         CurrentViewModel = vm;
@@ -615,10 +616,10 @@ public partial class MainViewModel : ViewModelBase
         _ = mgmtVm.InitializeAsync();
     }
 
-    private string _selectedArenaPet = "Carrot";
+    private string _selectedArenaPet = ArenaCompanion.All[0].Id;
 
     private void PlayAppointment() => StartArenaBattle(new ArenaSetup("HSK 2", AppointmentChallenge.Mode,
-        _selectedArenaPet, null, true, 0, false));
+        _selectedArenaPet, null, true, 0, false, ArenaGraphicsPreferences.Read()));
 
     private void NavigateToGameMap()
     {
@@ -628,6 +629,10 @@ public partial class MainViewModel : ViewModelBase
             ProgressStore = _studyEvents
         };
         CurrentViewModel = arena;
+        arena.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(arena.SelectedPetId)) _selectedArenaPet = arena.SelectedPetId;
+        };
         _ = arena.RefreshStandingsAsync();
         ActiveViewName = "GameMap";
         CurrentTopicTitle = "Đấu trường HSK • Mộc Ngữ";
@@ -706,7 +711,7 @@ public partial class MainViewModel : ViewModelBase
             LessonTitle = appointment ? AppointmentChallenge.Title : setup.Lesson?.Title ?? "",
             QuestionSeconds = setup.Seconds,
             IsPractice = setup.Practice,
-            ReduceEffects = setup.ReduceEffects
+            ReduceEffects = setup.ReduceEffects, GraphicsTier = setup.GraphicsTier, Muted = SoundService.Instance.IsMuted
         };
         for (int index = 0; index < audioPaths.Length; index++)
         {

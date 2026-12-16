@@ -71,16 +71,21 @@ public class ChineseAudioService : IChineseAudioService
     {
         if (IsMuted || string.IsNullOrWhiteSpace(text)) return false;
 
+        rate ??= SelectedSpeed;
+        var reading = CardReading.Parse(text, pinyin);
+        if (reading?.ReferenceFile() is { } native && TryPlayReference(native, rate)) return true;
+        if (pinyin is not null && reading is null)
+        {
+            Stop();
+            return false;
+        }
         voice ??= SelectedVoice;
         if (string.IsNullOrEmpty(voice)) return false;
-        rate ??= SelectedSpeed;
 
         bool useWindows = WindowsMandarinSpeech.IsWindowsVoice(voice);
         bool useGoogle = voice.StartsWith("cmn-CN-", StringComparison.Ordinal);
-        string cleanText = text.Trim();
-        if (useWindows && voice == WindowsMandarinSpeech.YaoyaoVoiceId)
-            cleanText = WindowsMandarinSpeech.ResolveYaoyaoSampleText(cleanText, pinyin);
-        string cacheFile = GetCacheFilePath(cleanText, voice, rate, wave: useWindows);
+        string cleanText = reading?.Hanzi ?? text.Trim();
+        string cacheFile = Path.Combine(_cacheDir, CacheFileName(cleanText, reading, voice, rate, useWindows));
 
         _currentCts?.Cancel();
         _currentCts = new CancellationTokenSource();
@@ -88,14 +93,13 @@ public class ChineseAudioService : IChineseAudioService
 
         try
         {
-            // 1. Check local cache first for instant 0ms playback
             if (File.Exists(cacheFile) && new FileInfo(cacheFile).Length > 200)
             {
                 return PlayLocalFile(cacheFile, ct);
             }
             if (useWindows)
             {
-                byte[]? wave = await WindowsMandarinSpeech.SynthesizeAsync(voice, cleanText, GetSpeedRatio(rate), ct);
+                byte[]? wave = await WindowsMandarinSpeech.SynthesizeAsync(voice, cleanText, GetSpeedRatio(rate), ct, reading);
                 if (wave is not { Length: > 200 } || ct.IsCancellationRequested) return false;
                 string temporaryFile = cacheFile + $".{Guid.NewGuid():N}.tmp";
                 try
@@ -112,10 +116,10 @@ public class ChineseAudioService : IChineseAudioService
             }
 
             byte[]? audioBytes = useGoogle
-                ? await FetchGoogleCloudAudioAsync(cleanText, voice, rate, ct)
+                ? await FetchGoogleCloudAudioAsync(cleanText, voice, rate, ct, reading)
                 : IsMicrosoftSpeechConfigured
-                ? await FetchAzureTtsAudioAsync(cleanText, voice, rate, ct)
-                : allowFallback ? await FetchEdgeTtsAudioAsync(cleanText, voice, rate, ct) : null;
+                ? await FetchAzureTtsAudioAsync(cleanText, voice, rate, ct, reading)
+                : allowFallback && reading is null ? await FetchEdgeTtsAudioAsync(cleanText, voice, rate, ct) : null;
             if (audioBytes is { Length: > 200 } && !ct.IsCancellationRequested)
             {
                 string temporaryFile = cacheFile + $".{Guid.NewGuid():N}.tmp";
@@ -132,8 +136,8 @@ public class ChineseAudioService : IChineseAudioService
                 return PlayLocalFile(cacheFile, ct);
             }
 
-            if (useGoogle || IsMicrosoftSpeechConfigured || !allowFallback || ct.IsCancellationRequested) return false;
-            string fallbackFile = GetCacheFilePath(cleanText, "google-zh-CN", "+0%");
+            if (reading != null || useGoogle || IsMicrosoftSpeechConfigured || !allowFallback || ct.IsCancellationRequested) return false;
+            string fallbackFile = Path.Combine(_cacheDir, CacheFileName(cleanText, null, "google-zh-CN", rate, false));
             if (File.Exists(fallbackFile) && new FileInfo(fallbackFile).Length > 200)
                 return PlayLocalFile(fallbackFile, ct, rate);
 
@@ -155,7 +159,7 @@ public class ChineseAudioService : IChineseAudioService
         return false;
     }
 
-    private async Task<byte[]?> FetchGoogleCloudAudioAsync(string text, string voice, string rate, CancellationToken token)
+    private async Task<byte[]?> FetchGoogleCloudAudioAsync(string text, string voice, string rate, CancellationToken token, CardReading? reading)
     {
         if (!IsGoogleSpeechConfigured) return null;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -165,7 +169,7 @@ public class ChineseAudioService : IChineseAudioService
         request.Headers.Add("x-goog-user-project", GoogleProject!);
         request.Content = JsonContent.Create(new
         {
-            input = new { text },
+            input = reading is null ? (object)new { text } : new { ssml = $"<speak>{reading.Phoneme(google: true)}</speak>" },
             voice = new { languageCode = "cmn-CN", name = voice },
             audioConfig = new { audioEncoding = "MP3", speakingRate = GetSpeedRatio(rate) }
         });
@@ -213,9 +217,9 @@ public class ChineseAudioService : IChineseAudioService
             ? Math.Clamp(1.0 + percent / 100.0, 0.5, 2.0)
             : 1.0;
 
-    private async Task<byte[]?> FetchAzureTtsAudioAsync(string text, string voice, string rate, CancellationToken ct)
+    private async Task<byte[]?> FetchAzureTtsAudioAsync(string text, string voice, string rate, CancellationToken ct, CardReading? reading)
     {
-        using var request = CreateAzureSpeechRequest(SpeechRegion!, SpeechKey!, text, voice, rate);
+        using var request = CreateAzureSpeechRequest(SpeechRegion!, SpeechKey!, text, voice, rate, reading);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(8));
         try
@@ -233,11 +237,11 @@ public class ChineseAudioService : IChineseAudioService
         }
     }
 
-    internal static HttpRequestMessage CreateAzureSpeechRequest(string region, string key, string text, string voice, string rate)
+    internal static HttpRequestMessage CreateAzureSpeechRequest(string region, string key, string text, string voice, string rate, CardReading? reading = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, $"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1")
         {
-            Content = new StringContent(BuildSsml(text, voice, rate), Encoding.UTF8, "application/ssml+xml")
+            Content = new StringContent(BuildSsml(text, voice, rate, reading), Encoding.UTF8, "application/ssml+xml")
         };
         request.Headers.Add("Ocp-Apim-Subscription-Key", key);
         request.Headers.Add("X-Microsoft-OutputFormat", "audio-24khz-48kbitrate-mono-mp3");
@@ -245,8 +249,8 @@ public class ChineseAudioService : IChineseAudioService
         return request;
     }
 
-    private static string BuildSsml(string text, string voice, string rate) =>
-        $"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'><voice name='{System.Security.SecurityElement.Escape(voice)}'><prosody pitch='+0Hz' rate='{System.Security.SecurityElement.Escape(rate)}' volume='+0%'>{System.Security.SecurityElement.Escape(text)}</prosody></voice></speak>";
+    private static string BuildSsml(string text, string voice, string rate, CardReading? reading = null) =>
+        $"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'><voice name='{System.Security.SecurityElement.Escape(voice)}'><prosody pitch='+0Hz' rate='{System.Security.SecurityElement.Escape(rate)}' volume='+0%'>{reading?.Phoneme() ?? System.Security.SecurityElement.Escape(text)}</prosody></voice></speak>";
 
     private async Task<byte[]?> FetchEdgeTtsAudioAsync(string text, string voice, string rate, CancellationToken ct)
     {
@@ -338,12 +342,9 @@ public class ChineseAudioService : IChineseAudioService
         return null;
     }
 
-    private string GetCacheFilePath(string text, string voice, string rate, bool wave = false)
+    internal static string CacheFileName(string text, CardReading? reading, string voice, string rate, bool wave)
     {
-        string raw = $"{(wave ? "v3" : "v2")}_{voice}_{rate}_{text}";
-        using var md5 = MD5.Create();
-        byte[] hash = md5.ComputeHash(Encoding.UTF8.GetBytes(raw));
-        string hashStr = Convert.ToHexString(hash).ToLowerInvariant();
-        return Path.Combine(_cacheDir, hashStr + (wave ? ".wav" : ".mp3"));
+        var key = JsonSerializer.SerializeToUtf8Bytes(new { version = 4, text, pinyin = reading?.Numbered, spoken = reading?.Spoken, voice, rate });
+        return Convert.ToHexString(SHA256.HashData(key)) + (wave ? ".wav" : ".mp3");
     }
 }

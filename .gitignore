@@ -60,3 +60,11 @@ ehthumbs.db
 [Dd]esktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# Mobile (React Native / Expo)
+MocNgu.Mobile/node_modules/
+MocNgu.Mobile/.expo/
+MocNgu.Mobile/dist/
+MocNgu.Mobile/web-build/
+MocNgu.Mobile/*.apk
+MocNgu.Mobile/*.aab

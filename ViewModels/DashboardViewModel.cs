@@ -203,7 +203,7 @@ public class DashboardViewModel : StandingsViewModel
         {
             Debug.WriteLine(ex);
             StatusMessage = Study is null
-                ? "Không tải được dữ liệu học. Kiểm tra kết nối cơ sở dữ liệu rồi bấm Làm mới."
+                ? "Chưa tải được dữ liệu học tập. Vui lòng bấm Làm mới để thử lại."
                 : "Không làm mới được tiến độ tổng.";
         }
         finally

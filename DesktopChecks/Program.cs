@@ -7,6 +7,40 @@ using QuizApp.Models;
 using QuizApp.ViewModels;
 using QuizApp.Services;
 
+if (args is ["--filter-transcripts", var audioManifest, var filteredFolder])
+{
+    using var cases = JsonDocument.Parse(File.ReadAllText(audioManifest));
+    var recognizer = FunAsrTranscriptionService.Instance;
+    var filterProgress = new Progress<string>();
+    foreach (var item in cases.RootElement.EnumerateArray())
+    {
+        string name = item.GetProperty("id").GetString()! + ".wav";
+        string raw = Path.Combine(Path.GetDirectoryName(audioManifest)!, name);
+        var transcript = await recognizer.TranscribeAsync(Path.Combine(filteredFolder, name), filterProgress, default, raw);
+        Console.WriteLine(string.Join('\t', name, item.GetProperty("hanzi").GetString(),
+            transcript.OriginalText, transcript.Text));
+    }
+    return;
+}
+
+if (args is ["--card-audio"])
+{
+    await CardAudioChecks.CheckAsync();
+    return;
+}
+
+if (args is ["--recheck-initials", var reviewFolder])
+{
+    await CardAudioChecks.RecheckAsync(reviewFolder);
+    return;
+}
+
+if (args is ["--audit-samples", var sampleFolder, ..] && (args.Length == 2 || args is [_, _, "--database"]))
+{
+    await CardAudioChecks.ExportAsync(sampleFolder, args.Length == 3);
+    return;
+}
+
 if (args is ["--sentence-audit", var auditManifest, var predictions])
 {
     await SentenceChecks.ExportAsync(auditManifest, predictions);
@@ -78,6 +112,49 @@ if (args is ["--sentences", var manifest])
 if (args is ["--lesson-ui"])
 {
     LessonChapterChecks.CheckView();
+    return;
+}
+
+if (args is ["--arena-pets"])
+{
+    var thread = new Thread(() =>
+    {
+        var app = new QuizApp.App();
+        app.InitializeComponent();
+        ArenaSetup? launched = null;
+        var lobby = new GameMapViewModel(match => launched = match, () => { }, null, null, null);
+        var view = new QuizApp.Views.GameMapView { DataContext = lobby };
+        using var surface = new System.Windows.Interop.HwndSource(
+            new System.Windows.Interop.HwndSourceParameters("Arena lobby check") { Width = 1100, Height = 680, WindowStyle = 0 });
+        surface.RootVisual = view;
+        view.UpdateLayout();
+        var preview = (System.Windows.Controls.Image)view.FindName("FoxPose");
+        var wait = System.Diagnostics.Stopwatch.StartNew();
+        while (preview.Source is null && wait.ElapsedMilliseconds < 2000)
+            view.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Check(preview.Source is System.Windows.Media.Imaging.CroppedBitmap resting &&
+              resting.PixelWidth == FireClaw.Frames[0].W, "lobby renders the full idle fox pose");
+        Check(FireClaw.Pose(0) == 1 && FireClaw.Pose(FireClaw.Contact) == 2 &&
+              Math.Abs(FireClaw.Reach(FireClaw.Contact) - 1) < .0001 && FireClaw.Pose(FireClaw.Finish) == 0,
+              "claw reaches the target on impact and returns to idle");
+        foreach (var pet in lobby.AvailablePets)
+        {
+            lobby.OpenPetModalCommand.Execute(null);
+            view.Measure(new System.Windows.Size(1100, 680));
+            view.Arrange(new System.Windows.Rect(0, 0, 1100, 680));
+            view.UpdateLayout();
+            Check(lobby.IsPetModalOpen && pet.Portrait.PixelWidth > 200, $"load portrait {pet.Name}");
+            lobby.SelectPetCommand.Execute(pet);
+            lobby.AppointmentCommand.Execute(null);
+            Check(!lobby.IsPetModalOpen && lobby.AvailablePets.Single(x => x.IsSelected) == pet &&
+                launched?.Pet == pet.Id && launched.GraphicsTier == lobby.GraphicsTier &&
+                PetBattleBridge.PickBotPet(pet.Id) != pet.Id, $"select and launch {pet.Name}");
+        }
+        Check(lobby.AvailablePets.Length == 6, "six lobby companions");
+    });
+    thread.SetApartmentState(ApartmentState.STA);
+    thread.Start();
+    thread.Join();
     return;
 }
 
@@ -222,6 +299,22 @@ foreach (int grade in new[] { 2, 3, 4 })
 
 var migrationWords = new[] { "时间", "火车", "医院" }.Select((word, i) => new ChineseVocabulary
     { Word = word, Id = i + 1, Level = "HSK 2" }).ToArray();
+var lessonUnits = migrationWords.Select((word, index) => new VocabularyLesson($"Bài {index + 1}", [word])).ToArray();
+LessonRow? openedLesson = null;
+var lessonList = new LessonsViewModel("HSK 3", _ => { }, row => openedLesson = row, _ => { }, _ => { }, _ => { });
+const int lessonListTestUser = int.MaxValue;
+await lessonList.LoadAsync(_ => Task.FromResult(lessonUnits), selectedLesson: null, userId: lessonListTestUser);
+Check(lessonList.Lessons.Count == 3 && !lessonList.HasProgress && lessonList.Selected?.Status == "1 từ"
+    && lessonList.VocabularyCommand.CanExecute(null), "lesson list can open a lesson before loading saved progress");
+lessonList.Selected = lessonList.Lessons[1];
+lessonList.VocabularyCommand.Execute(null);
+Check(openedLesson?.Number == 2 && openedLesson.UsesChapters && openedLesson.RecallPool.Count == 3,
+    "opening early retains the selected lesson and its chapter material");
+lessonList.Selected = lessonList.Lessons[2];
+await lessonList.LoadProgressAsync(lessonListTestUser, selectedLesson: null);
+Check(lessonList.HasProgress && lessonList.Selected?.Number == 3 && !lessonList.Selected.IsProgressPending,
+    "loading progress keeps the learner's current selection");
+
 var migrationFolder = Path.Combine(root, "roadmap");
 var oldRoadmap = new[] { new VocabularyLesson("Cũ", migrationWords[..2]) };
 var newRoadmap = new[] { new VocabularyLesson("Mới", migrationWords[1..]) };
@@ -430,11 +523,11 @@ Check(dbServiceForVm.ConnectionString.Contains("localhost"), "editing settings d
 
 string? pickedLevel = null; string? pickedMode = null; string? pickedPet = null;
 var arenaVm = new GameMapViewModel((lvl, mode, pet) => { pickedLevel = lvl; pickedMode = mode; pickedPet = pet; }, () => { });
-Check(arenaVm.SelectedPetId == "Carrot", "default arena pet is Carrot");
-arenaVm.SelectPetCommand.Execute(arenaVm.AvailablePets.Single(p => p.Id == "Frog"));
-Check(arenaVm.SelectedPetId == "Frog", "select Frog pet");
+Check(arenaVm.SelectedPetId == "FireFox", "default arena pet is Hỏa Hồ Ly");
+arenaVm.SelectPetCommand.Execute(arenaVm.AvailablePets.Single(p => p.Id == "IceWolf"));
+Check(arenaVm.SelectedPetId == "IceWolf", "select Băng Lang");
 arenaVm.AppointmentCommand.Execute(null);
-Check(pickedLevel == "HSK 2" && pickedMode == AppointmentChallenge.Mode && pickedPet == "Frog", "appointment challenge starts directly with the selected pet");
+Check(pickedLevel == "HSK 2" && pickedMode == AppointmentChallenge.Mode && pickedPet == "IceWolf", "appointment challenge starts directly with the selected pet");
 Check(AppointmentChallenge.Available("HSK 2", 1) && !AppointmentChallenge.Available("HSK 2", 2)
     && !AppointmentChallenge.Available("HSK 1", 1), "lesson challenge belongs to HSK 2 lesson one");
 var appointment = AppointmentChallenge.Create(today);
@@ -465,7 +558,7 @@ Check(!practice.Advance() && practice.Retry.Count == 0 && practice.PassCorrect =
 arenaVm.OpenModeModalCommand.Execute("quick");
 arenaVm.SelectMatchLevelCommand.Execute(arenaVm.AvailableHskLevels[0]);
 arenaVm.StartArenaMatchCommand.Execute(null);
-Check(pickedLevel == "HSK 1" && pickedMode == "HanziToMeaning" && pickedPet == "Frog", "start arena passes level, mode, and selected pet");
+Check(pickedLevel == "HSK 1" && pickedMode == "HanziToMeaning" && pickedPet == "IceWolf", "start arena passes level, mode, and selected pet");
 
 var arenaLesson = new VocabularyLesson("Bài 2: Món ăn và đồ uống",
 [
@@ -487,13 +580,13 @@ Check(PetBattleLessonQuestions.ListeningAudio(new ChineseVocabulary { Level = "H
     "listening cannot play an HSK 1 recording for a reused number in HSK 2");
 
 ArenaSetup? setup = null;
-var listeningVm = new GameMapViewModel(value => setup = value, () => { }, null, "Dragon",
+var listeningVm = new GameMapViewModel(value => setup = value, () => { }, null, "WaterDragon",
     _ => Task.FromResult(new[] { arenaLesson }));
 listeningVm.OpenModeModalCommand.Execute("listening");
 listeningVm.QuestionSeconds = 30;
 listeningVm.ReduceEffects = true;
 listeningVm.StartArenaMatchCommand.Execute(null);
-Check(setup is { Practice: true, Seconds: 30, ReduceEffects: true, Pet: "Dragon", Mode: "ListeningToMeaning" }
+Check(setup is { Practice: true, Seconds: 30, ReduceEffects: true, Pet: "WaterDragon", Mode: "ListeningToMeaning" }
     && setup.Lesson == arenaLesson, "listening setup carries lesson, practice time and reduced effects");
 
 var sampleQ = new Question { Prompt = "你好", Explanation = "nǐ hǎo", OptionA = "Xin chào", OptionB = "Tạm biệt", OptionC = "Cảm ơn", OptionD = "Xin lỗi", CorrectAnswer = "A" };

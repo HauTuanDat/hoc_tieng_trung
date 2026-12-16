@@ -503,7 +503,7 @@ public class VocabStudyViewModel : ViewModelBase
         }
         catch (Microsoft.Data.SqlClient.SqlException)
         {
-            StudyStatus = "Chưa lưu được kết quả. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+            StudyStatus = "Chưa lưu được kết quả lúc này. Vui lòng thử lại sau.";
         }
     }
 

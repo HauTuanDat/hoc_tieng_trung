@@ -25,11 +25,10 @@ public class LoginViewModel : ViewModelBase
     private bool _isLoading;
     private bool _isPasswordVisible = false;
 
-    public LoginViewModel(IDatabaseService databaseService, Func<User, Task> onLoginSuccess, Action? onOpenDatabaseSettings = null)
+    public LoginViewModel(IDatabaseService databaseService, Func<User, Task> onLoginSuccess)
     {
         _databaseService = databaseService;
         _onLoginSuccess = onLoginSuccess;
-        OpenDatabaseSettingsCommand = new RelayCommand(() => onOpenDatabaseSettings?.Invoke(), () => onOpenDatabaseSettings != null);
 
         SwitchToLoginTabCommand = new RelayCommand(() =>
         {
@@ -190,7 +189,6 @@ public class LoginViewModel : ViewModelBase
     public ICommand ToggleDeviceModeCommand { get; }
     public ICommand ForgotPasswordCommand { get; }
     public ICommand SocialLoginCommand { get; }
-    public ICommand OpenDatabaseSettingsCommand { get; }
 
     public async Task ExecuteLoginAsync()
     {
@@ -226,8 +224,9 @@ public class LoginViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine(ex);
             SuccessMessage = "";
-            ErrorMessage = $"Không thể kết nối cơ sở dữ liệu: {ex.Message}";
+            ErrorMessage = "Không thể đăng nhập lúc này. Vui lòng thử lại sau giây lát.";
         }
         finally
         {
@@ -282,8 +281,9 @@ public class LoginViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine(ex);
             SuccessMessage = "";
-            ErrorMessage = $"Chưa mở được hồ sơ. Nếu tài khoản đã được tạo, hãy đăng nhập lại. {ex.Message}";
+            ErrorMessage = "Chưa mở được hồ sơ học tập. Nếu tài khoản đã được tạo, hãy đăng nhập lại.";
         }
         finally
         {

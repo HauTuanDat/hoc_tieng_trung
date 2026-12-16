@@ -17,6 +17,7 @@ public class Question
     public string? ExplanationAfterAnswer { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     internal string? AudioPinyin { get; init; }
+    internal string? AudioHanzi { get; init; }
 
     public string GetOptionText(string optionKey)
     {

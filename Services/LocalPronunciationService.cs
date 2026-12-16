@@ -168,6 +168,7 @@ public sealed class LocalPronunciationService
     public Task<PronunciationAssessment> PrepareAudioAsync(string wavPath, string outputPath, CancellationToken cancellationToken,
         string? playbackPath = null) => RunAsync(new { wavPath, outputPath, playbackPath }, null, cancellationToken);
 
+#if WINDOWS
     internal async Task<string?> IsolatedSampleAsync(string voice, string context, string hanzi, string pinyin)
     {
         if (hanzi == "哪" && pinyin.Trim().Normalize().ToLowerInvariant() is "nǎ" or "na3")
@@ -201,6 +202,7 @@ public sealed class LocalPronunciationService
         }
     }
 
+#endif
     public Task<PronunciationAssessment> AssessAsync(string wavPath, string hanzi, string pinyin,
         IProgress<string> progress, CancellationToken cancellationToken, IReadOnlyList<FunAsrCandidate>? transcripts = null,
         string? originalWavPath = null, double trimStartSeconds = 0, bool rumbleDominant = false,
@@ -215,7 +217,7 @@ public sealed class LocalPronunciationService
             prepared = originalWavPath is not null, sentenceMode, phonemeKey
         }, progress, cancellationToken);
 
-    internal async Task<PronunciationAssessment> AssessRecordingAsync(string wavPath, string hanzi, string pinyin,
+    public async Task<PronunciationAssessment> AssessRecordingAsync(string wavPath, string hanzi, string pinyin,
         Task<FunAsrTranscription> transcription, IProgress<string> progress, CancellationToken token,
         string originalPath, double trimStartSeconds, bool rumbleDominant, bool sentenceMode)
     {

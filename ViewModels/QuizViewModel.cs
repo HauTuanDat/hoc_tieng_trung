@@ -296,7 +296,7 @@ public class QuizViewModel : ViewModelBase
 
             if (allQuestions.Count == 0)
             {
-                ErrorMessage = "Chưa có câu hỏi nào trong cơ sở dữ liệu. Vui lòng thêm câu hỏi để bắt đầu.";
+                ErrorMessage = "Chưa có câu hỏi nào trong bộ đề này. Vui lòng thêm câu hỏi để bắt đầu.";
                 OnPropertyChanged(nameof(HasError));
                 return;
             }
@@ -306,7 +306,8 @@ public class QuizViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Không thể tải câu hỏi từ cơ sở dữ liệu: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(ex);
+            ErrorMessage = "Không thể tải bộ câu hỏi lúc này. Vui lòng thử lại sau.";
             OnPropertyChanged(nameof(HasError));
         }
         finally
@@ -360,7 +361,7 @@ public class QuizViewModel : ViewModelBase
         if (CurrentQuestion == null) return;
         if (_mode == "PinyinToMeaning")
         {
-            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.AudioPinyin ?? "");
+            _ = ChineseAudioService.Instance.PlayAsync(CurrentQuestion.AudioHanzi ?? "", pinyin: CurrentQuestion.AudioPinyin);
         }
         else if (_mode == "HanziToMeaning")
         {

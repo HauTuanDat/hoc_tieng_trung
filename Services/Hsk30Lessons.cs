@@ -301,9 +301,11 @@ internal static class Hsk30Lessons
     }
 
     internal static string? LocalizeHsk1Meaning(int orderNumber, string word, string meaning) =>
-        meaning.StartsWith("[EN] ", StringComparison.Ordinal) || meaning == MissingMeaning
-            ? Hsk1Meanings.Value.GetValueOrDefault((orderNumber, word))
+        meaning.StartsWith("[EN] ", StringComparison.Ordinal) || meaning == MissingMeaning || string.IsNullOrWhiteSpace(meaning)
+            ? Hsk1Meanings.Value.GetValueOrDefault((orderNumber, Hsk1GlossKey(word)))
             : null;
+
+    private static string Hsk1GlossKey(string word) => Regex.Replace(word.Trim().Normalize(), @"(?<=[\u3400-\u9fff])[0-9]+$", "");
 
     private static Dictionary<(int Order, string Word), string> LoadHsk1Meanings()
     {
@@ -313,7 +315,7 @@ internal static class Hsk30Lessons
         while (reader.ReadLine() is string line)
         {
             string[] columns = line.Split('\t', 3);
-            meanings.Add((int.Parse(columns[0]), columns[1]), columns[2]);
+            meanings.Add((int.Parse(columns[0]), Hsk1GlossKey(columns[1])), columns[2]);
         }
         return meanings;
     }

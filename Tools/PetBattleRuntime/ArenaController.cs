@@ -5,6 +5,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using QuizApp.Models;
 
 namespace PetBattle;
 
@@ -50,6 +51,8 @@ public partial class PetBattleArenaController : MonoBehaviour
 		public bool isPractice = false;
 
 		public bool reduceEffects = false;
+		public int graphicsTier = 1;
+		public bool muted = false;
 	}
 
 	[Serializable]
@@ -86,9 +89,9 @@ public partial class PetBattleArenaController : MonoBehaviour
 
 	public float questionTimeLimit = 60f;
 
-	private static readonly Vector3 PlayerSpawnPos = new Vector3(-3.147f, 2.966f, 3.769f);
+	private Vector3 PlayerSpawnPos => _courtCamera == null ? new Vector3(-3.147f, 2.966f, 3.769f) : new Vector3(-1.85f, -.38f, 0);
 
-	private static readonly Vector3 BotSpawnPos = new Vector3(-3.95f, 2.966f, 2.457f);
+	private Vector3 BotSpawnPos => _courtCamera == null ? new Vector3(-3.95f, 2.966f, 2.457f) : new Vector3(1.85f, -.38f, 0);
 
 	private int _bridgePort = -1;
 
@@ -199,7 +202,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 			{
 				int num = Mathf.CeilToInt(_questionTimer);
 				_timerText.text = $"{num} giây";
-				_timerText.color = ((num <= 10) ? new Color(0.66f, 0.15f, 0.14f) : new Color(0.06f, 0.26f, 0.19f));
+				_timerText.color = num <= 10 ? new Color(1f, .72f, .55f) : Color.white;
 			}
 			if (_questionTimer <= 0f)
 			{
@@ -292,9 +295,11 @@ public partial class PetBattleArenaController : MonoBehaviour
 		{
 			_hudCanvas.gameObject.SetActive(value: true);
 		}
+		PrepareCourt();
 		SpawnPets();
 		UpdateHpUi();
 		ShowQuestion(0);
+		if (_bridgePort < 0 && HasArg("-arena-check")) StartCoroutine(CheckCourt());
 	}
 
 	private static MatchPayload CreateFallbackMatch()
@@ -303,8 +308,14 @@ public partial class PetBattleArenaController : MonoBehaviour
 		matchPayload.playerName = "Player";
 		matchPayload.level = "HSK 1";
 		matchPayload.mode = "HanziToMeaning";
-		matchPayload.playerPet = "Carrot";
-		matchPayload.botPet = "Frog";
+		matchPayload.playerPet = "FireFox";
+		matchPayload.botPet = "GoldPhoenix";
+		if (HasArg("-arena-check"))
+		{
+			matchPayload.graphicsTier = HasArg("-low") ? 0 : HasArg("-high") ? 2 : 1;
+			matchPayload.reduceEffects = HasArg("-reduced");
+			matchPayload.muted = true;
+		}
 		matchPayload.questions = new QuestionPayload[2]
 		{
 			new QuestionPayload
@@ -331,12 +342,71 @@ public partial class PetBattleArenaController : MonoBehaviour
 	{
 		_playerInstance = SpawnPet(_match.playerPet, PlayerSpawnPos, BotSpawnPos, "PlayerPet", out _playerAnimator, out _playerIdleState, out _playerAttackState);
 		_botInstance = SpawnPet(_match.botPet, BotSpawnPos, PlayerSpawnPos, "BotPet", out _botAnimator, out _botIdleState, out _botAttackState);
-		_playerNameText.text = _match.playerName + " • " + _match.playerPet;
-		_botNameText.text = "Bot • " + _match.botPet;
+		_playerNameText.text = _match.playerName + " • " + PetName(_match.playerPet);
+		_botNameText.text = "Bot • " + PetName(_match.botPet);
+	}
+
+	private static string PetName(string id) => ArenaCompanion.All.FirstOrDefault(pet => pet.Id == id)?.Name ?? id;
+	private Texture2D _portraits;
+	private readonly System.Collections.Generic.Dictionary<string, Sprite> _sprites = new();
+
+	private Sprite Portrait(ArenaCompanion pet)
+	{
+		if (_sprites.TryGetValue(pet.Id, out var sprite)) return sprite;
+		if (_portraits == null)
+		{
+			var path = System.IO.Path.Combine(Application.streamingAssetsPath, "Companions", "portraits.png");
+			_portraits = new Texture2D(2, 2);
+			if (!_portraits.LoadImage(System.IO.File.ReadAllBytes(path)))
+				throw new InvalidOperationException("Cannot decode companion portraits");
+		}
+		var rect = new Rect(pet.X, _portraits.height - pet.Y - pet.Height, pet.Width, pet.Height);
+		sprite = Sprite.Create(_portraits, rect, new Vector2(.5f, 0), pet.Width / 1.15f);
+		_sprites.Add(pet.Id, sprite);
+		return sprite;
+	}
+
+	private void OnDestroy()
+	{
+		CloseCourt();
+		if (_roundedFrame != null) Destroy(_roundedFrame);
+		if (_roundedTexture != null) Destroy(_roundedTexture);
+		foreach (var sprite in _sprites.Values) Destroy(sprite);
+		if (_portraits != null) Destroy(_portraits);
 	}
 
 	private GameObject SpawnPet(string petId, Vector3 spawnPos, Vector3 lookAtTarget, string instanceName, out Animator animator, out string idleState, out string attackState)
 	{
+		var companion = ArenaCompanion.All.FirstOrDefault(pet => pet.Id == petId);
+		if (companion != null)
+		{
+			var body = new GameObject(instanceName);
+			body.transform.position = spawnPos;
+			body.transform.rotation = Quaternion.LookRotation(lookAtTarget - spawnPos);
+			var art = new GameObject("Portrait");
+			art.transform.SetParent(body.transform, false);
+			var renderer = art.AddComponent<SpriteRenderer>();
+			renderer.sprite = Portrait(companion);
+			var camera = _courtCamera ?? Camera.main;
+			if (camera != null)
+			{
+				art.transform.rotation = camera.transform.rotation;
+				bool targetOnRight = camera.WorldToViewportPoint(lookAtTarget).x > camera.WorldToViewportPoint(spawnPos).x;
+				bool facesRight = petId != "WaterDragon" && petId != "ForestStag";
+				renderer.flipX = facesRight != targetOnRight;
+			}
+			if (_courtCamera != null)
+			{
+				art.layer = CourtLayer;
+				body.transform.localScale = Vector3.one * 1.34f;
+				renderer.sortingOrder = 4;
+				if (petId == "FireFox") renderer.sprite = _foxFrames[0];
+				AddContactShadow(body);
+			}
+			animator = null;
+			idleState = attackState = string.Empty;
+			return body;
+		}
 		GameObject petPrefab = GetPetPrefab(petId);
 		float petScale = GetPetScale(petId);
 		GameObject gameObject = ((petPrefab != null) ? UnityEngine.Object.Instantiate(petPrefab, spawnPos, Quaternion.identity) : GameObject.CreatePrimitive(PrimitiveType.Capsule));
@@ -428,6 +498,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 			return;
 		}
 		_questionIndex = index;
+		_quizPanel.SetActive(true);
 		StopQuestionAudio();
 		_questionTimer = _match.isPractice && (_match.questionSeconds is 30 or 60 or 90)
 			? _match.questionSeconds : _bridgePort > 0 ? 60 : questionTimeLimit;
@@ -444,8 +515,10 @@ public partial class PetBattleArenaController : MonoBehaviour
 		_questionPromptText.text = questionPayload.prompt;
 		_hintText.text = questionPayload.hasAudio ? "" : questionPayload.explanation;
 		_replayButton.gameObject.SetActive(questionPayload.hasAudio);
+		var promptRect = _questionPromptText.rectTransform;
+		promptRect.offsetMax = new Vector2(questionPayload.hasAudio ? -217 : -20, promptRect.offsetMax.y);
 		_waitingForAudio = questionPayload.hasAudio;
-		_timerText.color = new Color(0.06f, 0.26f, 0.19f);
+		_timerText.color = Color.white;
 		_timerText.text = _waitingForAudio ? "Nghe trước" : Untimed ? "Tự luyện" : $"{Mathf.CeilToInt(_questionTimer)} giây";
 		for (int i = 0; i < 4; i++)
 		{
@@ -470,26 +543,25 @@ public partial class PetBattleArenaController : MonoBehaviour
 		}
 		QuestionPayload questionPayload = _match.questions[_questionIndex];
 		bool flag = optionIndex == questionPayload.correctIndex;
-		if (flag)
-		{
-			_optionButtons[optionIndex].GetComponent<UnityEngine.UI.Image>().color = new Color(0.1f, 0.62f, 0.36f, 1f);
-		}
-		else
+		if (!flag)
 		{
 			_optionTexts[optionIndex].text += "   × Bạn đã chọn";
 			_optionButtons[optionIndex].GetComponent<UnityEngine.UI.Image>().color = new Color(0.78f, 0.2f, 0.2f, 1f);
-			if (questionPayload.correctIndex >= 0 && questionPayload.correctIndex < 4)
-			{
-				_optionButtons[questionPayload.correctIndex].GetComponent<UnityEngine.UI.Image>().color = new Color(0.1f, 0.62f, 0.36f, 1f);
-			}
 		}
-		_optionTexts[questionPayload.correctIndex].text += "   ✓ Đáp án đúng";
 		StartLockedTurn(flag, timedOut: false);
 	}
 
 	private IEnumerator ResolveTurnRoutine(bool answeredCorrectly, bool timedOut)
 	{
 		_isResolvingTurn = true;
+		MatchPayload match = _match;
+		var question = match.questions[_questionIndex];
+		int correct = question.correctIndex;
+		if ((uint)correct < (uint)_optionTexts.Length)
+		{
+			_optionTexts[correct].text += "   ✓ Đáp án đúng";
+			_optionButtons[correct].GetComponent<UnityEngine.UI.Image>().color = new Color(0.1f, 0.62f, 0.36f, 1f);
+		}
 		_practice?.Record(answeredCorrectly);
 		if (_practice?.IsRetry != true) _totalAnswered++;
 		UnityEngine.UI.Button[] optionButtons = _optionButtons;
@@ -503,50 +575,61 @@ public partial class PetBattleArenaController : MonoBehaviour
 			int num = Mathf.RoundToInt(_botDamagePerCorrect);
 			_feedbackText.text = $"Đúng · {PetReaction(_match.playerPet, true)} · Bot mất {num} HP";
 			_feedbackText.color = new Color(0.08f, 0.34f, 0.20f);
-			PlayAttackAndHitVfx(_playerAnimator, _playerAttackState, _playerIdleState, BotSpawnPos);
-			React(_match.playerPet, _playerInstance, true);
-			_botHp = Mathf.Max(0f, _botHp - _botDamagePerCorrect);
-			if (_questionIndex + 1 >= _match.questions.Length && _correctCount >= _match.questions.Length)
-			{
-				_botHp = 0f;
-			}
 		}
 		else
 		{
 			int num2 = Mathf.RoundToInt(playerDamagePerMistake);
 			string outcome = timedOut ? "Hết giờ" : "Chưa đúng";
 			_feedbackText.text = $"{outcome} · {PetReaction(_match.playerPet, false)} · Bạn mất {num2} HP";
-			var question = _match.questions[_questionIndex];
 			if (question.options != null && (uint)question.correctIndex < (uint)question.options.Length)
 				_hintText.text = $"Đáp án đúng: {question.options[question.correctIndex]}";
 			_feedbackText.color = new Color(0.65f, 0.15f, 0.13f);
+		}
+		yield return new WaitForSecondsRealtime(1.5f);
+		if (_matchEnded || _match != match) yield break;
+		_quizPanel.SetActive(false);
+		if (_courtCamera != null && !match.reduceEffects)
+			yield return CourtStrike(answeredCorrectly, match);
+		if (_matchEnded || _match != match) yield break;
+		if (answeredCorrectly)
+		{
+			if (_courtCamera == null)
+			{
+			PlayAttackAndHitVfx(_playerAnimator, _playerAttackState, _playerIdleState, BotSpawnPos);
+			React(_match.playerPet, _playerInstance, true);
+			}
+			_botHp = Mathf.Max(0f, _botHp - _botDamagePerCorrect);
+			if (_questionIndex + 1 >= _match.questions.Length && _correctCount >= _match.questions.Length)
+				_botHp = 0f;
+		}
+		else
+		{
+			if (_courtCamera == null)
+			{
 			PlayAttackAndHitVfx(_botAnimator, _botAttackState, _botIdleState, PlayerSpawnPos);
 			React(_match.playerPet, _playerInstance, false);
 			React(_match.botPet, _botInstance, true);
+			}
 			_playerHp = Mathf.Max(0f, _playerHp - playerDamagePerMistake);
 		}
 		UpdateHpUi();
-		MatchPayload match = _match;
+		yield return new WaitForSeconds(1.15f);
+		if (_matchEnded || _match != match) yield break;
 		if (_practice != null)
 		{
+			_quizPanel.SetActive(true);
 			if (_match.questions[_questionIndex].hasAudio && !string.IsNullOrWhiteSpace(_match.questions[_questionIndex].explanation))
 				_hintText.text = _match.questions[_questionIndex].explanation;
-			if (timedOut)
-				_optionTexts[_match.questions[_questionIndex].correctIndex].text += "   ✓ Đáp án đúng";
 			ShowPracticeAction("Tiếp tục");
 			yield break;
 		}
-		yield return new WaitForSeconds(1.15f);
-		if (!_matchEnded && _match == match)
+		if (_botHp <= 0.01f || _playerHp <= 0.01f || _questionIndex + 1 >= _match.questions.Length)
 		{
-			if (_botHp <= 0.01f || _playerHp <= 0.01f || _questionIndex + 1 >= _match.questions.Length)
-			{
-				EndMatch(aborted: false);
-			}
-			else
-			{
-				ShowQuestion(_questionIndex + 1);
-			}
+			EndMatch(aborted: false);
+		}
+		else
+		{
+			ShowQuestion(_questionIndex + 1);
 		}
 	}
 
@@ -598,6 +681,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 			return;
 		}
 		_matchEnded = true;
+		_quizPanel.SetActive(false);
 		_isResolvingTurn = true;
 		StopQuestionAudio();
 		bool flag = _botHp <= 0.01f;
@@ -644,6 +728,7 @@ public partial class PetBattleArenaController : MonoBehaviour
 		}
 		if (_standbyMode)
 		{
+			CloseCourt();
 			_match = null;
 			if (_playerInstance != null)
 			{

@@ -8,7 +8,7 @@ namespace QuizApp.ViewModels;
 public sealed class DrillViewModel : ViewModelBase
 {
     private sealed record Question(string Prompt, string Answer, string[] Others, string? Audio = null, int Index = -1,
-        Func<ListeningVocabulary>? VocabularyFactory = null);
+        Func<ListeningVocabulary>? VocabularyFactory = null, string? AudioPinyin = null);
     public ListeningVocabulary? Vocabulary { get; private set; }
     private readonly Action<bool>? _record;
     private Question[] _items = [];
@@ -39,7 +39,7 @@ public sealed class DrillViewModel : ViewModelBase
         {
             if (Current?.Audio is not string audio) return;
             int request = ++_audioRequest;
-            bool played = await ChineseAudioService.Instance.TryPlayAsync(audio);
+            bool played = await ChineseAudioService.Instance.TryPlayAsync(audio, pinyin: Current.AudioPinyin);
             if (request != _audioRequest) return;
             AudioStatus = played ? "" : "Chưa phát được âm thanh. Kiểm tra loa và giọng đọc tiếng Trung.";
             OnPropertyChanged(nameof(AudioStatus));
@@ -61,7 +61,8 @@ public sealed class DrillViewModel : ViewModelBase
                 _items = words.Length < 2 ? [] : words.Select(w => _matching
                     ? new Question("Ghép chữ Hán với nghĩa sau\n" + w.Meaning, w.Word, words.Where(v => v != w).Select(v => v.Word).ToArray())
                     : new Question("Nghe từ rồi chọn nghĩa", w.Meaning, words.Where(v => v != w).Select(v => v.Meaning).Take(3).ToArray(), w.Word,
-                        VocabularyFactory: () => ListeningVocabulary.ForWord(w, words, words.Where(v => v != w).Take(3).Append(w).Select(v => v.Meaning)))).ToArray();
+                        VocabularyFactory: () => ListeningVocabulary.ForWord(w, words, words.Where(v => v != w).Take(3).Append(w).Select(v => v.Meaning)),
+                        AudioPinyin: w.Pinyin)).ToArray();
             }
             else _items = Examples(kind);
             Show();

@@ -260,7 +260,7 @@ public class StatisticsViewModel : ViewModelBase
         catch (SqlException)
         {
             VisibleActivities.Clear();
-            VisibleActivities.Add(new RecentActivityItem { Title = "Chưa tải được dữ liệu học. Hãy kiểm tra kết nối cơ sở dữ liệu." });
+            VisibleActivities.Add(new RecentActivityItem { Title = "Chưa tải được lịch sử hoạt động lúc này. Vui lòng thử lại sau." });
         }
     }
 

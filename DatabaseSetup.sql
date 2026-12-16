@@ -259,4 +259,57 @@ BEGIN
 END
 GO
 
+-- =====================================================================
+-- Unified Learning Progress Tables (Shared across Desktop, Web & Mobile)
+-- =====================================================================
+IF COL_LENGTH(N'dbo.ChineseVocabularies', N'OwnerUserId') IS NULL
+    ALTER TABLE dbo.ChineseVocabularies ADD OwnerUserId INT NULL REFERENCES dbo.Users(Id);
+IF COL_LENGTH(N'dbo.TypingHistory', N'UserId') IS NULL
+    ALTER TABLE dbo.TypingHistory ADD UserId INT NULL REFERENCES dbo.Users(Id);
+IF COL_LENGTH(N'dbo.QuizHistory', N'UserId') IS NULL
+    ALTER TABLE dbo.QuizHistory ADD UserId INT NULL REFERENCES dbo.Users(Id);
+IF COL_LENGTH(N'dbo.QuizHistory', N'Mode') IS NULL
+    ALTER TABLE dbo.QuizHistory ADD Mode NVARCHAR(50) NULL;
+GO
+
+IF OBJECT_ID(N'dbo.UserWordProgress', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.UserWordProgress (
+        UserId INT NOT NULL REFERENCES dbo.Users(Id),
+        VocabId INT NOT NULL REFERENCES dbo.ChineseVocabularies(Id) ON DELETE CASCADE,
+        IsMastered BIT NOT NULL DEFAULT 0,
+        PracticeCount INT NOT NULL DEFAULT 0,
+        LastPracticed DATETIME2 NULL,
+        CONSTRAINT PK_UserWordProgress PRIMARY KEY (UserId, VocabId)
+    );
+END
+GO
+
+IF OBJECT_ID(N'dbo.UserStudyEvents', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.UserStudyEvents (
+        Id BIGINT IDENTITY PRIMARY KEY,
+        UserId INT NOT NULL REFERENCES dbo.Users(Id),
+        Skill NVARCHAR(20) NOT NULL,
+        Correct INT NULL,
+        Total INT NULL,
+        ItemKey NVARCHAR(128) NULL,
+        CompletedAt DATETIME2 NOT NULL DEFAULT GETDATE()
+    );
+    CREATE INDEX IX_UserStudyEvents_Date ON dbo.UserStudyEvents(UserId, CompletedAt);
+    CREATE UNIQUE INDEX UX_UserStudyEvents_Item ON dbo.UserStudyEvents(UserId, Skill, ItemKey) WHERE ItemKey IS NOT NULL;
+END
+GO
+
+IF OBJECT_ID(N'dbo.SpeakingWordProgress', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.SpeakingWordProgress (
+        UserId INT NOT NULL REFERENCES dbo.Users(Id),
+        WordKey BINARY(32) NOT NULL,
+        PracticedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT PK_SpeakingWordProgress PRIMARY KEY (UserId, WordKey)
+    );
+END
+GO
+
 

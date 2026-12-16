@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mộc Ngữ · Đối chiếu phát âm</title>
+<style>
+body{margin:4% auto;padding:0 18px;max-width:1160px;font:16px/1.5 "Segoe UI",sans-serif;background:#f5f7f5;color:#15352e}
+h1{font-size:clamp(24px,4vw,34px);margin:6px 0}strong{color:#136957}p{max-width:85ch}
+section,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0}
+button,select,input{font:inherit;border-radius:7px;border:1px solid #c4d4d0;padding:7px 11px;background:white;color:inherit}
+button{cursor:pointer;color:white;background:#196656}button:disabled{opacity:.55}button:hover{background:#084839}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;background:white}td,th{padding:10px;border-bottom:1px solid #dfebe6}
+th{background:#e2eee9}td:nth-child(2){font-size:21px}td:nth-child(6){color:#94501d}td.ok{color:#176654}
+div{overflow:auto}audio{max-width:100%}#total{margin-right:auto}
+</style>
+<strong>MỘC NGỮ　/　HSK 1–6</strong>
+<h1>Đối chiếu phát âm từng thẻ</h1>
+<p>Nhấn Nghe để kiểm tra âm mẫu. Cột Âm nhận dạng do mô hình IPA dự đoán. Cảnh báo là gợi ý nghe lại, nhất là với thanh nhẹ và đuôi -r. Số 5 chỉ thanh nhẹ, v trong kết quả nhận dạng biểu thị ü.</p>
+<section>
+<input id="query" placeholder="Tìm chữ Hán hoặc Pinyin" aria-label="Tìm từ">
+<select id="level" aria-label="Cấp HSK"><option value="">Mọi cấp</option></select>
+<select id="filter" aria-label="Kết quả"><option value="repeat">Lặp lại ở hai tốc độ</option><option value="priority">Ưu tiên nghe lại</option><option value="initial">Nghi lệch thanh mẫu</option><option value="final">Nghi lệch vận mẫu</option>
+<option value="tone">Nghi lệch thanh điệu</option><option value="uncertain">Chưa chắc</option><option value="length">Số âm tiết</option>
+<option value="erhua">Đuôi -r</option><option value="invalid">Chưa hỗ trợ</option><option value="review">Cần nghe lại</option>
+<option value="match">Khớp</option><option value="">Tất cả</option></select>
+<select id="source" aria-label="Bộ từ"><option value="">Gộp mẫu trùng</option><option value="HSK3.0">HSK 3.0</option><option value="Legacy">HSK cũ</option><option value="SQL3.0">HSK 3.0 trong SQL</option></select>
+</section>
+<section><audio id="player" controls></audio><strong id="playing"></strong></section>
+<footer><span id="total"></span><button id="prev">Trước</button><button id="next">Sau</button></footer>
+<div><table><thead><tr><th>Cấp</th><th>Chữ Hán</th><th>Pinyin</th><th>Âm cần đọc</th><th>Âm nhận dạng</th><th>Kết quả</th><th>Nguồn âm</th><th>Phát</th><th>Nhận dạng 0,7×</th><th>Đối chiếu thêm</th></tr></thead>
+<tbody id="body"></tbody></table></div>
+<script>
+const rows=/*DATA*/, el=id=>document.getElementById(id), size=50;
+const labels={initial:"Thanh mẫu",final:"Vận mẫu",tone:"Thanh điệu",erhua:"Đuôi -r",uncertain:"Chưa chắc",length:"Số âm tiết",invalid:"Chưa hỗ trợ",failed:"Lỗi tạo âm",match:"Khớp",source:"Dữ liệu"};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\s]/g,"");
+for(let n=1;n<=6;n++)el("level").add(new Option("HSK "+n,n));
+let page=0;
+function render(){
+ const q=norm(el("query").value),l=el("level").value,f=el("filter").value,s=el("source").value;
+ const seen=new Set();
+ const matches=rows.filter(r=>(!s||r.source===s)&&(!l||l===r.level)
+    &&(q?norm(r.hanzi+" "+r.pinyin+" "+r.parsed).includes(q):f==="priority"?r.assessment==="initial":f==="repeat"?r.second_result==="repeat":f==="review"?r.result!=="match":r.result.includes(f)))
+    .filter(r=>{const key=r.wav||r.hanzi+r.pinyin;if(s||!seen.has(key)){seen.add(key);return true}return false});
+ const exact=r=>[r.hanzi,r.pinyin,r.parsed].some(v=>norm(v)===q);
+ if(q)matches.sort((a,b)=>Number(exact(b))-Number(exact(a)));
+ const offset=page*size;
+ el("total").textContent=(matches.length?offset+1:0)+"–"+Math.min(offset+size,matches.length)+" / "+matches.length+" cách đọc"+(q?" · Tìm trên mọi kết quả":"");
+ el("prev").disabled=!page;el("next").disabled=offset+size>=matches.length;el("body").replaceChildren();
+ for(const r of matches.slice(offset,offset+size)){
+  const tr=el("body").insertRow();
+  for(const value of [r.level,r.hanzi,r.pinyin,r.spoken,r.heard,r.result.split("+").map(k=>labels[k]||k).join(", "),r.mode==="native"?"Shtooka":r.wav?r.mode:"—"])
+    tr.insertCell().textContent=value||"—";
+  if(r.result==="match")tr.cells[5].className="ok";
+  const cell=tr.insertCell();
+  for(const [file,label] of [[r.wav,"Nghe"],[r.slow,"0,7×"]]){
+   if(!file)continue;
+   const b=document.createElement("button");b.textContent=label;
+   b.onclick=()=>{el("player").src=file;el("player").play();el("playing").textContent=r.hanzi+" · "+r.pinyin+" · "+label};
+   cell.append(b);
+  }
+  tr.insertCell().textContent=(r.slow_heard||"—")+(r.second_result==="repeat"?" · Lặp lại":"");
+  tr.insertCell().textContent=({initial:"Ưu tiên nghe lại",model_disagreement:"Hai mô hình bất đồng",not_repeated:"Không lặp lại"})[r.assessment]||"—";
+ }
+}
+for(const id of ["query","level","source","filter"])el(id).oninput=()=>{page=0;render()};
+el("prev").onclick=()=>{page--;render()};el("next").onclick=()=>{page++;render()};render();
+</script></html>

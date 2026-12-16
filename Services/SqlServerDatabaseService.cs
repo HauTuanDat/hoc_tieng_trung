@@ -114,13 +114,14 @@ public class SqlServerDatabaseService : IDatabaseService
 
     private static string ConnectionError(Exception ex)
     {
+        System.Diagnostics.Debug.WriteLine(ex);
         string message = ex.Message;
         if (message.Contains("encryption", StringComparison.OrdinalIgnoreCase) ||
             message.Contains("SSL Provider", StringComparison.OrdinalIgnoreCase))
-            return "Windows chưa thiết lập được kết nối mã hóa với SQL Server. Kiểm tra chứng chỉ máy chủ và cấu hình TLS trong phiên Windows đang chạy Mộc Ngữ.";
+            return "Chưa thiết lập được kết nối bảo mật tới dịch vụ dữ liệu. Vui lòng thử lại sau.";
         if (message.Contains("SSPI", StringComparison.OrdinalIgnoreCase))
-            return "SQL Server chưa xác thực được tài khoản Windows. Kiểm tra phiên đăng nhập và quyền truy cập cơ sở dữ liệu.";
-        return message;
+            return "Chưa xác thực được quyền truy cập dịch vụ dữ liệu trên máy.";
+        return "Dịch vụ dữ liệu tạm thời không phản hồi. Vui lòng thử lại sau giây lát.";
     }
 
     public async Task<(bool Success, string Message)> TestConnectionAsync(string? connectionString = null)
@@ -130,11 +131,11 @@ public class SqlServerDatabaseService : IDatabaseService
         {
             await using var connection = new SqlConnection(target);
             await connection.OpenAsync();
-            return (true, "Kết nối SQL Server thành công!");
+            return (true, "Kết nối đồng bộ dữ liệu hoạt động ổn định!");
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi kết nối: {ConnectionError(ex)}");
+            return (false, ConnectionError(ex));
         }
     }
 
@@ -603,7 +604,7 @@ public class SqlServerDatabaseService : IDatabaseService
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi kết nối cơ sở dữ liệu: {ConnectionError(ex)}", null);
+            return (false, ConnectionError(ex), null);
         }
     }
 
@@ -687,7 +688,7 @@ public class SqlServerDatabaseService : IDatabaseService
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi cơ sở dữ liệu khi đăng ký: {ConnectionError(ex)}", null);
+            return (false, ConnectionError(ex), null);
         }
     }
 

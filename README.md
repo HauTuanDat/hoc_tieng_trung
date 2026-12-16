@@ -73,7 +73,8 @@
 
 - Với nhiều cách đọc phân cách bằng dấu /, ứng dụng so từng cách với âm nhận dạng. Mô hình hiện thiếu âm vị riêng cho diū, shéi và gǹ. Ứng dụng tạo được mẫu đối chiếu nhưng chỉ chấm phần có bằng chứng cho các cách đọc này.
 - Với đuôi -r viết liền, ứng dụng xem sự thay đổi của hai tần số cộng hưởng F2 và F3 ở cuối nguyên âm. Nhận xét này mang tính tham khảo và tách khỏi điểm âm chính. Chữ 儿 đọc riêng như trong 女儿 vẫn được tính như một âm tiết.
-- Khi Yaoyao cần ngữ cảnh, bộ chấm thử tách riêng từ và lưu mẫu trên máy. Nếu không tách được, ứng dụng báo cụm mẫu và từ cần đọc. Bấm nghe lần nữa mới phát cả cụm.
+- Nút nghe từ trên PC dùng cách đọc đầu tiên ghi trên thẻ. Khi chữ Hán và Pinyin khớp một trong [29 bản thu Shtooka](Assets/Hsk30/ReferenceAudio/NOTICE.md), ứng dụng phát bản thu ở tốc độ đã chọn. Nếu không có bản thu, ứng dụng gửi âm tiết kèm số thanh cho giọng Windows, [Azure](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-ssml-phonetic-sets#zh-cn) hoặc [Google Cloud](https://docs.cloud.google.com/text-to-speech/docs/phonemes). Bộ nhớ đệm phân biệt chữ, cách đọc, giọng và tốc độ. Các câu mẫu vẫn dùng ngữ cảnh cả câu.
+- Ứng dụng áp dụng biến điệu ở chuỗi thanh 3, 一 và 不. Đuôi -r được xấp xỉ bằng er thanh nhẹ khi không có bản thu. Với Pinyin không thể chuyển sang âm vị như 嗯 (gǹ) ở HSK 4, ứng dụng không đoán cách đọc.
 
 Ở chế độ đọc câu trên desktop, bộ chấm tìm ranh giới các âm tiết cùng lúc, dựa vào thời gian nhận dạng, khoảng ngắt và thay đổi cao độ. Khi đọc liền, một số thanh lên hoặc xuống nhẹ có thể được công nhận nếu mô hình đủ chắc và đường cao độ có hướng rõ. Các chữ đồng âm có thể cho cùng điểm phát âm.
 
@@ -167,6 +168,24 @@ dotnet run --project .\QuizApp.csproj
 ```
 
 ### Kiểm thử chấm phát âm
+
+Để đo chất lượng bộ lọc mic trên PC, dùng các cặp WAV cùng độ dài và tần số lấy mẫu. Trong tệp JSON, mỗi mục có `id` trùng tên tệp bỏ đuôi WAV và `hanzi` là câu chuẩn. Bản có nhiễu dùng hậu tố như `-snr10`. Bộ mẫu AISHELL kiểm thử nằm ngoài Git. Ví dụ chạy bằng PowerShell 7 khi đã cài bộ chấm và có bộ mẫu trên máy
+
+```powershell
+$python = Join-Path $env:LOCALAPPDATA 'QuizApp/Pronunciation/venv/Scripts/python.exe'
+$cases = '.\artifacts\PronunciationFixtures\aishell-cases-with-noise.json'
+$output = '.\artifacts\AudioFilter\current'
+& $python -B .\Pronunciation\benchmark_filter.py $cases $output
+dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --filter-transcripts $cases $output
+```
+
+Trong `quality.csv`, chỉ số SI-SDR cao hơn nghĩa là tín hiệu sau khi cân mức âm lượng gần với bản gốc hơn. Cột `full` đo toàn dải, `voice` đo dải 80–7.600 Hz với tệp 16 kHz. Kiểm tra thêm `retained_percent` để biết đoạn còn lại sau khi cắt giữ được bao nhiêu năng lượng giọng nói. Lệnh thứ hai in tên tệp, câu chuẩn, kết quả FunASR của bản đầu vào và của bản đã lọc. Các tệp `-replay.wav` là bản nghe lại.
+
+Để kiểm tra riêng chức năng nghe mẫu, chạy `dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --card-audio`. Lệnh kiểm tra cách tách Pinyin, bản thu, biến điệu, định dạng gửi đến giọng đọc và cách phân biệt tệp đệm.
+
+Trên máy có Yaoyao và bộ chấm đã cài, dùng PowerShell 7 chạy `.\Pronunciation\Test-CardAudio.ps1` để kiểm tra HSK 3.0 cấp 1–6. Thêm `-Database` để đọc cả từ HSK cũ và HSK 3.0 trong QuizDb. Truy vấn chỉ đọc cấp, số thứ tự, chữ và Pinyin. Mỗi cách đọc trên thẻ được kiểm tra riêng. Mẫu trùng được dùng lại. Kết quả nằm trong `artifacts/CardAudioAudit`. Mở `report.html` cạnh các tệp WAV để tìm từ, lọc cảnh báo và nghe lại. Hai bảng `report.tsv` và `review.tsv` chứa toàn bộ dữ liệu và các hàng cần xem lại.
+
+Mô hình IPA so sánh thanh mẫu, vận mẫu và thanh điệu với Pinyin sau biến điệu. Khi số âm tiết không khớp hoặc độ tin cậy thấp hơn 0,80, báo cáo tách riêng trường hợp này. Cảnh báo thanh mẫu được thử lại ở tốc độ 0,7×. Nếu cùng âm đầu bị nhận lệch tại cùng vị trí hai lần, bộ kiểm tra chạy thêm quy trình nhận dạng chữ và chấm âm. Nhóm **Ưu tiên nghe lại** gồm những trường hợp vẫn bị báo lệch sau bước này. Cần nghe đối chiếu trước khi kết luận hay sửa thẻ. Khi thay mô hình IPA, chọn thư mục mới qua `-OutputDirectory` để tính lại kết quả.
 
 Trên máy đã cài Yaoyao và bộ nhận dạng, chạy `dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --words` để kiểm tra tách mẫu và chấm từ qua các dịch vụ desktop.
 

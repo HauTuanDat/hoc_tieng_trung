@@ -54,12 +54,11 @@ public class ProfileSettingsViewModel : ViewModelBase
         _onSoundEnabledChanged = onSoundEnabledChanged;
         _isSoundEnabled = !SoundService.Instance.IsMuted;
 
-        // Load user data
+        // Load user data (never expose database connection string or SQL host/catalog to UI)
         FullName = currentUser.FullName;
         Email = currentUser.Email;
         CurrentLevel = currentUser.CurrentLevel;
-        var target = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(_databaseService.ConnectionString);
-        ConnectionString = $"{target.DataSource} · {target.InitialCatalog} ({_databaseService.ConnectionSourceLabel})";
+        ConnectionString = string.Empty;
 
         SaveProfileCommand = new RelayCommand(async () => await SaveProfileAsync());
         ToggleEditProfileCommand = new RelayCommand(() =>

@@ -406,47 +406,30 @@ public class SpeakingPracticeViewModel : ViewModelBase
     private Task PlayCurrentSampleAsync(string? rate = null) =>
         PlaySampleAsync(CurrentHanzi, rate, IsSentenceMode ? null : CurrentPinyin);
 
-    private string? _offeredContext;
-
     private async Task PlaySampleAsync(string sample, string? rate = null, string? pinyin = null)
     {
         if (string.IsNullOrWhiteSpace(sample)) return;
         _recorderService.StopPlayback();
         int request = ++_sampleRequest;
         SamplePlaybackStatus = string.Empty;
-        string? context = _audioService.SelectedVoice == WindowsMandarinSpeech.YaoyaoVoiceId
-            ? WindowsMandarinSpeech.GetYaoyaoContextSample(sample, pinyin) : null;
-        if (context is not null && _offeredContext != context && _audioService.SelectedVoice is string voice)
-        {
-            SamplePlaybackStatus = "Đang tách từ mẫu…";
-            var isolated = await _pronunciationService.IsolatedSampleAsync(voice, context, sample, pinyin ?? "");
-            if (!_isActive || request != _sampleRequest || IsRecording) return;
-            if (isolated is not null && _audioService.TryPlayReference(isolated, rate ?? _audioService.SelectedSpeed))
-            {
-                SamplePlaybackStatus = sample == "哪" && Path.GetFileName(isolated) == "131.wav"
-                    ? "Mẫu đọc riêng chữ 哪 (nǎ) · Wei Gao, Shtooka."
-                    : $"Chỉ đọc «{sample}» ({pinyin}).";
-                return;
-            }
-            _offeredContext = context;
-            SamplePlaybackStatus = $"Chưa tách được mẫu riêng. Bấm nghe lần nữa để nghe «{context}». Khi thu âm, chỉ đọc «{sample}» ({pinyin}).";
-            return;
-        }
-        string hint = context is null ? string.Empty :
-            $"Mẫu có ngữ cảnh «{context}». Khi thu âm, chỉ đọc «{sample}» ({pinyin}).";
-        SamplePlaybackStatus = hint;
         bool started = await _audioService.TryPlayAsync(sample, rate: rate, allowFallback: false, pinyin: pinyin);
-        if (_isActive && request == _sampleRequest)
-            SamplePlaybackStatus = started
-                ? hint
-                : string.IsNullOrEmpty(_audioService.SelectedVoice)
-                ? "Chưa có giọng khả dụng. Hãy cài giọng tiếng Trung trong Windows."
-                : "Chưa phát được giọng đã chọn. Hãy thử lại hoặc chọn giọng khác.";
+        if (!_isActive || request != _sampleRequest) return;
+        var reading = CardReading.Parse(sample, pinyin);
+        if (started)
+        {
+            if (reading?.ReferenceFile() != null) SamplePlaybackStatus = "Bản thu người bản xứ · Shtooka";
+            else if (pinyin?.IndexOfAny(['/', '／']) is > 0 and var separator)
+                SamplePlaybackStatus = $"Đang đọc cách thứ nhất · {pinyin[..separator].Trim()}";
+        }
+        else if (pinyin != null && reading == null)
+            SamplePlaybackStatus = $"Chưa có âm mẫu hỗ trợ cách đọc «{pinyin}».";
+        else SamplePlaybackStatus = string.IsNullOrEmpty(_audioService.SelectedVoice)
+            ? "Chưa có giọng khả dụng. Hãy cài giọng tiếng Trung trong Windows."
+            : "Chưa phát được âm mẫu. Hãy thử chọn giọng khác.";
     }
 
     private void ClearSamplePlayback()
     {
-        _offeredContext = null;
         ++_sampleRequest;
         SamplePlaybackStatus = string.Empty;
         _audioService.Stop();
@@ -936,7 +919,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
             _practicedKeys = keys ?? [];
             ProgressMessage = _progressLoaded ? string.Empty : _progressStore is null
                 ? "Đăng nhập bằng tài khoản để lưu tiến độ luyện nói."
-                : "Chưa tải được tiến độ từ cơ sở dữ liệu. Hãy chọn lại cấp độ để thử tải lại.";
+                : "Chưa tải được tiến độ luyện nói. Hãy chọn lại cấp độ để thử lại.";
 
             int initialIndex = initialWord is null
                 ? list.FindIndex(word => !HasPracticed(word))
@@ -951,7 +934,7 @@ public class SpeakingPracticeViewModel : ViewModelBase
             if (_isActive)
             {
                 StatusMessage = previousStatus;
-                ProgressMessage = $"Không tải được từ vựng cho {level}. Hãy kiểm tra kết nối cơ sở dữ liệu.";
+                ProgressMessage = $"Không tải được từ vựng cho {level} lúc này. Vui lòng thử lại.";
             }
         }
         finally

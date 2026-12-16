@@ -1,0 +1,146 @@
+export type TabKey =
+  | 'dashboard'
+  | 'vocab'
+  | 'practice'
+  | 'speaking'
+  | 'profile'
+  | 'chat';
+
+export interface AiChatTurn {
+  id: string;
+  sender: 'User' | 'AI';
+  content: string;
+  timeFormatted: string;
+}
+
+export interface AiChatResponse {
+  status: string;
+  reply?: string;
+  message?: string;
+  timeFormatted?: string;
+}
+
+export interface UserProfile {
+  id: number;
+  username: string;
+  email?: string;
+  fullName?: string;
+  avatarUrl?: string;
+  isPremium?: boolean;
+  wordsLearnedCount?: number;
+  listeningCount?: number;
+  speakingCount?: number;
+  writingCount?: number;
+  readingCount?: number;
+  sentenceCount?: number;
+  todayWords?: number;
+  todayExercises?: number;
+  streakDays?: number;
+  currentLevel?: string;
+  isOffline?: boolean;
+}
+
+export interface VocabWord {
+  id: number;
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+  example?: string | null;
+  examplePinyin?: string | null;
+  translation?: string | null;
+  learned: boolean;
+  level?: string;
+  orderNumber?: number;
+  practiceCount?: number;
+  lastPracticed?: string | null;
+}
+
+export interface LessonCatalogItem {
+  page: number;
+  title: string;
+  totalWords: number;
+  learnedWords: number;
+}
+
+export interface LessonResponse {
+  level: number;
+  page: number;
+  lastPage: number;
+  total: number;
+  learnedInLevel?: number;
+  lessonTitle?: string;
+  words: VocabWord[];
+}
+
+export interface LevelSummary {
+  level: number;
+  title: string;
+  totalWords: number;
+  totalPages: number;
+  learnedWords: number;
+  activeLessonPage?: number;
+  activeLessonTitle?: string;
+  activeLessonLearned?: number;
+  activeLessonTotal?: number;
+}
+
+export interface DashboardResponse {
+  user: UserProfile;
+  demoMode: boolean;
+  streakDays: number;
+  todayWords?: number;
+  todayExercises?: number;
+  learnedToday: boolean;
+  studiedDates: string[];
+  challengeWord: {
+    hanzi: string;
+    pinyin: string;
+    meaning: string;
+  };
+  levels: LevelSummary[];
+}
+
+export interface CriterionScore {
+  score: number | null;
+  maximum: number;
+  evaluated?: number;
+  targets?: number;
+}
+
+export interface SyllableFeedback {
+  hanzi?: string | null;
+  pinyin?: string | null;
+  target: string;
+  outcome: string;
+  tone?: number | null;
+  toneFeedback?: string | null;
+  feedback: string;
+  detected?: string;
+  segmentFeedback?: string;
+  toneDetail?: string;
+  practiceTip?: string;
+  coachNote?: string;
+}
+
+export interface PronunciationResult {
+  status: string;
+  message: string;
+  totalScore?: number | null;
+  estimatedScore?: number | null;
+  isEstimated?: boolean;
+  scoreLower?: number | null;
+  scoreUpper?: number | null;
+  toneCap?: boolean;
+  preferredTranscript?: string | null;
+  heardPinyin?: string | null;
+  paceFeedback?: string | null;
+  prosodyText?: string | null;
+  scores?: {
+    initials: CriterionScore;
+    finals: CriterionScore;
+    tones: CriterionScore;
+    syllables: CriterionScore;
+    naturalness: CriterionScore;
+  } | null;
+  syllables?: SyllableFeedback[] | null;
+}

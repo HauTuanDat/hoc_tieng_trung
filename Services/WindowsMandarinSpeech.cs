@@ -9,6 +9,7 @@ internal static class WindowsMandarinSpeech
 {
     private const string Prefix = "windows:";
     private static readonly Lazy<string?> Yaoyao = new(FindYaoyaoVoiceId);
+    private static readonly SemaphoreSlim SynthesisGate = new(1, 1);
     public static string? YaoyaoVoiceId => Yaoyao.Value;
 
     public static bool IsWindowsVoice(string id) => id.StartsWith(Prefix, StringComparison.Ordinal);
@@ -47,22 +48,7 @@ internal static class WindowsMandarinSpeech
         string.Equals(voice.Language, "zh-CN", StringComparison.OrdinalIgnoreCase)
         || string.Equals(voice.Language, "zh-Hans-CN", StringComparison.OrdinalIgnoreCase);
 
-    internal static string ResolveYaoyaoSampleText(string text, string? pinyin)
-    {
-        // Yaoyao misreads these isolated words. Use tested homophones with the requested tone.
-        string? reading = pinyin?.Trim().Normalize().ToLowerInvariant();
-        return (text, reading) switch
-        {
-            ("几", "jǐ" or "ji3") => "己",
-            ("只", "zhī" or "zhi1") => "知",
-            ("先生", "xiānshēng" or "xiān shēng" or "xian1sheng1" or "xian1 sheng1") => "先声",
-            ("哪里 (哪儿)" or "哪里（哪儿）", _) => "哪里",
-            _ => GetYaoyaoContextSample(text, reading) ?? text
-        };
-    }
-
-    // These readings need context in Yaoyao. Keep the target character audible
-    // in a short, natural phrase instead of playing the wrong isolated reading.
+    // Context fixtures for the desktop isolation checks. Card playback uses SSML.
     internal static string? GetYaoyaoContextSample(string text, string? pinyin) =>
         (text.Trim(), pinyin?.Trim().Normalize().ToLowerInvariant()) switch
         {
@@ -74,10 +60,13 @@ internal static class WindowsMandarinSpeech
             _ => null
         };
 
-    public static async Task<byte[]?> SynthesizeAsync(string id, string text, double speakingRate, CancellationToken token)
+    public static async Task<byte[]?> SynthesizeAsync(string id, string text, double speakingRate, CancellationToken token,
+        CardReading? reading = null)
     {
         if (!IsWindowsVoice(id)) return null;
         string voiceId = id[Prefix.Length..];
+        // Avoid overlapping native voice instances when switching cards rapidly.
+        await SynthesisGate.WaitAsync(token).ConfigureAwait(false);
         try
         {
             var voice = SpeechSynthesizer.AllVoices.FirstOrDefault(item => IsMandarin(item) && item.Id == voiceId);
@@ -85,7 +74,28 @@ internal static class WindowsMandarinSpeech
 
             using var synthesizer = new SpeechSynthesizer { Voice = voice };
             synthesizer.Options.SpeakingRate = speakingRate;
-            using var audio = await synthesizer.SynthesizeTextToStreamAsync(text).AsTask(token).ConfigureAwait(false);
+            return await RenderAsync(synthesizer, text, reading, token).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is COMException or UnauthorizedAccessException)
+        {
+            Debug.WriteLine(error);
+            return null;
+        }
+        finally
+        {
+            SynthesisGate.Release();
+        }
+    }
+
+    internal static async Task<byte[]?> RenderAsync(SpeechSynthesizer synthesizer, string text,
+        CardReading? reading, CancellationToken token)
+    {
+        try
+        {
+            var operation = reading is null ? synthesizer.SynthesizeTextToStreamAsync(text)
+                : synthesizer.SynthesizeSsmlToStreamAsync(
+                    $"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'>{reading.Phoneme()}</speak>");
+            using var audio = await operation.AsTask(token).ConfigureAwait(false);
             using var input = audio.AsStreamForRead();
             using var output = new MemoryStream();
             await input.CopyToAsync(output, token).ConfigureAwait(false);

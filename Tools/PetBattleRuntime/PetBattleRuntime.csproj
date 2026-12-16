@@ -8,6 +8,9 @@
     <UnityManaged Condition="'$(UnityManaged)' == ''">$(MSBuildProjectDirectory)/../../Game/PetBattle_Data/Managed</UnityManaged>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Models/ArenaCompanion.cs" Link="ArenaCompanion.cs" />
+    <Compile Include="../../Models/FireClaw.cs" Link="FireClaw.cs" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(UnityManaged)/UnityEngine.ImageConversionModule.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule;UnityEngine.AnimationModule;UnityEngine.TextRenderingModule;UnityEngine.UIModule;UnityEngine.UI;UnityEngine.UIElementsModule;UnityEngine.UnityWebRequestModule;UnityEngine.UnityWebRequestAudioModule;UnityEngine.AudioModule;Unity.InputSystem;UnityEngine.JSONSerializeModule">
       <HintPath>$(UnityManaged)/%(Identity).dll</HintPath>
       <Private>false</Private>

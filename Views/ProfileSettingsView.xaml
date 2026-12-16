@@ -704,18 +704,7 @@
                                 <TextBlock Text="{Binding DataContext.SyncStatus, RelativeSource={RelativeSource AncestorType=Window}}" TextWrapping="Wrap"/>
                                 <TextBlock Text="Đăng nhập lại để nhận thay đổi từ máy khác." TextWrapping="Wrap" Margin="0,4,0,8"/>
                                 <Button Command="{Binding DataContext.RetrySyncCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        Content="Gửi lại thay đổi đang chờ" Style="{StaticResource OutlineButton}" HorizontalAlignment="Left" Margin="0,0,0,16"/>
-                                <TextBlock Text="Cơ sở dữ liệu SQL Server" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                <TextBox IsReadOnly="True" Text="{Binding ConnectionString, Mode=OneWay}"
-                                         Style="{StaticResource ModernTextBox}" AutomationProperties.Name="Chuỗi kết nối SQL Server"
-                                         Margin="0,0,0,8" />
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Command="{Binding TestDbConnectionCommand}" Content="Kiểm tra kết nối SQL"
-                                            Style="{StaticResource OutlineButton}" Margin="0,0,10,0" />
-                                    <Button Command="{Binding OpenDatabaseSettingsCommand}" Content="Đổi máy chủ / Cloud SQL..."
-                                            Style="{StaticResource OutlineButton}" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding DbStatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        Content="Gửi lại thay đổi đang chờ" Style="{StaticResource OutlineButton}" HorizontalAlignment="Left" Margin="0,0,0,4"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

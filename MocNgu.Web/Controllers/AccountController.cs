@@ -2,25 +2,24 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MocNgu.Web;
 
 public sealed class Credentials
 {
-    [Required(ErrorMessage = "Nhập tên đăng nhập.")]
-    [RegularExpression(@"[A-Za-z0-9_.-]{3,40}", ErrorMessage = "Dùng 3–40 ký tự, gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.")]
+    [Required(ErrorMessage = "Nhập tên đăng nhập hoặc Email.")]
+    [StringLength(200, MinimumLength = 3, ErrorMessage = "Nhập từ 3 đến 200 ký tự.")]
     public string Username { get; set; } = "";
 
     [Required(ErrorMessage = "Nhập mật khẩu.")]
-    [StringLength(128, MinimumLength = 12, ErrorMessage = "Mật khẩu phải có từ 12 đến 128 ký tự.")]
+    [StringLength(128, MinimumLength = 6, ErrorMessage = "Mật khẩu phải có từ 6 đến 128 ký tự.")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = "";
 }
 
 [Route("account")]
-public sealed class AccountController(IStudyStore store, IPasswordHasher<string> hasher) : Controller
+public sealed class AccountController(IStudyStore store) : Controller
 {
     [HttpGet("login")]
     public IActionResult Login() => View("Access", new Credentials());
@@ -38,10 +37,11 @@ public sealed class AccountController(IStudyStore store, IPasswordHasher<string>
     {
         ViewData["Register"] = true;
         if (!ModelState.IsValid) return View("Access", input);
-        if (await store.CreateAccountAsync(input.Username, hasher.HashPassword(input.Username, input.Password), token))
+        var (created, error, _) = await store.CreateAccountAsync(input.Username, input.Password, null, token);
+        if (created)
             return RedirectToAction(nameof(Login));
 
-        ModelState.AddModelError(nameof(input.Username), "Tên đăng nhập này đã được sử dụng.");
+        ModelState.AddModelError(nameof(input.Username), error ?? "Tên đăng nhập này đã được sử dụng.");
         return View("Access", input);
     }
 
@@ -51,12 +51,13 @@ public sealed class AccountController(IStudyStore store, IPasswordHasher<string>
     {
         if (!ModelState.IsValid) return View("Access", input);
         var account = await store.FindAccountAsync(input.Username, token);
-        if (account is null || hasher.VerifyHashedPassword(account.Username, account.PasswordHash, input.Password)
-            == PasswordVerificationResult.Failed)
+        if (account is null || !UnifiedPassword.Verify(account.Username, input.Password, account.PasswordHash, out bool shouldUpgrade))
         {
             ModelState.AddModelError("", "Tên đăng nhập hoặc mật khẩu chưa đúng.");
             return View("Access", input);
         }
+
+        await store.UpgradePasswordAndTouchLoginAsync(account.Id, shouldUpgrade ? UnifiedPassword.Hash(input.Password) : null, token);
 
         var identity = new ClaimsIdentity(
             [new Claim(ClaimTypes.NameIdentifier, account.Id.ToString()), new Claim(ClaimTypes.Name, account.Username)],

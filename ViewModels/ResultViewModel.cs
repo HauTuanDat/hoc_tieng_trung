@@ -44,11 +44,11 @@ public class ResultViewModel : ViewModelBase
     public string ScoreSummaryText => $"{CorrectCount} / {TotalQuestions} câu đúng ({ScorePercentage}%)";
 
     public string ResultTitle => IsPassing
-        ? "🎉 Đạt chuẩn thành công! Đã lưu 20 từ vào CSDL"
+        ? "🎉 Đạt chuẩn thành công! Đã lưu tiến độ 20 từ"
         : "⚠️ Chưa đạt 70%! Bắt buộc phải thi lại đợt này";
 
     public string RequirementNotice => IsPassing
-        ? $"Bạn đã đạt {ScorePercentage}% (≥ 70%). Toàn bộ 20 từ này đã được lưu vào tiến độ học trên CSDL localhost. Bạn muốn tiếp tục 20 từ tiếp theo hay dừng lại?"
+        ? $"Bạn đã đạt {ScorePercentage}% (≥ 70%). Toàn bộ 20 từ này đã được lưu vào tiến độ học tập của bạn. Bạn muốn tiếp tục 20 từ tiếp theo hay dừng lại?"
         : $"Điểm của bạn là {ScorePercentage}% (< 70%). Quy định yêu cầu tối thiểu đạt 70% (14/20 câu). Bạn bắt buộc phải thi lại 20 từ này để ghi nhớ chắc chắn trước khi chuyển sang từ mới!";
 
     public ICommand RetryBatchCommand { get; }

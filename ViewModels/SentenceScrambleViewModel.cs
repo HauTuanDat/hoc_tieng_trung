@@ -434,7 +434,7 @@ public class SentenceScrambleViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanCheck));
         OnPropertyChanged(nameof(HasSelectedTokens));
 
-        _ = ChineseAudioService.Instance.PlayAsync(token.Hanzi);
+        _ = ChineseAudioService.Instance.PlayAsync(token.Hanzi, pinyin: token.Pinyin);
     }
 
     public void RemoveToken(SentenceWordToken token)
