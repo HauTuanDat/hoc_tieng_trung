@@ -3,11 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   AiChatResponse,
   AiChatTurn,
+  ArenaSaveResultPayload,
+  ArenaStandingsResponse,
   DashboardResponse,
   LessonCatalogItem,
   LessonResponse,
   PronunciationResult,
   UserProfile,
+  VocabSearchItem,
   VocabWord,
 } from '../types';
 import { OFFLINE_VOCAB_BY_LEVEL } from '../data/offlineVocab';
@@ -18,7 +21,174 @@ const STORAGE_KEYS = {
   AUTH_USER: '@mocngu/authUser',
   OFFLINE_PROGRESS: '@mocngu/offlineLearnedIds',
   OFFLINE_DAYS: '@mocngu/offlineDays',
+  OFFLINE_ARENA: '@mocngu/offlineArenaStats',
+  PENDING_PROGRESS_SYNC: '@mocngu/pendingProgressSync_v1',
+  PENDING_ARENA_SYNC: '@mocngu/pendingArenaSync_v1',
+  PENDING_ACTIVITY_SYNC: '@mocngu/pendingActivitySync_v1',
+  LESSON_CACHE_PREFIX: '@mocngu/lessonCache_v1_',
 };
+
+interface PendingProgressItem {
+  wordId: number;
+  level: number;
+  learned: boolean;
+  hanzi?: string;
+}
+
+interface PendingActivityItem {
+  skill: string;
+  correct?: number;
+  total?: number;
+  itemKey?: string;
+}
+
+let syncInFlight: Promise<void> | null = null;
+
+async function readQueue<T>(key: string): Promise<T[]> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeQueue<T>(key: string, items: T[]): Promise<void> {
+  try {
+    if (items.length === 0) {
+      await AsyncStorage.removeItem(key);
+    } else {
+      await AsyncStorage.setItem(key, JSON.stringify(items));
+    }
+  } catch {
+    // Ignore storage quota error
+  }
+}
+
+async function enqueuePendingProgress(item: PendingProgressItem): Promise<void> {
+  const queue = await readQueue<PendingProgressItem>(
+    STORAGE_KEYS.PENDING_PROGRESS_SYNC
+  );
+  const filtered = queue.filter(
+    (q) =>
+      !(
+        q.level === item.level &&
+        ((item.hanzi && q.hanzi === item.hanzi) || q.wordId === item.wordId)
+      )
+  );
+  filtered.push(item);
+  await writeQueue(STORAGE_KEYS.PENDING_PROGRESS_SYNC, filtered.slice(-300));
+}
+
+async function enqueuePendingArena(
+  payload: ArenaSaveResultPayload
+): Promise<void> {
+  const queue = await readQueue<ArenaSaveResultPayload>(
+    STORAGE_KEYS.PENDING_ARENA_SYNC
+  );
+  if (!queue.some((q) => q.matchId === payload.matchId)) {
+    queue.push(payload);
+    await writeQueue(STORAGE_KEYS.PENDING_ARENA_SYNC, queue.slice(-100));
+  }
+}
+
+async function enqueuePendingActivity(
+  item: PendingActivityItem
+): Promise<void> {
+  const queue = await readQueue<PendingActivityItem>(
+    STORAGE_KEYS.PENDING_ACTIVITY_SYNC
+  );
+  queue.push(item);
+  await writeQueue(STORAGE_KEYS.PENDING_ACTIVITY_SYNC, queue.slice(-150));
+}
+
+export async function flushPendingOfflineSync(): Promise<void> {
+  await ensureAuthHydrated();
+  if (!cachedToken) return;
+  if (syncInFlight) return syncInFlight;
+
+  syncInFlight = (async () => {
+    try {
+      // 1. Flush queued vocabulary progress
+      const progQueue = await readQueue<PendingProgressItem>(
+        STORAGE_KEYS.PENDING_PROGRESS_SYNC
+      );
+      if (progQueue.length > 0) {
+        let sentProg = 0;
+        for (const item of progQueue) {
+          try {
+            await fetchJson('/api/mobile/progress', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(item),
+            });
+            sentProg++;
+          } catch {
+            break;
+          }
+        }
+        await writeQueue(
+          STORAGE_KEYS.PENDING_PROGRESS_SYNC,
+          progQueue.slice(sentProg)
+        );
+      }
+
+      // 2. Flush queued skill activities
+      const actQueue = await readQueue<PendingActivityItem>(
+        STORAGE_KEYS.PENDING_ACTIVITY_SYNC
+      );
+      if (actQueue.length > 0) {
+        let sentCount = 0;
+        for (const act of actQueue) {
+          try {
+            await fetchJson('/api/mobile/activity', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(act),
+            });
+            sentCount++;
+          } catch {
+            break;
+          }
+        }
+        await writeQueue(
+          STORAGE_KEYS.PENDING_ACTIVITY_SYNC,
+          actQueue.slice(sentCount)
+        );
+      }
+
+      // 3. Flush queued ranked Arena matches (idempotent by matchId GUID)
+      const arenaQueue = await readQueue<ArenaSaveResultPayload>(
+        STORAGE_KEYS.PENDING_ARENA_SYNC
+      );
+      if (arenaQueue.length > 0) {
+        let sentArena = 0;
+        for (const match of arenaQueue) {
+          try {
+            await fetchJson('/api/mobile/arena/result', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(match),
+            });
+            sentArena++;
+          } catch {
+            break;
+          }
+        }
+        await writeQueue(
+          STORAGE_KEYS.PENDING_ARENA_SYNC,
+          arenaQueue.slice(sentArena)
+        );
+      }
+    } finally {
+      syncInFlight = null;
+    }
+  })();
+
+  return syncInFlight;
+}
+
+const PUBLIC_FUNNEL_URL = 'https://desktop-qahgffv.tail0a38d5.ts.net';
 
 function resolveDefaultServerUrl(): string {
   const envUrl = (globalThis as any)?.process?.env?.EXPO_PUBLIC_API_URL;
@@ -30,6 +200,13 @@ function resolveDefaultServerUrl(): string {
     typeof window !== 'undefined' &&
     window.location?.hostname
   ) {
+    const port = window.location.port;
+    if (
+      window.location.protocol === 'https:' ||
+      (port !== '8081' && port !== '19006')
+    ) {
+      return window.location.origin.replace(/\/+$/, '');
+    }
     return `http://${window.location.hostname}:5080`;
   }
   try {
@@ -38,13 +215,15 @@ function resolveDefaultServerUrl(): string {
     if (scriptUrl) {
       const hostMatch = scriptUrl.match(/^[a-zA-Z]+:\/\/([^/:?#]+)/);
       if (hostMatch?.[1] && hostMatch[1] !== 'localhost') {
-        return `http://${hostMatch[1]}:5080`;
+        if (/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostMatch[1])) {
+          return `http://${hostMatch[1]}:5080`;
+        }
       }
     }
   } catch {
     // Fall back below
   }
-  return 'http://192.168.0.102:5080';
+  return PUBLIC_FUNNEL_URL;
 }
 
 const DEFAULT_SERVER_URL = resolveDefaultServerUrl();
@@ -63,7 +242,17 @@ export async function initApiStorage(): Promise<{
     AsyncStorage.getItem(STORAGE_KEYS.AUTH_USER),
   ]);
 
-  if (savedUrl) cachedServerUrl = normalizeUrl(savedUrl);
+  if (savedUrl) {
+    const norm = normalizeUrl(savedUrl);
+    const isMixedContent =
+      Platform.OS === 'web' &&
+      typeof window !== 'undefined' &&
+      window.location?.protocol === 'https:' &&
+      norm.startsWith('http://');
+    if (!isMixedContent) {
+      cachedServerUrl = norm;
+    }
+  }
   cachedToken = savedToken;
 
   let user: UserProfile | null = null;
@@ -105,7 +294,17 @@ async function ensureAuthHydrated(): Promise<void> {
       AsyncStorage.getItem(STORAGE_KEYS.SERVER_URL),
       AsyncStorage.getItem(STORAGE_KEYS.AUTH_TOKEN),
     ]);
-    if (savedUrl) cachedServerUrl = normalizeUrl(savedUrl);
+    if (savedUrl) {
+    const norm = normalizeUrl(savedUrl);
+    const isMixedContent =
+      Platform.OS === 'web' &&
+      typeof window !== 'undefined' &&
+      window.location?.protocol === 'https:' &&
+      norm.startsWith('http://');
+    if (!isMixedContent) {
+      cachedServerUrl = norm;
+    }
+  }
     if (savedToken) cachedToken = savedToken;
   }
 }
@@ -193,6 +392,7 @@ export async function loginAccount(
     [STORAGE_KEYS.AUTH_TOKEN, res.token],
     [STORAGE_KEYS.AUTH_USER, JSON.stringify(res.user)],
   ]);
+  await flushPendingOfflineSync();
   return res.user;
 }
 
@@ -219,6 +419,7 @@ export async function registerAccount(
     [STORAGE_KEYS.AUTH_TOKEN, res.token],
     [STORAGE_KEYS.AUTH_USER, JSON.stringify(res.user)],
   ]);
+  await flushPendingOfflineSync();
   return res.user;
 }
 
@@ -270,6 +471,7 @@ export async function fetchDashboard(
 ): Promise<DashboardResponse> {
   if (!user.isOffline && cachedToken) {
     try {
+      await flushPendingOfflineSync();
       const remote = await fetchJson<DashboardResponse>('/api/mobile/dashboard');
       if (remote.user) {
         await AsyncStorage.setItem(
@@ -324,20 +526,42 @@ export async function fetchLesson(
   level: number,
   page = 1
 ): Promise<LessonResponse> {
+  const cacheKey = `${STORAGE_KEYS.LESSON_CACHE_PREFIX}${level}_${page}`;
   if (!user.isOffline && cachedToken) {
     try {
       const serverLesson = await fetchJson<LessonResponse>(
         `/api/mobile/lessons/${level}?page=${page}`
       );
       if (serverLesson.words.length > 0) {
+        AsyncStorage.setItem(cacheKey, JSON.stringify(serverLesson)).catch(
+          () => {}
+        );
         return serverLesson;
       }
     } catch {
-      // Fallback to built-in vocabulary pack when offline
+      // Fall through to cached online lesson or built-in vocabulary pack
     }
   }
 
   const learnedSet = await getOfflineLearnedSet();
+  try {
+    const cachedRaw = await AsyncStorage.getItem(cacheKey);
+    if (cachedRaw) {
+      const cachedLesson = JSON.parse(cachedRaw) as LessonResponse;
+      if (cachedLesson?.words?.length > 0) {
+        return {
+          ...cachedLesson,
+          words: cachedLesson.words.map((w) => ({
+            ...w,
+            learned: w.learned || learnedSet.has(w.id),
+          })),
+        };
+      }
+    }
+  } catch {
+    // Ignore corrupted lesson cache
+  }
+
   const baseWords = OFFLINE_VOCAB_BY_LEVEL[level] || [];
   const words: VocabWord[] = baseWords.map((w, i) => ({
     ...w,
@@ -389,7 +613,8 @@ export async function toggleWordLearned(
   user: UserProfile,
   wordId: number,
   level: number,
-  learned: boolean
+  learned: boolean,
+  hanzi?: string
 ): Promise<void> {
   const learnedSet = await getOfflineLearnedSet();
   if (learned) learnedSet.add(wordId);
@@ -416,12 +641,15 @@ export async function toggleWordLearned(
       await fetchJson('/api/mobile/progress', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ wordId, level, learned }),
+        body: JSON.stringify({ wordId, level, learned, hanzi }),
       });
+      return;
     } catch {
-      // Preserved locally
+      // Queue below so progress syncs automatically once network returns
     }
   }
+
+  await enqueuePendingProgress({ wordId, level, learned, hanzi });
 }
 
 export async function recordSkillActivity(
@@ -431,16 +659,246 @@ export async function recordSkillActivity(
   total?: number,
   itemKey?: string
 ): Promise<void> {
-  if (user.isOffline || !cachedToken) return;
-  try {
-    await fetchJson('/api/mobile/activity', {
+  if (!user.isOffline && cachedToken) {
+    try {
+      await fetchJson('/api/mobile/activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ skill, correct, total, itemKey }),
+      });
+      return;
+    } catch {
+      // Queue below on transient connection drop
+    }
+  }
+  await enqueuePendingActivity({ skill, correct, total, itemKey });
+}
+
+export async function fetchArenaStandings(
+  user: UserProfile,
+  period: 'week' | 'month' | 'all' = 'week'
+): Promise<ArenaStandingsResponse> {
+  await ensureAuthHydrated();
+  if (!user.isOffline && cachedToken) {
+    try {
+      return await fetchJson<ArenaStandingsResponse>(
+        `/api/mobile/arena/standings?period=${encodeURIComponent(period)}`
+      );
+    } catch {
+      // Fall through to offline stats
+    }
+  }
+
+  const raw = await AsyncStorage.getItem(STORAGE_KEYS.OFFLINE_ARENA);
+  const local = raw
+    ? (JSON.parse(raw) as { points: number; matches: number; total: number })
+    : { points: 0, matches: 0, total: 0 };
+  const acc =
+    local.total > 0
+      ? `${((100 * local.points) / local.total).toFixed(1)}%`
+      : '—';
+  const myName = `${user.fullName || user.username || 'Người học'} (Bạn)`;
+  return {
+    period,
+    me: {
+      rankText: local.points > 0 ? '#1' : '—',
+      points: local.points,
+      matchesPlayed: local.matches,
+      accuracyText: acc,
+    },
+    entries:
+      local.points > 0
+        ? [
+            {
+              rank: 1,
+              name: myName,
+              points: local.points,
+              attempts: local.matches,
+              accuracy: acc,
+              isMe: true,
+            },
+          ]
+        : [],
+  };
+}
+
+export async function saveArenaMatchResult(
+  user: UserProfile,
+  payload: ArenaSaveResultPayload
+): Promise<void> {
+  await ensureAuthHydrated();
+
+  if (!payload.isPractice && payload.totalQuestions > 0) {
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEYS.OFFLINE_ARENA);
+      const local = raw
+        ? (JSON.parse(raw) as { points: number; matches: number; total: number })
+        : { points: 0, matches: 0, total: 0 };
+      local.points += Math.max(0, payload.correctCount);
+      local.matches += 1;
+      local.total += payload.totalQuestions;
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.OFFLINE_ARENA,
+        JSON.stringify(local)
+      );
+    } catch {
+      // Ignore local cache error
+    }
+  }
+
+  if (!user.isOffline && cachedToken) {
+    try {
+      await flushPendingOfflineSync();
+      await fetchJson('/api/mobile/arena/result', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      return;
+    } catch {
+      // Queue below so ranked match points sync automatically once Wi-Fi returns
+    }
+  }
+
+  if (!payload.isPractice && payload.totalQuestions > 0) {
+    await enqueuePendingArena(payload);
+  }
+}
+
+function foldSearchClient(text: string): string {
+  return (text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .replace(/[üÜ]/g, 'u')
+    .toLowerCase()
+    .trim();
+}
+
+export async function searchVocabulary(
+  user: UserProfile,
+  query: string,
+  options?: { level?: number; onlyLearned?: boolean; limit?: number }
+): Promise<VocabSearchItem[]> {
+  await ensureAuthHydrated();
+  const cleanQ = (query || '').trim();
+  const onlyLearned = Boolean(options?.onlyLearned);
+  const levelFilter = options?.level;
+  const limit = options?.limit ?? 40;
+
+  if (!cleanQ && !onlyLearned) return [];
+
+  if (!user.isOffline && cachedToken) {
+    try {
+      const params = new URLSearchParams();
+      if (cleanQ) params.set('q', cleanQ);
+      if (levelFilter && levelFilter >= 1 && levelFilter <= 6) {
+        params.set('level', String(levelFilter));
+      }
+      if (onlyLearned) params.set('onlyLearned', 'true');
+      params.set('limit', String(limit));
+
+      const res = await fetchJson<{
+        total: number;
+        items: VocabSearchItem[];
+      }>(`/api/mobile/vocab/search?${params.toString()}`);
+      return res.items || [];
+    } catch {
+      // Fall back to local offline search below
+    }
+  }
+
+  const learnedSet = await getOfflineLearnedSet();
+  const foldedQ = foldSearchClient(cleanQ);
+  const compactQ = foldedQ.replace(/\s+/g, '');
+  const levels =
+    levelFilter && levelFilter >= 1 && levelFilter <= 6
+      ? [levelFilter]
+      : [1, 2, 3, 4, 5, 6];
+
+  const results: VocabSearchItem[] = [];
+  for (const lv of levels) {
+    const words = OFFLINE_VOCAB_BY_LEVEL[lv] || [];
+    for (const w of words) {
+      const isLearned = learnedSet.has(w.id);
+      if (onlyLearned && !isLearned) continue;
+
+      if (cleanQ) {
+        const matchHz = w.hanzi.includes(cleanQ);
+        const matchPy = foldSearchClient(w.pinyin)
+          .replace(/\s+/g, '')
+          .includes(compactQ);
+        const matchVi = foldSearchClient(w.meaning).includes(foldedQ);
+        if (!matchHz && !matchPy && !matchVi) continue;
+      }
+
+      results.push({
+        ...w,
+        learned: isLearned,
+        level: `HSK ${lv}`,
+        levelNum: lv,
+        lessonPage: 1,
+        lessonTitle: `HSK ${lv} · Từ vựng cơ bản`,
+      });
+      if (results.length >= limit) return results;
+    }
+  }
+  return results;
+}
+
+export async function updateUserProfile(
+  user: UserProfile,
+  fullName: string,
+  email?: string
+): Promise<{ message: string; user: UserProfile }> {
+  await ensureAuthHydrated();
+  const trimmedName = fullName.trim();
+  if (trimmedName.length < 2) {
+    throw new Error('Họ và tên cần có ít nhất 2 ký tự.');
+  }
+
+  if (user.isOffline || !cachedToken) {
+    const updated: UserProfile = {
+      ...user,
+      fullName: trimmedName,
+      email: email?.trim() || user.email,
+    };
+    await AsyncStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(updated));
+    return { message: 'Đã cập nhật tên hiển thị trên thiết bị!', user: updated };
+  }
+
+  const res = await fetchJson<{ message: string; user: UserProfile }>(
+    '/api/mobile/profile/update',
+    {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ skill, correct, total, itemKey }),
-    });
-  } catch {
-    // Non-blocking telemetry
+      body: JSON.stringify({ fullName: trimmedName, email: email?.trim() }),
+    }
+  );
+  if (res.user) {
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.AUTH_USER,
+      JSON.stringify(res.user)
+    );
   }
+  return res;
+}
+
+export async function changeUserPassword(
+  oldPassword: string,
+  newPassword: string
+): Promise<{ message: string }> {
+  await ensureAuthHydrated();
+  if (!cachedToken) {
+    throw new Error(
+      'Bạn cần đăng nhập tài khoản trực tuyến để đổi mật khẩu đồng bộ.'
+    );
+  }
+  return fetchJson<{ message: string }>('/api/mobile/profile/password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ oldPassword, newPassword }),
+  });
 }
 
 export async function sendAiChatMessage(

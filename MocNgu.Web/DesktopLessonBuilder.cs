@@ -5,6 +5,12 @@ namespace MocNgu.Web;
 
 internal sealed record DesktopBuiltLesson(string Title, Word[] Words);
 
+internal sealed record DesktopLevelTemplate(
+    Word[] BaseWords,
+    DesktopBuiltLesson[] BaseLessons,
+    Dictionary<int, int[]> SiblingIdsByPrimaryId,
+    DateTime CachedAtUtc);
+
 internal sealed record DesktopRawRow(
     int Id,
     string DbLevel,
@@ -40,7 +46,8 @@ internal static class DesktopLessonBuilder
         Word Word,
         string? MeaningBeforeLocalization,
         int? Hsk30OrderNumber,
-        int PrimaryOrderNumber);
+        int PrimaryOrderNumber,
+        int[] SiblingIds);
 
     private static readonly Lazy<Topic[]> PilotTopics = new(LoadPilotTopics);
     private static readonly Lazy<Dictionary<(int Order, string Word), string>> Hsk1Meanings = new(() => LoadTsvGlossary("MocNgu.Hsk30.Meanings1", cleanDigits: true));
@@ -208,7 +215,12 @@ internal static class DesktopLessonBuilder
                     PracticeCount: group.Max(x => x.Row.PracticeCount),
                     LastPracticed: group.Max(x => x.Row.LastPracticed));
 
-                return new MergedVocabItem(word, meaningBeforeLoc ?? finalMeaning, hsk30Order, primary.Row.OrderNumber);
+                return new MergedVocabItem(
+                    word,
+                    meaningBeforeLoc ?? finalMeaning,
+                    hsk30Order,
+                    primary.Row.OrderNumber,
+                    group.Select(x => x.Row.Id).Distinct().ToArray());
             })
             .OrderBy(item => item.Hsk30OrderNumber ?? int.MaxValue)
             .ThenBy(item => item.PrimaryOrderNumber)
@@ -293,6 +305,25 @@ internal static class DesktopLessonBuilder
         }
 
         return (mergedItems.Select(m => m.Word).ToList(), lessons.ToArray());
+    }
+
+    public static DesktopLevelTemplate BuildTemplate(int levelNum, IReadOnlyList<DesktopRawRow> baseRows)
+    {
+        var (_, lessons) = BuildLevel(levelNum, baseRows);
+        var siblingMap = baseRows
+            .GroupBy(r => (
+                CleanWord: WrittenWord(r.DbLevel, r.RawWord),
+                Reading: HskVietnameseDictionary.ReadingKey(r.Pinyin, r.Id)))
+            .Select(g =>
+            {
+                string levelName = $"HSK {levelNum}";
+                var primary = g.FirstOrDefault(x => x.DbLevel == levelName) ?? g.First();
+                return (PrimaryId: primary.Id, Siblings: g.Select(x => x.Id).Distinct().ToArray());
+            })
+            .ToDictionary(x => x.PrimaryId, x => x.Siblings);
+
+        var allLessonWords = lessons.SelectMany(l => l.Words).ToArray();
+        return new DesktopLevelTemplate(allLessonWords, lessons, siblingMap, DateTime.UtcNow);
     }
 
     private static MergedVocabItem WithFamilyExample(MergedVocabItem item)

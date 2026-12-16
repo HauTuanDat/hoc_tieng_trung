@@ -8,12 +8,21 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Svg, { Line, Path } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Colors, SkillThemes } from '../theme';
 import { UserProfile, VocabWord } from '../types';
 import { fetchLesson, recordSkillActivity } from '../services/api';
 import { OFFLINE_VOCAB_BY_LEVEL } from '../data/offlineVocab';
 import { speakChinese } from '../utils/speech';
+import {
+  evaluateCharacterHandwriting,
+  getExpectedStrokeCount,
+  GUIDED_STROKE_CHARACTERS,
+  HandwritingEvaluation,
+  matchesGuidedStroke,
+  parseSvgPathPoints,
+  pointsToSvgPolyline,
+} from '../utils/handwritingEval';
 import { LessonHeaderBar } from '../components/LessonHeaderBar';
 import {
   AiChatIcon,
@@ -25,6 +34,7 @@ import {
   MicIcon,
   PenBrushIcon,
   SpeakerIcon,
+  SwordsIcon,
   WarningIcon,
 } from '../components/Icons';
 
@@ -41,6 +51,7 @@ interface Props {
   onOpenVocabStudy?: () => void;
   onOpenSpeaking?: (word?: VocabWord) => void;
   onOpenAiChat?: (word?: VocabWord) => void;
+  onOpenArena?: () => void;
   onBackHome?: () => void;
 }
 
@@ -71,6 +82,7 @@ export function PracticeScreen({
   onOpenVocabStudy,
   onOpenSpeaking,
   onOpenAiChat,
+  onOpenArena,
 }: Props) {
   const [mode, setMode] = useState<PracticeMode>(normalizeMode(initialMode));
   const [words, setWords] = useState<VocabWord[]>([]);
@@ -90,14 +102,22 @@ export function PracticeScreen({
   const [sentenceChecked, setSentenceChecked] = useState<boolean | null>(null);
 
   // Touch handwriting state
+  const [writeSubMode, setWriteSubMode] = useState<'lesson' | 'guided'>('lesson');
   const [wIndex, setWIndex] = useState(0);
   const [charIdx, setCharIdx] = useState(0);
+  const [guidedCharIdx, setGuidedCharIdx] = useState(0);
+  const [guidedStrokeIdx, setGuidedStrokeIdx] = useState(0);
+  const [guidedHint, setGuidedHint] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
   const [strokes, setStrokes] = useState<string[]>([]);
   const [currentStroke, setCurrentStroke] = useState<string>('');
   const [showGuide, setShowGuide] = useState(true);
   const [touchingPad, setTouchingPad] = useState(false);
-  const [writeEvaluated, setWriteEvaluated] = useState(false);
+  const [writeEval, setWriteEval] = useState<HandwritingEvaluation | null>(null);
   const activePathRef = useRef<string>('');
+  const strokeFinishHandlerRef = useRef<(finishedPath: string) => void>(() => {});
 
   useEffect(() => {
     setMode(normalizeMode(initialMode));
@@ -156,7 +176,9 @@ export function PracticeScreen({
       setWIndex(foundWriteIdx);
       setCharIdx(0);
       setStrokes([]);
-      setWriteEvaluated(false);
+      setWriteEval(null);
+      setGuidedStrokeIdx(0);
+      setGuidedHint(null);
     })();
     return () => {
       active = false;
@@ -244,6 +266,70 @@ export function PracticeScreen({
     return sorted;
   }, [targetChars, sIndex]);
 
+  const currentWriteWord = words[wIndex % Math.max(1, words.length)];
+  const writeChars = useMemo(
+    () =>
+      currentWriteWord
+        ? Array.from(currentWriteWord.hanzi).filter((c) => c.trim().length > 0)
+        : ['汉'],
+    [currentWriteWord]
+  );
+  const activeLessonChar =
+    writeChars[Math.min(charIdx, writeChars.length - 1)] || '汉';
+  const currentGuidedSpec =
+    GUIDED_STROKE_CHARACTERS[
+      guidedCharIdx % GUIDED_STROKE_CHARACTERS.length
+    ];
+  const activeWriteChar =
+    writeSubMode === 'guided' ? currentGuidedSpec.hanzi : activeLessonChar;
+  const expectedStrokeCount =
+    writeSubMode === 'guided'
+      ? currentGuidedSpec.strokes.length
+      : getExpectedStrokeCount(activeLessonChar);
+
+  // Keep latest stroke-release validator in ref so PanResponder never uses stale state
+  strokeFinishHandlerRef.current = (finishedPath: string) => {
+    if (writeSubMode !== 'guided') {
+      setStrokes((prev) => [...prev, finishedPath]);
+      return;
+    }
+    const tpl = currentGuidedSpec;
+    if (guidedStrokeIdx >= tpl.strokes.length) {
+      return;
+    }
+    const pts = parseSvgPathPoints(finishedPath);
+    const expectedPts = tpl.strokes[guidedStrokeIdx];
+    const check = matchesGuidedStroke(pts, expectedPts);
+    if (!check.ok) {
+      setGuidedHint({ ok: false, text: check.hint });
+      return;
+    }
+
+    const nextStrokeIdx = guidedStrokeIdx + 1;
+    setStrokes((prev) => [...prev, finishedPath]);
+    setGuidedStrokeIdx(nextStrokeIdx);
+
+    if (nextStrokeIdx >= tpl.strokes.length) {
+      setGuidedHint({
+        ok: true,
+        text: `Hoàn thành chữ «${tpl.hanzi}» (${tpl.strokes.length}/${tpl.strokes.length} nét chuẩn thứ tự & hướng bút)!`,
+      });
+      speakChinese(tpl.hanzi, false);
+      void recordSkillActivity(
+        user,
+        'Handwriting',
+        1,
+        1,
+        `guided:${tpl.hanzi}:100`
+      );
+    } else {
+      setGuidedHint({
+        ok: true,
+        text: `Đúng nét ${nextStrokeIdx}/${tpl.strokes.length}! Hãy viết tiếp nét ${nextStrokeIdx + 1} theo đường xanh.`,
+      });
+    }
+  };
+
   const panResponder = useMemo(
     () =>
       PanResponder.create({
@@ -255,7 +341,7 @@ export function PracticeScreen({
         onShouldBlockNativeResponder: () => true,
         onPanResponderGrant: (evt) => {
           setTouchingPad(true);
-          setWriteEvaluated(false);
+          setWriteEval(null);
           const { locationX, locationY } = evt.nativeEvent;
           const startCmd = `M ${locationX.toFixed(1)} ${locationY.toFixed(1)}`;
           activePathRef.current = startCmd;
@@ -272,7 +358,7 @@ export function PracticeScreen({
         onPanResponderRelease: () => {
           if (activePathRef.current) {
             const finished = activePathRef.current;
-            setStrokes((prev) => [...prev, finished]);
+            strokeFinishHandlerRef.current(finished);
           }
           activePathRef.current = '';
           setCurrentStroke('');
@@ -281,7 +367,7 @@ export function PracticeScreen({
         onPanResponderTerminate: () => {
           if (activePathRef.current) {
             const finished = activePathRef.current;
-            setStrokes((prev) => [...prev, finished]);
+            strokeFinishHandlerRef.current(finished);
           }
           activePathRef.current = '';
           setCurrentStroke('');
@@ -290,17 +376,6 @@ export function PracticeScreen({
       }),
     []
   );
-
-  const currentWriteWord = words[wIndex % Math.max(1, words.length)];
-  const writeChars = useMemo(
-    () =>
-      currentWriteWord
-        ? Array.from(currentWriteWord.hanzi).filter((c) => c.trim().length > 0)
-        : ['汉'],
-    [currentWriteWord]
-  );
-  const activeWriteChar =
-    writeChars[Math.min(charIdx, writeChars.length - 1)] || '汉';
 
   const handlePickOption = (opt: VocabWord) => {
     if (pickedId !== null || !currentQuizWord) return;
@@ -353,21 +428,48 @@ export function PracticeScreen({
   };
 
   const handleEvaluateWriting = () => {
+    if (writeSubMode === 'guided') {
+      const tpl = currentGuidedSpec;
+      const done = guidedStrokeIdx >= tpl.strokes.length;
+      if (done) {
+        handleNextWriteTarget();
+      } else {
+        setGuidedHint({
+          ok: false,
+          text: `Chữ «${tpl.hanzi}» cần viết đủ ${tpl.strokes.length} nét theo thứ tự (bạn đã hoàn thành ${guidedStrokeIdx}/${tpl.strokes.length} nét). Hãy viết theo chấm tròn & đường đứt nét xanh.`,
+        });
+      }
+      return;
+    }
+
     if (strokes.length === 0 || !currentWriteWord) return;
-    setWriteEvaluated(true);
-    speakChinese(currentWriteWord.hanzi, false);
+    const ev = evaluateCharacterHandwriting(
+      activeLessonChar,
+      strokes,
+      CANVAS_SIZE
+    );
+    setWriteEval(ev);
+    if (ev.passed) {
+      speakChinese(currentWriteWord.hanzi, false);
+    }
     void recordSkillActivity(
       user,
       'Handwriting',
+      ev.passed ? 1 : 0,
       1,
-      1,
-      `write:${activeWriteChar}`
+      `write:${activeLessonChar}:${ev.score}`
     );
   };
 
   const handleNextWriteTarget = () => {
     setStrokes([]);
-    setWriteEvaluated(false);
+    setWriteEval(null);
+    setGuidedStrokeIdx(0);
+    setGuidedHint(null);
+    if (writeSubMode === 'guided') {
+      setGuidedCharIdx((prev) => (prev + 1) % GUIDED_STROKE_CHARACTERS.length);
+      return;
+    }
     if (charIdx < writeChars.length - 1) {
       setCharIdx((c) => c + 1);
     } else {
@@ -380,7 +482,8 @@ export function PracticeScreen({
     setPickedId(null);
     setSelectedTileIndices([]);
     setSentenceChecked(null);
-    setWriteEvaluated(false);
+    setWriteEval(null);
+    setGuidedHint(null);
     setMode(nextMode);
   };
 
@@ -462,6 +565,24 @@ export function PracticeScreen({
         ),
         onPress: () => openMode('sentence'),
       },
+      ...(onOpenArena
+        ? [
+            {
+              key: 'arena',
+              title: 'Đấu Trường HSK',
+              desc: 'Linh thú đối kháng từ vựng & Bảng xếp hạng',
+              countText: '6 Linh thú',
+              theme: {
+                bg: '#FFF8EB',
+                border: '#F7D89C',
+                iconBg: '#FDE8BF',
+                accent: '#C26A07',
+              },
+              renderIcon: () => <SwordsIcon size={21} color="#C26A07" />,
+              onPress: () => onOpenArena(),
+            },
+          ]
+        : []),
       ...(onOpenAiChat
         ? [
             {
@@ -741,13 +862,86 @@ export function PracticeScreen({
         {/* 3. MI-ZI-GE HANDWRITING */}
         {mode === 'writing' && currentWriteWord && (
           <View style={styles.writingCard}>
-            <View style={styles.writeHeaderRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.writePinyin}>{currentWriteWord.pinyin}</Text>
-                <Text style={styles.writeMeaning} numberOfLines={1}>
-                  {currentWriteWord.meaning}
+            {/* Sub-mode Toggle: Lesson Vocabulary vs Guided Stroke Order (Desktop parity) */}
+            <View style={styles.writeModeSwitchRow}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[
+                  styles.writeModeBtn,
+                  writeSubMode === 'lesson' && styles.writeModeBtnActive,
+                ]}
+                onPress={() => {
+                  setWriteSubMode('lesson');
+                  setStrokes([]);
+                  setWriteEval(null);
+                  setGuidedHint(null);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.writeModeBtnText,
+                    writeSubMode === 'lesson' && styles.writeModeBtnTextActive,
+                  ]}
+                >
+                  Từ bài học
                 </Text>
-              </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[
+                  styles.writeModeBtn,
+                  writeSubMode === 'guided' && styles.writeModeBtnActive,
+                ]}
+                onPress={() => {
+                  setWriteSubMode('guided');
+                  setStrokes([]);
+                  setGuidedStrokeIdx(0);
+                  setWriteEval(null);
+                  setGuidedHint({
+                    ok: true,
+                    text: 'Đặt bút từ chấm tròn xanh và kéo theo đường đứt nét xanh.',
+                  });
+                }}
+              >
+                <Text
+                  style={[
+                    styles.writeModeBtnText,
+                    writeSubMode === 'guided' && styles.writeModeBtnTextActive,
+                  ]}
+                >
+                  Luyện nét chuẩn
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.writeHeaderRow}>
+              <TouchableOpacity
+                style={{ flex: 1 }}
+                activeOpacity={0.8}
+                onPress={() =>
+                  speakChinese(
+                    writeSubMode === 'guided'
+                      ? currentGuidedSpec.hanzi
+                      : currentWriteWord.hanzi,
+                    false
+                  )
+                }
+              >
+                <View style={styles.writeWordLine}>
+                  <Text style={styles.writePinyin}>
+                    {writeSubMode === 'guided'
+                      ? `${currentGuidedSpec.hanzi} · ${currentGuidedSpec.pinyin}`
+                      : currentWriteWord.pinyin}
+                  </Text>
+                  <SpeakerIcon size={14} color="#0A694D" />
+                </View>
+                <Text style={styles.writeMeaning} numberOfLines={1}>
+                  {writeSubMode === 'guided'
+                    ? currentGuidedSpec.meaning
+                    : currentWriteWord.meaning}
+                </Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.guideToggleBtn}
@@ -759,7 +953,42 @@ export function PracticeScreen({
               </TouchableOpacity>
             </View>
 
-            {writeChars.length > 1 && (
+            {writeSubMode === 'guided' ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.guidedCharsScroll}
+              >
+                {GUIDED_STROKE_CHARACTERS.map((spec, idx) => {
+                  const active =
+                    idx === guidedCharIdx % GUIDED_STROKE_CHARACTERS.length;
+                  return (
+                    <TouchableOpacity
+                      key={spec.hanzi}
+                      style={[
+                        styles.charTabBtn,
+                        active && styles.charTabBtnActive,
+                      ]}
+                      onPress={() => {
+                        setGuidedCharIdx(idx);
+                        setGuidedStrokeIdx(0);
+                        setStrokes([]);
+                        setGuidedHint(null);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.charTabText,
+                          active && styles.charTabTextActive,
+                        ]}
+                      >
+                        {spec.hanzi}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            ) : writeChars.length > 1 ? (
               <View style={styles.charTabsRow}>
                 {writeChars.map((ch, idx) => {
                   const active = idx === charIdx;
@@ -773,7 +1002,7 @@ export function PracticeScreen({
                       onPress={() => {
                         setCharIdx(idx);
                         setStrokes([]);
-                        setWriteEvaluated(false);
+                        setWriteEval(null);
                       }}
                     >
                       <Text
@@ -788,9 +1017,9 @@ export function PracticeScreen({
                   );
                 })}
               </View>
-            )}
+            ) : null}
 
-            {/* Compact 240x240 Mi-Zi-Ge Canvas fitting 100% in viewport */}
+            {/* Compact 240x240 Mi-Zi-Ge Canvas */}
             <View style={styles.canvasWrap}>
               <View
                 style={styles.mizigeBox}
@@ -806,7 +1035,7 @@ export function PracticeScreen({
                     y1={CANVAS_SIZE / 2}
                     x2={CANVAS_SIZE}
                     y2={CANVAS_SIZE / 2}
-                    stroke="#E5DCD0"
+                    stroke="#D4E5D9"
                     strokeWidth={1.2}
                     strokeDasharray="5,5"
                   />
@@ -815,7 +1044,7 @@ export function PracticeScreen({
                     y1={0}
                     x2={CANVAS_SIZE / 2}
                     y2={CANVAS_SIZE}
-                    stroke="#E5DCD0"
+                    stroke="#D4E5D9"
                     strokeWidth={1.2}
                     strokeDasharray="5,5"
                   />
@@ -824,7 +1053,7 @@ export function PracticeScreen({
                     y1={0}
                     x2={CANVAS_SIZE}
                     y2={CANVAS_SIZE}
-                    stroke="#EFE8DE"
+                    stroke="#E3F0E7"
                     strokeWidth={1}
                     strokeDasharray="4,6"
                   />
@@ -833,15 +1062,41 @@ export function PracticeScreen({
                     y1={0}
                     x2={0}
                     y2={CANVAS_SIZE}
-                    stroke="#EFE8DE"
+                    stroke="#E3F0E7"
                     strokeWidth={1}
                     strokeDasharray="4,6"
                   />
+
+                  {/* Guided mode: Completed grey template strokes + Next expected green dashed stroke & start dot */}
+                  {writeSubMode === 'guided' &&
+                    showGuide &&
+                    currentGuidedSpec.strokes[guidedStrokeIdx] && (
+                      <>
+                        <Path
+                          d={pointsToSvgPolyline(
+                            currentGuidedSpec.strokes[guidedStrokeIdx]
+                          )}
+                          stroke="#1B9E5A"
+                          strokeWidth={4}
+                          strokeDasharray="7,5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          fill="none"
+                        />
+                        <Circle
+                          cx={currentGuidedSpec.strokes[guidedStrokeIdx][0].x}
+                          cy={currentGuidedSpec.strokes[guidedStrokeIdx][0].y}
+                          r={6.5}
+                          fill="#0E8A4B"
+                        />
+                      </>
+                    )}
+
                   {strokes.map((d, idx) => (
                     <Path
                       key={idx}
                       d={d}
-                      stroke={Colors.textPrimary}
+                      stroke="#153226"
                       strokeWidth={9}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -851,7 +1106,7 @@ export function PracticeScreen({
                   {currentStroke ? (
                     <Path
                       d={currentStroke}
-                      stroke={Colors.primary}
+                      stroke="#0A694D"
                       strokeWidth={9}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -870,7 +1125,11 @@ export function PracticeScreen({
 
             <View style={styles.writeToolsRow}>
               <Text style={styles.strokeCounterText}>
-                {strokes.length} nét{writeEvaluated ? ' · Đã lưu ✓' : ''}
+                {writeSubMode === 'guided'
+                  ? `Nét chuẩn: ${guidedStrokeIdx}/${currentGuidedSpec.strokes.length} nét`
+                  : expectedStrokeCount
+                  ? `Đã viết: ${strokes.length}/${expectedStrokeCount} nét chuẩn`
+                  : `Đã viết: ${strokes.length} nét`}
               </Text>
 
               <View style={styles.writeMiniBtns}>
@@ -882,27 +1141,90 @@ export function PracticeScreen({
                   ]}
                   onPress={() => {
                     setStrokes((prev) => prev.slice(0, -1));
-                    setWriteEvaluated(false);
+                    setWriteEval(null);
+                    if (writeSubMode === 'guided') {
+                      setGuidedStrokeIdx((idx) => Math.max(0, idx - 1));
+                      setGuidedHint(null);
+                    }
                   }}
                 >
                   <Text style={styles.miniToolText}>Lùi nét</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  disabled={strokes.length === 0}
+                  disabled={strokes.length === 0 && !writeEval && !guidedHint}
                   style={[
                     styles.miniToolBtn,
-                    strokes.length === 0 && styles.disabledBtn,
+                    strokes.length === 0 &&
+                      !writeEval &&
+                      !guidedHint &&
+                      styles.disabledBtn,
                   ]}
                   onPress={() => {
                     setStrokes([]);
-                    setWriteEvaluated(false);
+                    setWriteEval(null);
+                    setGuidedStrokeIdx(0);
+                    setGuidedHint(null);
                   }}
                 >
                   <Text style={styles.miniToolText}>Xóa</Text>
                 </TouchableOpacity>
               </View>
             </View>
+
+            {/* Evaluation or Guided Stroke Feedback Banner */}
+            {writeSubMode === 'guided' && guidedHint ? (
+              <View
+                style={[
+                  styles.writeEvalStrip,
+                  guidedHint.ok
+                    ? styles.writeEvalStripOk
+                    : styles.writeEvalStripWarn,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.writeEvalText,
+                    { color: guidedHint.ok ? '#0C5C41' : '#9A4A06' },
+                  ]}
+                >
+                  {guidedHint.text}
+                </Text>
+              </View>
+            ) : null}
+
+            {writeSubMode === 'lesson' && writeEval ? (
+              <View
+                style={[
+                  styles.writeEvalStrip,
+                  writeEval.passed
+                    ? styles.writeEvalStripOk
+                    : styles.writeEvalStripWarn,
+                ]}
+              >
+                <View style={styles.writeEvalScoreBadge}>
+                  <Text
+                    style={[
+                      styles.writeEvalScoreText,
+                      { color: writeEval.passed ? '#0A694D' : '#B45309' },
+                    ]}
+                  >
+                    {writeEval.score}đ
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.writeEvalText,
+                    {
+                      flex: 1,
+                      color: writeEval.passed ? '#0C5C41' : '#9A4A06',
+                    },
+                  ]}
+                >
+                  {writeEval.feedback}
+                </Text>
+              </View>
+            ) : null}
           </View>
         )}
 
@@ -1043,17 +1365,25 @@ export function PracticeScreen({
           <>
             <TouchableOpacity
               activeOpacity={0.86}
-              disabled={strokes.length === 0}
+              disabled={writeSubMode === 'lesson' && strokes.length === 0}
               style={[
                 styles.primaryBottomBtn,
-                { flex: 1.25 },
-                strokes.length === 0 && styles.disabledBtn,
+                { flex: 1.28 },
+                writeSubMode === 'lesson' &&
+                  strokes.length === 0 &&
+                  styles.disabledBtn,
               ]}
               onPress={handleEvaluateWriting}
             >
               <CheckCircleIcon size={17} color={Colors.white} />
               <Text style={styles.primaryBottomText}>
-                {writeEvaluated ? 'Đã chấm nét ✓' : 'Hoàn thành chữ'}
+                {writeSubMode === 'guided'
+                  ? guidedStrokeIdx >= currentGuidedSpec.strokes.length
+                    ? 'Chữ chuẩn kế →'
+                    : 'Kiểm tra nét'
+                  : writeEval?.passed
+                  ? `Đạt ${writeEval.score}đ ✓`
+                  : 'Chấm nét chữ'}
               </Text>
             </TouchableOpacity>
 
@@ -1063,7 +1393,11 @@ export function PracticeScreen({
               onPress={handleNextWriteTarget}
             >
               <Text style={styles.nextSecondaryText}>
-                {charIdx < writeChars.length - 1 ? 'Chữ kế ›' : 'Từ tiếp →'}
+                {writeSubMode === 'guided'
+                  ? 'Đổi chữ ›'
+                  : charIdx < writeChars.length - 1
+                  ? 'Chữ kế ›'
+                  : 'Từ tiếp →'}
               </Text>
             </TouchableOpacity>
           </>
@@ -1101,10 +1435,10 @@ export function PracticeScreen({
 
 const cardShadow = Platform.select({
   ios: {
-    shadowColor: '#26352D',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#0A4733',
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.06,
-    shadowRadius: 10,
+    shadowRadius: 14,
   },
   android: {
     elevation: 2,
@@ -1115,77 +1449,44 @@ const cardShadow = Platform.select({
 const styles = StyleSheet.create({
   screenRoot: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#EAF5ED',
   },
   scrollArea: {
     flex: 1,
   },
   hubContent: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingHorizontal: 15,
+    paddingTop: 8,
     paddingBottom: 24,
   },
   exerciseContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 15,
     paddingTop: 8,
     paddingBottom: 14,
   },
-  // View A: Desktop PracticeCenterView Hub
-  hubHeroCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 15,
-    alignItems: 'center',
-    marginBottom: 12,
-    ...cardShadow,
-  },
-  hubJadePill: {
-    backgroundColor: Colors.primary,
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-    marginBottom: 7,
-  },
-  hubJadePillText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.white,
-  },
-  hubHeadline: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-    textAlign: 'center',
-  },
-  hubSubtitle: {
-    marginTop: 3,
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
+  // View A: Practice Center Hub (Botanical Mộc Ngữ Cards)
   skillCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1.2,
     paddingVertical: 11,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     marginBottom: 9,
     gap: 11,
+    ...cardShadow,
   },
   skillIconTile: {
     width: 46,
     height: 46,
-    borderRadius: 13,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   vocabCharBadge: {
     width: 28,
     height: 32,
-    borderRadius: 6,
+    borderRadius: 7,
     backgroundColor: SkillThemes.vocab.accent,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1206,7 +1507,7 @@ const styles = StyleSheet.create({
   skillTitle: {
     fontSize: 14.5,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#143326',
   },
   skillCountPill: {
     fontSize: 11.5,
@@ -1215,7 +1516,7 @@ const styles = StyleSheet.create({
   skillDesc: {
     marginTop: 2,
     fontSize: 12,
-    color: Colors.textSecondary,
+    color: '#4B6959',
   },
   skillArrowCircle: {
     width: 34,
@@ -1233,61 +1534,61 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backHubBtn: {
-    backgroundColor: Colors.card,
-    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 11,
+    borderColor: '#CFE4D5',
+    paddingHorizontal: 13,
     paddingVertical: 7,
   },
   backHubText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+    fontWeight: '800',
+    color: '#173A2B',
   },
   miniModeStrip: {
     flexDirection: 'row',
-    backgroundColor: Colors.card,
-    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 2,
+    borderColor: '#CFE4D5',
+    padding: 3,
   },
   miniModePill: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 999,
   },
   miniModeActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: '#0A694D',
   },
   miniModeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: '#4C6B5B',
   },
   miniModeTextActive: {
     color: Colors.white,
   },
   exerciseCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 14,
+    borderColor: '#D6E9DA',
+    padding: 15,
     ...cardShadow,
   },
   promptLabel: {
     fontSize: 11,
     fontWeight: '800',
-    color: Colors.textMuted,
+    color: '#5F7D6D',
     letterSpacing: 0.5,
   },
   listeningPromptBox: {
-    backgroundColor: SkillThemes.listening.bg,
+    backgroundColor: '#F3FAF6',
     borderWidth: 1,
-    borderColor: SkillThemes.listening.border,
-    borderRadius: 15,
+    borderColor: '#CEE5D5',
+    borderRadius: 18,
     padding: 15,
     alignItems: 'center',
     marginBottom: 12,
@@ -1296,13 +1597,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 10,
+    marginTop: 6,
   },
   bigListenBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: SkillThemes.listening.accent,
+    backgroundColor: '#0A694D',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 10,
@@ -1315,51 +1616,51 @@ const styles = StyleSheet.create({
   slowListenBtn: {
     backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: SkillThemes.listening.border,
+    borderColor: '#C9E1D0',
     borderRadius: 999,
     paddingHorizontal: 13,
     paddingVertical: 10,
   },
   slowListenText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: SkillThemes.listening.accent,
+    fontWeight: '800',
+    color: '#0A694D',
   },
   revealedWordLine: {
     marginTop: 10,
     fontSize: 14,
     fontWeight: '800',
-    color: Colors.heroNavyInk,
+    color: '#143326',
   },
   quizPromptBox: {
-    backgroundColor: Colors.paper,
+    backgroundColor: '#F4FAF6',
     borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 15,
+    borderColor: '#D5E8DA',
+    borderRadius: 18,
     padding: 15,
     alignItems: 'center',
     marginBottom: 12,
   },
   quizHanzi: {
-    marginTop: 4,
-    fontSize: 46,
+    marginTop: 2,
+    fontSize: 48,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#0D3B2A',
   },
   quizAudioChip: {
     marginTop: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: '#E1F2E7',
     borderRadius: 999,
-    paddingHorizontal: 13,
+    paddingHorizontal: 14,
     paddingVertical: 6,
   },
   quizAudioText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '800',
+    color: '#0A694D',
   },
   optionsList: {
     gap: 9,
@@ -1369,16 +1670,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-    backgroundColor: Colors.subCard,
-    borderRadius: 13,
+    backgroundColor: '#F7FBF8',
+    borderRadius: 15,
     borderWidth: 1.2,
-    borderColor: Colors.border,
+    borderColor: '#D8EADD',
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
   optionCorrect: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: '#E3F5EA',
+    borderColor: '#0A694D',
   },
   optionWrong: {
     backgroundColor: Colors.dangerSoft,
@@ -1388,39 +1689,65 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: Colors.card,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#CFE3D4',
     alignItems: 'center',
     justifyContent: 'center',
   },
   optionLetterText: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#153628',
   },
   optionHanziLine: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#143326',
   },
   optionSubMeaning: {
     fontSize: 12.5,
-    color: Colors.textSecondary,
+    color: '#4F6E5E',
   },
   optionMeaningText: {
     fontSize: 14.5,
-    fontWeight: '600',
-    color: Colors.textPrimary,
+    fontWeight: '700',
+    color: '#143326',
   },
   // Writing Card
   writingCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 13,
+    borderColor: '#D6E9DA',
+    padding: 14,
     ...cardShadow,
+  },
+  writeModeSwitchRow: {
+    flexDirection: 'row',
+    backgroundColor: '#EFF7F1',
+    borderRadius: 999,
+    padding: 3,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#D6E8DB',
+  },
+  writeModeBtn: {
+    flex: 1,
+    paddingVertical: 6,
+    borderRadius: 999,
+    alignItems: 'center',
+  },
+  writeModeBtnActive: {
+    backgroundColor: '#0A694D',
+  },
+  writeModeBtnText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#496A59',
+  },
+  writeModeBtnTextActive: {
+    color: '#FFFFFF',
   },
   writeHeaderRow: {
     flexDirection: 'row',
@@ -1428,28 +1755,37 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 8,
   },
+  writeWordLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   writePinyin: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.primary,
+    color: '#0A694D',
   },
   writeMeaning: {
     fontSize: 13.5,
     fontWeight: '600',
-    color: Colors.textPrimary,
+    color: '#203F31',
   },
   guideToggleBtn: {
-    backgroundColor: Colors.paper,
-    borderRadius: 9,
+    backgroundColor: '#F2F9F4',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 10,
+    borderColor: '#CEE3D4',
+    paddingHorizontal: 11,
     paddingVertical: 6,
   },
   guideToggleText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textSecondary,
+    color: '#345847',
+  },
+  guidedCharsScroll: {
+    gap: 7,
+    paddingBottom: 8,
   },
   charTabsRow: {
     flexDirection: 'row',
@@ -1458,23 +1794,23 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   charTabBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
-    backgroundColor: Colors.paper,
+    width: 39,
+    height: 39,
+    borderRadius: 12,
+    backgroundColor: '#F3FAF5',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#D2E6D7',
     alignItems: 'center',
     justifyContent: 'center',
   },
   charTabBtnActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: '#0A694D',
+    borderColor: '#0A694D',
   },
   charTabText: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#17382A',
   },
   charTabTextActive: {
     color: Colors.white,
@@ -1486,10 +1822,10 @@ const styles = StyleSheet.create({
   mizigeBox: {
     width: CANVAS_SIZE,
     height: CANVAS_SIZE,
-    backgroundColor: Colors.paper,
-    borderRadius: 16,
+    backgroundColor: '#F9FCFA',
+    borderRadius: 18,
     borderWidth: 2,
-    borderColor: '#D6CCBE',
+    borderColor: '#BFDACA',
     overflow: 'hidden',
   },
   watermarkCenter: {
@@ -1504,7 +1840,7 @@ const styles = StyleSheet.create({
   watermarkChar: {
     fontSize: 168,
     fontWeight: '700',
-    color: 'rgba(38, 53, 45, 0.13)',
+    color: 'rgba(16, 62, 44, 0.12)',
   },
   writeToolsRow: {
     marginTop: 8,
@@ -1514,32 +1850,67 @@ const styles = StyleSheet.create({
   },
   strokeCounterText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '800',
+    color: '#2F5543',
   },
   writeMiniBtns: {
     flexDirection: 'row',
     gap: 7,
   },
   miniToolBtn: {
-    backgroundColor: Colors.subCard,
-    borderRadius: 9,
+    backgroundColor: '#F2F9F4',
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 11,
+    borderColor: '#CFE4D4',
+    paddingHorizontal: 12,
     paddingVertical: 6,
   },
   miniToolText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.textPrimary,
+    color: '#1B3D2E',
+  },
+  writeEvalStrip: {
+    marginTop: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  writeEvalStripOk: {
+    backgroundColor: '#E7F6ED',
+    borderColor: '#B5DFC5',
+  },
+  writeEvalStripWarn: {
+    backgroundColor: '#FFF7E8',
+    borderColor: '#F3D299',
+  },
+  writeEvalScoreBadge: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(10, 105, 77, 0.18)',
+  },
+  writeEvalScoreText: {
+    fontSize: 13,
+    fontWeight: '900',
+  },
+  writeEvalText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    lineHeight: 18,
   },
   // Sentence Scramble
   sentencePromptBox: {
-    backgroundColor: Colors.paper,
-    borderRadius: 14,
+    backgroundColor: '#F4FAF6',
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#D4E8DA',
     padding: 13,
     marginBottom: 12,
   },
@@ -1553,36 +1924,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: '#E1F2E7',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   listenHintText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '800',
+    color: '#0A694D',
   },
   sentenceViPrompt: {
     fontSize: 16,
     fontWeight: '700',
-    color: Colors.textPrimary,
+    color: '#143326',
     lineHeight: 22,
   },
   answerSlotBox: {
     minHeight: 68,
-    backgroundColor: Colors.subCard,
-    borderRadius: 14,
+    backgroundColor: '#F7FBF8',
+    borderRadius: 15,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: Colors.border,
+    borderColor: '#C5DEC9',
     padding: 11,
     justifyContent: 'center',
     marginBottom: 12,
   },
   answerSlotOk: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: '#E5F5EC',
+    borderColor: '#0A694D',
     borderStyle: 'solid',
   },
   answerSlotErr: {
@@ -1592,7 +1963,7 @@ const styles = StyleSheet.create({
   },
   slotPlaceholder: {
     fontSize: 13,
-    color: Colors.textMuted,
+    color: '#6B8878',
     textAlign: 'center',
   },
   tilesWrap: {
@@ -1601,8 +1972,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pickedTile: {
-    backgroundColor: Colors.primary,
-    borderRadius: 11,
+    backgroundColor: '#0A694D',
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
@@ -1612,10 +1983,10 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   poolTile: {
-    backgroundColor: Colors.card,
-    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
     borderWidth: 1.2,
-    borderColor: Colors.border,
+    borderColor: '#CBE2D2',
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
@@ -1625,18 +1996,18 @@ const styles = StyleSheet.create({
   poolTileText: {
     fontSize: 18,
     fontWeight: '700',
-    color: Colors.textPrimary,
+    color: '#153628',
   },
   poolTileTextUsed: {
     color: Colors.textMuted,
   },
   feedbackStrip: {
     marginTop: 12,
-    borderRadius: 12,
+    borderRadius: 13,
     padding: 11,
   },
   feedbackStripOk: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: '#E5F5EC',
   },
   feedbackStripErr: {
     backgroundColor: Colors.dangerSoft,
@@ -1645,31 +2016,31 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
-  // Sticky Bottom Bar
+  // Floating Botanical Thumb-Zone Bottom Bar
   bottomBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: Colors.card,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    gap: 9,
+    paddingHorizontal: 15,
+    paddingTop: 6,
+    paddingBottom: 10,
+    backgroundColor: '#EAF5ED',
   },
   primaryBottomBtn: {
     flex: 1,
     height: 48,
-    borderRadius: 13,
-    backgroundColor: Colors.primary,
+    borderRadius: 24,
+    backgroundColor: '#0A694D',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+    ...cardShadow,
   },
   secondaryBottomState: {
-    backgroundColor: Colors.subCard,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#CDE2D3',
   },
   primaryBottomText: {
     fontSize: 15,
@@ -1678,20 +2049,20 @@ const styles = StyleSheet.create({
   },
   nextSecondaryBtn: {
     height: 48,
-    paddingHorizontal: 16,
-    borderRadius: 13,
-    backgroundColor: Colors.subCard,
+    paddingHorizontal: 18,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#CDE2D3',
     alignItems: 'center',
     justifyContent: 'center',
   },
   nextSecondaryText: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+    fontWeight: '800',
+    color: '#173A2B',
   },
   disabledBtn: {
-    opacity: 0.4,
+    opacity: 0.42,
   },
 });

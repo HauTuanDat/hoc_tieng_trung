@@ -10,19 +10,19 @@ import {
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import {
-  getRecordingPermissionsAsync,
-  setAudioModeAsync,
-} from 'expo-audio';
+import { setAudioModeAsync } from 'expo-audio';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, HskColors, SkillThemes } from './src/theme';
 import { DashboardResponse, TabKey, UserProfile, VocabWord } from './src/types';
 import {
+  changeUserPassword,
   checkServerHealth,
   fetchDashboard,
+  flushPendingOfflineSync,
   getLocalTodayString,
   initApiStorage,
   logoutSession,
+  updateUserProfile,
 } from './src/services/api';
 import {
   BookOpenIcon,
@@ -41,6 +41,7 @@ import { VocabScreen } from './src/screens/VocabScreen';
 import { PracticeScreen } from './src/screens/PracticeScreen';
 import { SpeakingScreen } from './src/screens/SpeakingScreen';
 import { ChatScreen } from './src/screens/ChatScreen';
+import { ArenaScreen } from './src/screens/ArenaScreen';
 
 const WEEK_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
@@ -72,6 +73,8 @@ export default function App() {
   const [vocabViewMode, setVocabViewMode] = useState<'roadmap' | 'study'>('roadmap');
   const [practiceSubMode, setPracticeSubMode] = useState<string>('hub');
   const [focusedWord, setFocusedWord] = useState<VocabWord | null>(null);
+  const [speakingReturnTab, setSpeakingReturnTab] =
+    useState<TabKey>('dashboard');
   const [chatReturnTab, setChatReturnTab] = useState<TabKey>('dashboard');
   const [chatInitialPrompt, setChatInitialPrompt] = useState<string | null>(
     null
@@ -80,34 +83,44 @@ export default function App() {
   // Profile screen state
   const [dashInfo, setDashInfo] = useState<DashboardResponse | null>(null);
   const [healthStatus, setHealthStatus] = useState('');
+  const [accountPanel, setAccountPanel] = useState<'none' | 'profile' | 'password'>('none');
+  const [editFullName, setEditFullName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [accountMsg, setAccountMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     (async () => {
       const state = await initApiStorage();
       if (state.user) {
         setUser(state.user);
+        if (!state.user.isOffline) {
+          void flushPendingOfflineSync();
+        }
       }
       setBooting(false);
     })();
   }, []);
 
   useEffect(() => {
-    if (!user || Platform.OS === 'web') return;
-    getRecordingPermissionsAsync()
-      .then((perm) => {
-        if (perm.granted) {
-          return setAudioModeAsync({
-            allowsRecording: true,
-            playsInSilentMode: true,
-            shouldRouteThroughEarpiece: false,
-          });
-        }
-      })
-      .catch(() => {});
-  }, [user]);
+    if (Platform.OS === 'web') return;
+    // Keep full-volume iOS loudspeaker playback (AVAudioSessionCategoryPlayback)
+    // everywhere outside SpeakingScreen; SpeakingScreen arms recording on mount.
+    if (tab !== 'speaking') {
+      setAudioModeAsync({
+        allowsRecording: false,
+        playsInSilentMode: true,
+      }).catch(() => {});
+    }
+  }, [user, tab]);
 
   useEffect(() => {
     if (user && tab === 'profile') {
+      setEditFullName(user.fullName || user.username || '');
+      setEditEmail(user.email || '');
       fetchDashboard(user).then(setDashInfo).catch(() => {});
     }
   }, [user, tab]);
@@ -164,6 +177,15 @@ export default function App() {
     setTab(nextTab);
   };
 
+  const openSpeaking = (word?: VocabWord | null, targetPage?: number) => {
+    if (tab !== 'speaking') {
+      setSpeakingReturnTab(tab);
+    }
+    if (targetPage && targetPage > 0) setCurrentPage(targetPage);
+    if (word !== undefined) setFocusedWord(word);
+    setTab('speaking');
+  };
+
   const openAiChat = (word?: VocabWord | null, autoPrompt?: string) => {
     if (tab !== 'chat') {
       setChatReturnTab(tab);
@@ -197,9 +219,6 @@ export default function App() {
         style={[
           styles.safeRoot,
           tab === 'dashboard' && { backgroundColor: '#E5F3E8' },
-          (tab === 'vocab' || tab === 'speaking' || tab === 'chat') && {
-            backgroundColor: '#EAF5ED',
-          },
         ]}
         edges={['top', 'left', 'right']}
       >
@@ -211,11 +230,9 @@ export default function App() {
               onSelectLevel={handleSelectLevel}
               onSyncActivePage={(activePage) => setCurrentPage(activePage)}
               onNavigateTab={handleNavigateTab}
-              onPracticeSpeakingWord={(word, activePage) => {
-                if (activePage) setCurrentPage(activePage);
-                setFocusedWord(word);
-                setTab('speaking');
-              }}
+              onPracticeSpeakingWord={(word, activePage) =>
+                openSpeaking(word, activePage)
+              }
               onOpenAiChat={(word) => openAiChat(word)}
             />
           )}
@@ -229,10 +246,7 @@ export default function App() {
               onChangeLevel={handleSelectLevel}
               onChangePage={handleChangePage}
               onBackHome={() => handleNavigateTab('dashboard')}
-              onPracticeSpeaking={(word) => {
-                setFocusedWord(word);
-                setTab('speaking');
-              }}
+              onPracticeSpeaking={(word) => openSpeaking(word)}
               onPracticeWriting={(word) => {
                 setFocusedWord(word);
                 setPracticeSubMode('writing');
@@ -255,12 +269,19 @@ export default function App() {
                 setVocabViewMode('study');
                 setTab('vocab');
               }}
-              onOpenSpeaking={(word) => {
-                if (word) setFocusedWord(word);
-                setTab('speaking');
-              }}
+              onOpenSpeaking={(word) => openSpeaking(word || null)}
+              onOpenArena={() => handleNavigateTab('arena')}
               onOpenAiChat={(word) => openAiChat(word)}
               onBackHome={() => handleNavigateTab('dashboard')}
+            />
+          )}
+
+          {tab === 'arena' && (
+            <ArenaScreen
+              user={user}
+              level={currentLevel}
+              page={currentPage}
+              onChangeLevel={handleSelectLevel}
             />
           )}
 
@@ -283,7 +304,7 @@ export default function App() {
               onChangeLevel={handleSelectLevel}
               onChangePage={handleChangePage}
               initialWord={focusedWord}
-              onBackHome={() => handleNavigateTab('dashboard')}
+              onBackHome={() => setTab(speakingReturnTab)}
             />
           )}
 
@@ -333,6 +354,250 @@ export default function App() {
                   <Text style={[styles.healthNote, { marginBottom: 10 }]}>
                     {healthStatus}
                   </Text>
+                ) : null}
+
+                {/* Quick Account Edit Pills: Edit Profile & Change Password */}
+                <View style={styles.accountActionsRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.84}
+                    style={[
+                      styles.accountActionPill,
+                      accountPanel === 'profile' &&
+                        styles.accountActionPillActive,
+                    ]}
+                    onPress={() => {
+                      setAccountMsg(null);
+                      setEditFullName(user.fullName || user.username || '');
+                      setEditEmail(user.email || '');
+                      setAccountPanel((p) =>
+                        p === 'profile' ? 'none' : 'profile'
+                      );
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.accountActionText,
+                        accountPanel === 'profile' &&
+                          styles.accountActionTextActive,
+                      ]}
+                    >
+                      ✎ Đổi họ tên / Email
+                    </Text>
+                  </TouchableOpacity>
+
+                  {!user.isOffline ? (
+                    <TouchableOpacity
+                      activeOpacity={0.84}
+                      style={[
+                        styles.accountActionPill,
+                        accountPanel === 'password' &&
+                          styles.accountActionPillActive,
+                      ]}
+                      onPress={() => {
+                        setAccountMsg(null);
+                        setOldPassword('');
+                        setNewPassword('');
+                        setConfirmPassword('');
+                        setAccountPanel((p) =>
+                          p === 'password' ? 'none' : 'password'
+                        );
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.accountActionText,
+                          accountPanel === 'password' &&
+                            styles.accountActionTextActive,
+                        ]}
+                      >
+                        🔒 Đổi mật khẩu
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+
+                {accountPanel === 'profile' ? (
+                  <View style={styles.accountEditBox}>
+                    <Text style={styles.accountFieldLabel}>Họ và tên</Text>
+                    <TextInput
+                      style={styles.accountInput}
+                      value={editFullName}
+                      onChangeText={setEditFullName}
+                      placeholder="Nhập họ và tên hiển thị"
+                      placeholderTextColor="#7A9787"
+                    />
+                    <Text style={styles.accountFieldLabel}>Email liên hệ</Text>
+                    <TextInput
+                      style={styles.accountInput}
+                      value={editEmail}
+                      onChangeText={setEditEmail}
+                      autoCapitalize="none"
+                      keyboardType="email-address"
+                      placeholder="Nhập địa chỉ email"
+                      placeholderTextColor="#7A9787"
+                    />
+
+                    {accountMsg ? (
+                      <Text
+                        style={[
+                          styles.accountFeedbackText,
+                          { color: accountMsg.ok ? '#0A694D' : Colors.danger },
+                        ]}
+                      >
+                        {accountMsg.text}
+                      </Text>
+                    ) : null}
+
+                    <TouchableOpacity
+                      activeOpacity={0.86}
+                      disabled={savingAccount}
+                      style={styles.accountSaveBtn}
+                      onPress={async () => {
+                        if (!editFullName.trim()) {
+                          setAccountMsg({
+                            ok: false,
+                            text: 'Vui lòng nhập họ và tên hiển thị.',
+                          });
+                          return;
+                        }
+                        setSavingAccount(true);
+                        setAccountMsg(null);
+                        try {
+                          const res = await updateUserProfile(
+                            user,
+                            editFullName.trim(),
+                            editEmail.trim()
+                          );
+                          if (res.user) {
+                            setUser(res.user);
+                          }
+                          setAccountMsg({ ok: true, text: res.message });
+                        } catch (err: any) {
+                          setAccountMsg({
+                            ok: false,
+                            text:
+                              err?.message ||
+                              'Chưa cập nhật được hồ sơ. Hãy thử lại sau.',
+                          });
+                        } finally {
+                          setSavingAccount(false);
+                        }
+                      }}
+                    >
+                      {savingAccount ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.accountSaveBtnText}>
+                          Lưu thông tin hồ sơ
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
+
+                {accountPanel === 'password' && !user.isOffline ? (
+                  <View style={styles.accountEditBox}>
+                    <Text style={styles.accountFieldLabel}>
+                      Mật khẩu hiện tại
+                    </Text>
+                    <TextInput
+                      style={styles.accountInput}
+                      value={oldPassword}
+                      onChangeText={setOldPassword}
+                      secureTextEntry
+                      placeholder="Nhập mật khẩu hiện tại"
+                      placeholderTextColor="#7A9787"
+                    />
+                    <Text style={styles.accountFieldLabel}>Mật khẩu mới</Text>
+                    <TextInput
+                      style={styles.accountInput}
+                      value={newPassword}
+                      onChangeText={setNewPassword}
+                      secureTextEntry
+                      placeholder="Tối thiểu 6 ký tự"
+                      placeholderTextColor="#7A9787"
+                    />
+                    <Text style={styles.accountFieldLabel}>
+                      Xác nhận mật khẩu mới
+                    </Text>
+                    <TextInput
+                      style={styles.accountInput}
+                      value={confirmPassword}
+                      onChangeText={setConfirmPassword}
+                      secureTextEntry
+                      placeholder="Nhập lại mật khẩu mới"
+                      placeholderTextColor="#7A9787"
+                    />
+
+                    {accountMsg ? (
+                      <Text
+                        style={[
+                          styles.accountFeedbackText,
+                          { color: accountMsg.ok ? '#0A694D' : Colors.danger },
+                        ]}
+                      >
+                        {accountMsg.text}
+                      </Text>
+                    ) : null}
+
+                    <TouchableOpacity
+                      activeOpacity={0.86}
+                      disabled={savingAccount}
+                      style={styles.accountSaveBtn}
+                      onPress={async () => {
+                        if (!oldPassword || !newPassword) {
+                          setAccountMsg({
+                            ok: false,
+                            text: 'Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.',
+                          });
+                          return;
+                        }
+                        if (newPassword.length < 6) {
+                          setAccountMsg({
+                            ok: false,
+                            text: 'Mật khẩu mới cần có ít nhất 6 ký tự.',
+                          });
+                          return;
+                        }
+                        if (newPassword !== confirmPassword) {
+                          setAccountMsg({
+                            ok: false,
+                            text: 'Mật khẩu xác nhận chưa trùng khớp.',
+                          });
+                          return;
+                        }
+                        setSavingAccount(true);
+                        setAccountMsg(null);
+                        try {
+                          const res = await changeUserPassword(
+                            oldPassword,
+                            newPassword
+                          );
+                          setOldPassword('');
+                          setNewPassword('');
+                          setConfirmPassword('');
+                          setAccountMsg({ ok: true, text: res.message });
+                        } catch (err: any) {
+                          setAccountMsg({
+                            ok: false,
+                            text:
+                              err?.message ||
+                              'Chưa đổi được mật khẩu. Hãy kiểm tra lại mật khẩu hiện tại.',
+                          });
+                        } finally {
+                          setSavingAccount(false);
+                        }
+                      }}
+                    >
+                      {savingAccount ? (
+                        <ActivityIndicator size="small" color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.accountSaveBtnText}>
+                          Cập nhật mật khẩu
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
                 ) : null}
 
                 <View style={styles.todaySummaryBar}>
@@ -608,8 +873,8 @@ export default function App() {
             />
             <NavTab
               label="Thử thách"
-              active={tab === 'speaking'}
-              onPress={() => handleNavigateTab('speaking')}
+              active={tab === 'arena'}
+              onPress={() => handleNavigateTab('arena')}
               renderIcon={(c) => <TrophyIcon size={21} color={c} />}
             />
             <NavTab
@@ -636,7 +901,7 @@ function NavTab({
   onPress: () => void;
   renderIcon: (color: string) => React.ReactNode;
 }) {
-  const color = active ? Colors.primaryDark : Colors.textMuted;
+  const color = active ? '#0A694D' : '#678273';
   return (
     <TouchableOpacity
       style={styles.navItem}
@@ -655,10 +920,10 @@ function NavTab({
 
 const cardShadow = Platform.select({
   ios: {
-    shadowColor: '#12382B',
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
+    shadowColor: '#0A4733',
+    shadowOpacity: 0.06,
+    shadowRadius: 13,
+    shadowOffset: { width: 0, height: 5 },
   },
   android: {
     elevation: 2,
@@ -669,28 +934,28 @@ const cardShadow = Platform.select({
 const styles = StyleSheet.create({
   bootCenter: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#EAF5ED',
     justifyContent: 'center',
     alignItems: 'center',
   },
   safeRoot: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#EAF5ED',
   },
   body: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: '#EAF5ED',
   },
   bottomBarSafe: {
-    backgroundColor: Colors.card,
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: '#D6E9DA',
   },
   bottomBar: {
     flexDirection: 'row',
     paddingTop: 6,
     paddingBottom: 5,
-    backgroundColor: Colors.card,
+    backgroundColor: '#FFFFFF',
   },
   navItem: {
     flex: 1,
@@ -705,53 +970,24 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   navPillActive: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: '#DFF2E5',
   },
   navLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: Colors.textMuted,
+    color: '#678273',
   },
   navLabelActive: {
-    color: Colors.primaryDark,
+    color: '#0A694D',
     fontWeight: '800',
   },
   profileScroll: {
     flex: 1,
   },
   profileContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 15,
     paddingTop: 10,
     paddingBottom: 28,
-  },
-  profileTopHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 14,
-  },
-  profileYuBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileYuChar: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Colors.white,
-  },
-  pageTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: Colors.textPrimary,
-  },
-  pageSub: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: Colors.textMuted,
   },
   hskProgRow: {
     flexDirection: 'row',
@@ -760,9 +996,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   hskProgBadge: {
-    width: 56,
+    width: 58,
     paddingVertical: 5,
-    borderRadius: 9,
+    borderRadius: 10,
     alignItems: 'center',
   },
   hskProgBadgeText: {
@@ -776,18 +1012,18 @@ const styles = StyleSheet.create({
   },
   hskProgTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+    fontWeight: '800',
+    color: '#153628',
   },
   hskProgCount: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '700',
+    color: '#4B6B5A',
   },
   hskProgTrack: {
     height: 6,
     borderRadius: 999,
-    backgroundColor: '#EDF1F6',
+    backgroundColor: '#E6F2EA',
     overflow: 'hidden',
   },
   hskProgFill: {
@@ -795,38 +1031,38 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   syncStatusChip: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: '#E1F3E7',
     borderWidth: 1,
-    borderColor: Colors.primaryBorder,
+    borderColor: '#BFE0C9',
     borderRadius: 999,
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 5,
   },
   syncStatusChipText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: Colors.primaryDark,
+    fontWeight: '800',
+    color: '#0A694D',
   },
   card: {
-    backgroundColor: Colors.card,
-    borderRadius: 20,
-    padding: 18,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 17,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#D6E9DA',
     ...cardShadow,
   },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    marginBottom: 14,
+    gap: 13,
+    marginBottom: 12,
   },
   avatar: {
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: Colors.primary,
+    backgroundColor: '#0A694D',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -838,25 +1074,95 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#133426',
   },
   profileSub: {
     fontSize: 13,
-    color: Colors.textSecondary,
+    color: '#4D6D5C',
     marginTop: 2,
   },
+  accountActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  accountActionPill: {
+    backgroundColor: '#F1F9F4',
+    borderWidth: 1,
+    borderColor: '#CCE2D3',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  accountActionPillActive: {
+    backgroundColor: '#0A694D',
+    borderColor: '#0A694D',
+  },
+  accountActionText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#184331',
+  },
+  accountActionTextActive: {
+    color: '#FFFFFF',
+  },
+  accountEditBox: {
+    backgroundColor: '#F4FAF6',
+    borderWidth: 1,
+    borderColor: '#D3E7D8',
+    borderRadius: 18,
+    padding: 13,
+    marginBottom: 14,
+  },
+  accountFieldLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#1B3F2F',
+    marginBottom: 5,
+  },
+  accountInput: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#CCE2D2',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 14,
+    color: '#133325',
+    marginBottom: 10,
+  },
+  accountFeedbackText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    marginBottom: 9,
+    lineHeight: 18,
+  },
+  accountSaveBtn: {
+    backgroundColor: '#0A694D',
+    borderRadius: 22,
+    minHeight: 43,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  accountSaveBtnText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
   todaySummaryBar: {
-    backgroundColor: Colors.primarySoft,
-    borderRadius: 11,
+    backgroundColor: '#E6F5EC',
+    borderRadius: 13,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    marginBottom: 14,
+    marginBottom: 13,
     alignItems: 'center',
   },
   todaySummaryText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.primaryDark,
+    fontWeight: '800',
+    color: '#0A694D',
   },
   twoStatsRow: {
     flexDirection: 'row',
@@ -865,12 +1171,12 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: Colors.subCard,
-    borderRadius: 14,
+    backgroundColor: '#F5FBF7',
+    borderRadius: 16,
     paddingVertical: 13,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Colors.borderSubtle,
+    borderColor: '#D5E8DA',
   },
   streakRowCenter: {
     flexDirection: 'row',
@@ -880,18 +1186,18 @@ const styles = StyleSheet.create({
   statBig: {
     fontSize: 25,
     fontWeight: '800',
-    color: Colors.forestDark,
+    color: '#0E4833',
   },
   statLabel: {
     fontSize: 12.5,
-    color: Colors.textSecondary,
-    fontWeight: '600',
+    color: '#4B6B5A',
+    fontWeight: '700',
     marginTop: 2,
   },
   weekTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textSecondary,
+    fontWeight: '800',
+    color: '#3D5F4E',
     marginBottom: 10,
   },
   weekRow: {
@@ -904,35 +1210,35 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textMuted,
+    fontWeight: '700',
+    color: '#6E897A',
   },
   dayLabelToday: {
-    color: Colors.primaryDark,
+    color: '#0A694D',
     fontWeight: '800',
   },
   dayCircle: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: Colors.subCard,
+    backgroundColor: '#F3FAF5',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#CFE3D4',
     alignItems: 'center',
     justifyContent: 'center',
   },
   dayCircleDone: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: '#0A694D',
+    borderColor: '#0A694D',
   },
   dayCircleToday: {
     borderWidth: 2,
-    borderColor: Colors.primary,
+    borderColor: '#0A694D',
   },
   dayTick: {
     fontSize: 14,
     fontWeight: '800',
-    color: Colors.textMuted,
+    color: '#6E897A',
   },
   dayTickDone: {
     color: Colors.white,
@@ -940,7 +1246,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.textPrimary,
+    color: '#133527',
     marginBottom: 10,
   },
   skillGrid: {
@@ -955,10 +1261,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.card,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 16,
+    borderColor: '#D6E9DA',
+    borderRadius: 18,
     paddingVertical: 13,
     paddingHorizontal: 12,
     ...cardShadow,
@@ -966,78 +1272,40 @@ const styles = StyleSheet.create({
   skillIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 11,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   skillCardNum: {
     fontSize: 18,
     fontWeight: '800',
-    color: Colors.forestDark,
+    color: '#123A2A',
   },
   skillCardLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '700',
+    color: '#4B6B5A',
     marginTop: 1,
   },
-  settingToggle: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    minHeight: 28,
-  },
-  settingToggleTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  settingToggleArrow: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.primaryDark,
-  },
-  serverInput: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.subCard,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    minHeight: 44,
-    paddingVertical: 10,
-    fontSize: 14.5,
-    color: Colors.textPrimary,
-  },
-  checkServerBtn: {
-    backgroundColor: Colors.primarySoft,
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  checkServerText: {
-    color: Colors.primaryDark,
-    fontWeight: '700',
-    fontSize: 13.5,
-  },
   healthNote: {
-    marginTop: 8,
+    marginTop: 4,
     fontSize: 12.5,
-    color: Colors.textSecondary,
+    fontWeight: '600',
+    color: '#345847',
   },
   logoutBtn: {
-    backgroundColor: Colors.card,
-    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.2,
     borderColor: Colors.dangerBorder,
     minHeight: 48,
     justifyContent: 'center',
-    borderRadius: 14,
+    borderRadius: 24,
     alignItems: 'center',
+    ...cardShadow,
   },
   logoutBtnText: {
     color: Colors.danger,
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 15,
   },
 });

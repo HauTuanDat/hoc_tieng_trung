@@ -39,6 +39,7 @@ import {
   MocNguBookSproutIcon,
   PracticeIcon,
   PuzzleIcon,
+  SearchIcon,
   SpeakerIcon,
   StarFilledIcon,
 } from '../components/Icons';
@@ -234,6 +235,14 @@ export function DashboardScreen({
             <View style={styles.topRightPills}>
               <TouchableOpacity
                 activeOpacity={0.84}
+                style={styles.searchTopBtn}
+                onPress={() => onNavigateTab('vocab', 'roadmap')}
+              >
+                <SearchIcon size={16} color="#0E5238" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.84}
                 style={styles.aiTopPill}
                 onPress={() =>
                   onOpenAiChat
@@ -327,7 +336,8 @@ export function DashboardScreen({
                       user,
                       focusWord.id,
                       selectedLevel,
-                      next
+                      next,
+                      focusWord.hanzi
                     );
                   }
                 }}
@@ -648,7 +658,16 @@ const styles = StyleSheet.create({
   topRightPills: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 6,
+  },
+  searchTopBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...softPillShadow,
   },
   aiTopPill: {
     flexDirection: 'row',

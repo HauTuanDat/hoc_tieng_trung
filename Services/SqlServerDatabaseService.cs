@@ -66,8 +66,29 @@ public class SqlServerDatabaseService : IDatabaseService
         LoadInitialConnection();
     }
 
-    private static string BuildLocalConnectionString(string dataSource) =>
-        $"Server={dataSource};Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    private static string BuildLocalConnectionString(string dataSource)
+    {
+        if (dataSource.StartsWith(@".\", StringComparison.Ordinal))
+        {
+            string instance = dataSource[2..];
+            foreach (string pipeDs in new[] { $@"np:\\.\pipe\SQLLocal\{instance}", $@"np:\\.\pipe\MSSQL${instance}\sql\query" })
+            {
+                try
+                {
+                    using var probe = new SqlConnection(
+                        $"Server={pipeDs};Database=master;Trusted_Connection=True;TrustServerCertificate=True;Connect Timeout=1;");
+                    probe.Open();
+                    dataSource = pipeDs;
+                    break;
+                }
+                catch
+                {
+                    // Try next candidate
+                }
+            }
+        }
+        return $"Server={dataSource};Database=QuizDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    }
 
     private static IReadOnlyList<string> DetectLocalDataSources()
     {

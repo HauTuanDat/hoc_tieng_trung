@@ -2,6 +2,7 @@ export type TabKey =
   | 'dashboard'
   | 'vocab'
   | 'practice'
+  | 'arena'
   | 'speaking'
   | 'profile'
   | 'chat';
@@ -18,6 +19,36 @@ export interface AiChatResponse {
   reply?: string;
   message?: string;
   timeFormatted?: string;
+}
+
+export interface ArenaStandingItem {
+  rank: number;
+  name: string;
+  points: number;
+  attempts: number;
+  accuracy: string;
+  isMe: boolean;
+}
+
+export interface ArenaStandingsResponse {
+  period: string;
+  me: {
+    rankText: string;
+    points: number;
+    matchesPlayed: number;
+    accuracyText: string;
+  };
+  entries: ArenaStandingItem[];
+}
+
+export interface ArenaSaveResultPayload {
+  matchId: string;
+  level: string;
+  mode: string;
+  totalQuestions: number;
+  correctCount: number;
+  durationSeconds: number;
+  isPractice: boolean;
 }
 
 export interface UserProfile {
@@ -53,6 +84,12 @@ export interface VocabWord {
   orderNumber?: number;
   practiceCount?: number;
   lastPracticed?: string | null;
+}
+
+export interface VocabSearchItem extends VocabWord {
+  levelNum: number;
+  lessonPage: number;
+  lessonTitle: string;
 }
 
 export interface LessonCatalogItem {

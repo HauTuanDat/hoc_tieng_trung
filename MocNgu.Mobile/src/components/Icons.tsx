@@ -479,6 +479,83 @@ export function SendPlaneIcon({
   );
 }
 
+export function SwordsIcon({
+  size = 20,
+  color = '#0E5C3E',
+  strokeWidth = 2,
+}: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function CrownGoldIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M12 3.5l3.3 5.8 6.2-3-1.8 10.5a2 2 0 0 1-2 1.7H6.3a2 2 0 0 1-2-1.7L2.5 6.3l6.2 3L12 3.5ZM5 21h14"
+        fill="#FACC15"
+        stroke="#B45309"
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function ShieldRankIcon({
+  size = 20,
+  color = '#D97706',
+}: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1v7Z"
+        fill="#FDE68A"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function SearchIcon({
+  size = 18,
+  color = '#157A50',
+  strokeWidth = 2.1,
+}: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle
+        cx="11"
+        cy="11"
+        r="7"
+        stroke={color}
+        strokeWidth={strokeWidth}
+      />
+      <Line
+        x1="16.2"
+        y1="16.2"
+        x2="21"
+        y2="21"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 /**
  * Delicate Bamboo Leaf Watermark inside the left/right edges of the Home Flashcard
  */

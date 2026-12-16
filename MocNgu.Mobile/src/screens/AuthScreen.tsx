@@ -12,7 +12,10 @@ import {
 } from 'react-native';
 import { Colors } from '../theme';
 import { UserProfile } from '../types';
-import { BrandLeafIcon } from '../components/Icons';
+import {
+  BambooCardWatermark,
+  MocNguBookSproutIcon,
+} from '../components/Icons';
 import {
   loginAccount,
   registerAccount,
@@ -73,18 +76,28 @@ export function AuthScreen({ onAuthenticated }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.brandHeader}>
-          <View style={styles.logoMark}>
-            <Text style={styles.logoChar}>语</Text>
+          <View style={styles.logoMedallion}>
+            <MocNguBookSproutIcon size={40} />
           </View>
           <Text style={styles.brandTitle}>Mộc Ngữ</Text>
-          <View style={styles.scrollTagBanner}>
-            <Text style={styles.brandSubtitle}>Tiếng Trung HSK 1 – 6</Text>
+          <View style={styles.botanicalTagPill}>
+            <Text style={styles.brandSubtitle}>
+              Học Tiếng Trung HSK 1 – 6
+            </Text>
           </View>
         </View>
 
-        <View style={styles.paperCard}>
+        <View style={styles.botanicalCard}>
+          <View pointerEvents="none" style={styles.watermarkLeft}>
+            <BambooCardWatermark side="left" />
+          </View>
+          <View pointerEvents="none" style={styles.watermarkRight}>
+            <BambooCardWatermark side="right" />
+          </View>
+
           <View style={styles.segmentedTabs}>
             <TouchableOpacity
+              activeOpacity={0.85}
               style={[styles.tabBtn, !isRegister && styles.tabBtnActive]}
               onPress={() => {
                 setIsRegister(false);
@@ -98,6 +111,7 @@ export function AuthScreen({ onAuthenticated }: Props) {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              activeOpacity={0.85}
               style={[styles.tabBtn, isRegister && styles.tabBtnActive]}
               onPress={() => {
                 setIsRegister(true);
@@ -117,8 +131,8 @@ export function AuthScreen({ onAuthenticated }: Props) {
               <Text style={styles.label}>Họ và tên</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ví dụ: Minh Đạt"
-                placeholderTextColor={Colors.textMuted}
+                placeholder="Ví dụ: Hầu Tuấn Đạt"
+                placeholderTextColor="#7A9787"
                 value={fullName}
                 onChangeText={setFullName}
               />
@@ -129,7 +143,7 @@ export function AuthScreen({ onAuthenticated }: Props) {
           <TextInput
             style={styles.input}
             placeholder="Nhập email hoặc tên đăng nhập"
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor="#7A9787"
             autoCapitalize="none"
             keyboardType="email-address"
             value={username}
@@ -140,7 +154,7 @@ export function AuthScreen({ onAuthenticated }: Props) {
           <TextInput
             style={styles.input}
             placeholder={isRegister ? 'Tối thiểu 6 ký tự' : 'Nhập mật khẩu'}
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor="#7A9787"
             secureTextEntry
             value={password}
             onChangeText={setPassword}
@@ -162,7 +176,7 @@ export function AuthScreen({ onAuthenticated }: Props) {
               <ActivityIndicator color={Colors.white} />
             ) : (
               <Text style={styles.primaryBtnText}>
-                {isRegister ? 'Đăng ký' : 'Đăng nhập'}
+                {isRegister ? 'Tạo tài khoản →' : 'Đăng nhập →'}
               </Text>
             )}
           </TouchableOpacity>
@@ -182,13 +196,13 @@ export function AuthScreen({ onAuthenticated }: Props) {
 
 const cardShadow = Platform.select({
   ios: {
-    shadowColor: '#12382B',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#0A4733',
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
   android: {
-    elevation: 2,
+    elevation: 3,
   },
   default: {},
 });
@@ -196,114 +210,124 @@ const cardShadow = Platform.select({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.loginMintBg,
+    backgroundColor: '#EAF5ED',
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: 18,
-    paddingVertical: 20,
+    paddingVertical: 22,
   },
   brandHeader: {
     alignItems: 'center',
     marginBottom: 18,
   },
-  logoMark: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: Colors.primary,
+  logoMedallion: {
+    width: 68,
+    height: 68,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#CBE3D2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
-  },
-  logoChar: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: Colors.white,
+    ...cardShadow,
   },
   brandTitle: {
-    fontSize: 27,
-    fontWeight: '800',
-    color: Colors.primary,
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#0D4F38',
     letterSpacing: 0.2,
   },
-  scrollTagBanner: {
+  botanicalTagPill: {
     marginTop: 6,
-    backgroundColor: Colors.goldCream,
+    backgroundColor: '#DDF0E3',
     borderWidth: 1,
-    borderColor: Colors.amberBorder,
+    borderColor: '#BBDAC5',
     borderRadius: 999,
-    paddingHorizontal: 14,
+    paddingHorizontal: 15,
     paddingVertical: 5,
   },
   brandSubtitle: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: Colors.amberInk,
+    fontWeight: '800',
+    color: '#0A694D',
     textAlign: 'center',
   },
-  paperCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 22,
+  botanicalCard: {
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 26,
     padding: 20,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#D6E9DA',
     ...cardShadow,
+  },
+  watermarkLeft: {
+    position: 'absolute',
+    left: -6,
+    bottom: 8,
+    opacity: 0.55,
+  },
+  watermarkRight: {
+    position: 'absolute',
+    right: -8,
+    top: 26,
+    opacity: 0.55,
   },
   segmentedTabs: {
     flexDirection: 'row',
-    backgroundColor: Colors.subCard,
-    borderRadius: 12,
+    backgroundColor: '#EEF7F1',
+    borderRadius: 999,
     padding: 4,
-    marginBottom: 16,
+    marginBottom: 18,
     borderWidth: 1,
-    borderColor: Colors.borderSubtle,
+    borderColor: '#D4E8DA',
   },
   tabBtn: {
     flex: 1,
     minHeight: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 9,
+    borderRadius: 999,
   },
   tabBtnActive: {
-    backgroundColor: Colors.card,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: '#0A694D',
   },
   tabText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: Colors.textSecondary,
+    fontWeight: '700',
+    color: '#4B6B5A',
   },
   tabTextActive: {
-    color: Colors.forestDark,
+    color: '#FFFFFF',
     fontWeight: '800',
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
+    fontWeight: '800',
+    color: '#173A2B',
     marginBottom: 6,
   },
   input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.subCard,
-    borderRadius: 12,
+    borderWidth: 1.2,
+    borderColor: '#CFE4D5',
+    backgroundColor: '#F5FBF7',
+    borderRadius: 15,
     paddingHorizontal: 14,
-    minHeight: 46,
+    minHeight: 47,
     paddingVertical: 11,
     fontSize: 15,
-    color: Colors.textPrimary,
+    color: '#133225',
     marginBottom: 14,
   },
   errorBanner: {
     backgroundColor: Colors.dangerSoft,
     borderWidth: 1,
     borderColor: Colors.dangerBorder,
-    borderRadius: 11,
+    borderRadius: 13,
     padding: 11,
     marginBottom: 12,
   },
@@ -311,15 +335,16 @@ const styles = StyleSheet.create({
     color: Colors.danger,
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   primaryBtn: {
-    backgroundColor: Colors.primary,
-    borderRadius: 13,
-    minHeight: 48,
+    backgroundColor: '#0A694D',
+    borderRadius: 24,
+    minHeight: 49,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 2,
+    marginTop: 4,
+    ...cardShadow,
   },
   primaryBtnText: {
     color: Colors.white,
@@ -327,59 +352,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   secondaryBtn: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: '#EFF8F2',
     borderWidth: 1,
-    borderColor: Colors.primaryBorder,
-    borderRadius: 13,
+    borderColor: '#C5DFCE',
+    borderRadius: 24,
     minHeight: 45,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
   },
   secondaryBtnText: {
-    color: Colors.primaryDark,
+    color: '#0D5C43',
     fontSize: 13.5,
-    fontWeight: '700',
-  },
-  configLink: {
-    marginTop: 15,
-    paddingVertical: 4,
-    alignItems: 'center',
-  },
-  configLinkText: {
-    fontSize: 12.5,
-    color: Colors.textSecondary,
-    fontWeight: '700',
-  },
-  serverPanel: {
-    marginTop: 10,
-    padding: 12,
-    backgroundColor: Colors.subCard,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.borderSubtle,
-  },
-  serverHint: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginBottom: 8,
-  },
-  testBtn: {
-    backgroundColor: Colors.forestDark,
-    minHeight: 40,
-    justifyContent: 'center',
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  testBtnText: {
-    color: Colors.white,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  serverStatus: {
-    marginTop: 8,
-    fontSize: 12.5,
-    color: Colors.textPrimary,
-    fontWeight: '600',
+    fontWeight: '800',
   },
 });

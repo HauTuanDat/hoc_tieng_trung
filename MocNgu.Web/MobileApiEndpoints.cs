@@ -109,19 +109,27 @@ public static class MobileApiEndpoints
             if (!TryAuthenticate(http, dataProtection, out var tokenUser))
                 return Results.Unauthorized();
 
-            var dbUser = await store.GetUserByIdAsync(tokenUser.Id, ct);
-            var activity = await store.GetActivityAsync(tokenUser.Id, ct);
+            var dbUserTask = store.GetUserByIdAsync(tokenUser.Id, ct);
+            var activityTask = store.GetActivityAsync(tokenUser.Id, ct);
+            var levelTasks = Enumerable.Range(1, 6)
+                .Select(lv => store.GetLessonAsync(tokenUser.Id, lv, 1, ct))
+                .ToArray();
+
+            await Task.WhenAll(dbUserTask, activityTask, Task.WhenAll(levelTasks));
+            var dbUser = await dbUserTask;
+            var activity = await activityTask;
+            var firstPages = await Task.WhenAll(levelTasks);
+
             var levels = new List<object>(6);
             int totalLearnedAcrossLevels = 0;
 
-            for (int lv = 1; lv <= 6; lv++)
+            foreach (var firstPage in firstPages)
             {
-                var firstPage = await store.GetLessonAsync(tokenUser.Id, lv, 1, ct);
                 totalLearnedAcrossLevels += firstPage.LearnedInLevel;
                 levels.Add(new
                 {
-                    level = lv,
-                    title = $"HSK {lv}",
+                    level = firstPage.Level,
+                    title = $"HSK {firstPage.Level}",
                     totalWords = firstPage.Total,
                     totalPages = firstPage.LastPage,
                     learnedWords = firstPage.LearnedInLevel,
@@ -231,6 +239,95 @@ public static class MobileApiEndpoints
             });
         });
 
+        group.MapGet("/vocab/search", async (
+            string? q,
+            int? level,
+            bool? onlyLearned,
+            int? limit,
+            HttpContext http,
+            IStudyStore store,
+            IDataProtectionProvider dataProtection,
+            CancellationToken ct) =>
+        {
+            if (!TryAuthenticate(http, dataProtection, out var user))
+                return Results.Unauthorized();
+
+            var hits = await store.SearchVocabularyAsync(
+                user.Id,
+                q,
+                level is >= 1 and <= 6 ? level : null,
+                onlyLearned == true,
+                limit ?? 40,
+                ct);
+
+            return Results.Ok(new
+            {
+                total = hits.Count,
+                items = hits.Select(h => new
+                {
+                    id = h.Word.Id,
+                    hanzi = h.Word.Hanzi,
+                    pinyin = h.Word.Pinyin,
+                    meaning = h.Word.Meaning,
+                    example = h.Word.Example,
+                    examplePinyin = h.Word.ExamplePinyin,
+                    translation = h.Word.Translation,
+                    learned = h.Word.Learned,
+                    level = h.Word.Level,
+                    levelNum = h.LevelNum,
+                    lessonPage = h.LessonPage,
+                    lessonTitle = h.LessonTitle
+                })
+            });
+        });
+
+        group.MapPost("/profile/update", async (
+            MobileProfileUpdateRequest input,
+            HttpContext http,
+            IStudyStore store,
+            IDataProtectionProvider dataProtection,
+            CancellationToken ct) =>
+        {
+            if (!TryAuthenticate(http, dataProtection, out var user))
+                return Results.Unauthorized();
+
+            var (ok, msg, updated) = await store.UpdateProfileAsync(
+                user.Id,
+                input.FullName ?? "",
+                input.Email,
+                ct);
+            if (!ok || updated is null)
+                return Results.BadRequest(new { message = msg });
+
+            var stats = await store.SyncAndGetUserStatsAsync(updated.Id, null, ct);
+            return Results.Ok(new
+            {
+                message = msg,
+                user = ToUserDto(updated, stats)
+            });
+        });
+
+        group.MapPost("/profile/password", async (
+            MobileChangePasswordRequest input,
+            HttpContext http,
+            IStudyStore store,
+            IDataProtectionProvider dataProtection,
+            CancellationToken ct) =>
+        {
+            if (!TryAuthenticate(http, dataProtection, out var user))
+                return Results.Unauthorized();
+
+            var (ok, msg) = await store.ChangePasswordAsync(
+                user.Id,
+                input.OldPassword ?? "",
+                input.NewPassword ?? "",
+                ct);
+            if (!ok)
+                return Results.BadRequest(new { message = msg });
+
+            return Results.Ok(new { message = msg });
+        });
+
         group.MapPost("/progress", async (
             MobileProgressRequest input,
             HttpContext http,
@@ -240,10 +337,10 @@ public static class MobileApiEndpoints
         {
             if (!TryAuthenticate(http, dataProtection, out var user))
                 return Results.Unauthorized();
-            if (input.Level is < 1 or > 6 || input.WordId <= 0)
+            if (input.Level is < 1 or > 6 || (input.WordId <= 0 && string.IsNullOrWhiteSpace(input.Hanzi)))
                 return Results.BadRequest(new { message = "Dữ liệu từ vựng không hợp lệ." });
 
-            await store.SaveProgressAsync(user.Id, input.WordId, input.Level, input.Learned, ct);
+            await store.SaveProgressAsync(user.Id, input.WordId, input.Level, input.Learned, ct, input.Hanzi);
             return Results.Ok(new { saved = true, input.WordId, input.Level, input.Learned });
         });
 
@@ -320,6 +417,80 @@ public static class MobileApiEndpoints
                     message = ex.Message
                 });
             }
+        });
+
+        group.MapGet("/arena/standings", async (
+            string? period,
+            HttpContext http,
+            IStudyStore store,
+            IDataProtectionProvider dataProtection,
+            CancellationToken ct) =>
+        {
+            if (!TryAuthenticate(http, dataProtection, out var user))
+                return Results.Unauthorized();
+
+            string cleanPeriod = string.IsNullOrWhiteSpace(period) ? "week" : period.Trim();
+            var rows = await store.GetArenaStandingsAsync(user.Id, cleanPeriod, ct);
+            var me = rows.FirstOrDefault(r => r.IsMe);
+
+            return Results.Ok(new
+            {
+                period = cleanPeriod,
+                me = new
+                {
+                    rankText = me is not null ? $"#{me.Rank}" : "—",
+                    points = me?.Points ?? 0,
+                    matchesPlayed = me?.Attempts ?? 0,
+                    accuracyText = me?.Accuracy ?? "—"
+                },
+                entries = rows.Select(r => new
+                {
+                    rank = r.Rank,
+                    name = r.Name,
+                    points = r.Points,
+                    attempts = r.Attempts,
+                    accuracy = r.Accuracy,
+                    isMe = r.IsMe
+                })
+            });
+        });
+
+        group.MapPost("/arena/result", async (
+            MobileArenaResultRequest input,
+            HttpContext http,
+            IStudyStore store,
+            IDataProtectionProvider dataProtection,
+            CancellationToken ct) =>
+        {
+            if (!TryAuthenticate(http, dataProtection, out var user))
+                return Results.Unauthorized();
+
+            if (input.TotalQuestions <= 0 || input.TotalQuestions > 100)
+                return Results.BadRequest(new { message = "Số câu hỏi trận đấu không hợp lệ." });
+
+            Guid? matchGuid = Guid.TryParse(input.MatchId, out var parsed) ? parsed : Guid.NewGuid();
+            if (!input.IsPractice)
+            {
+                await store.SaveArenaMatchAsync(
+                    user.Id,
+                    matchGuid,
+                    input.Mode ?? "HanziToMeaning",
+                    input.TotalQuestions,
+                    Math.Clamp(input.CorrectCount, 0, input.TotalQuestions),
+                    Math.Max(1, input.DurationSeconds),
+                    ct);
+            }
+
+            var standings = await store.GetArenaStandingsAsync(user.Id, "week", ct);
+            var me = standings.FirstOrDefault(r => r.IsMe);
+            return Results.Ok(new
+            {
+                saved = !input.IsPractice,
+                points = me?.Points ?? 0,
+                rankText = me is not null ? $"#{me.Rank}" : "—",
+                matchesPlayed = me?.Attempts ?? 0,
+                accuracyText = me?.Accuracy ?? "—"
+            });
         });
 
         group.MapPost("/pronunciation/assess", async (
@@ -952,7 +1123,17 @@ public static class MobileApiEndpoints
 
 public sealed record MobileAuthRequest(string? Username, string? Password);
 public sealed record MobileRegisterRequest(string? Username, string? Email, string? FullName, string? Password);
-public sealed record MobileProgressRequest(int WordId, int Level, bool Learned);
+public sealed record MobileProgressRequest(int WordId, int Level, bool Learned, string? Hanzi = null);
 public sealed record MobileActivityRequest(string? Skill, int? Correct, int? Total, string? ItemKey);
 public sealed record MobileChatTurnDto(string? Sender, string? Content);
 public sealed record MobileChatRequest(string? Prompt, List<MobileChatTurnDto>? History);
+public sealed record MobileArenaResultRequest(
+    string? MatchId,
+    string? Level,
+    string? Mode,
+    int TotalQuestions,
+    int CorrectCount,
+    int DurationSeconds,
+    bool IsPractice);
+public sealed record MobileProfileUpdateRequest(string? FullName, string? Email);
+public sealed record MobileChangePasswordRequest(string? OldPassword, string? NewPassword);

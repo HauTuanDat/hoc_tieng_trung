@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Data;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -58,6 +60,23 @@ public sealed record DesktopUserStats(
     int TodayWords,
     int TodayExercises,
     int StreakDays);
+
+public sealed record ArenaStandingEntry(
+    int Rank,
+    string Name,
+    long Points,
+    int Attempts,
+    long Total,
+    bool IsMe)
+{
+    public string Accuracy => Total > 0 ? $"{100.0 * Points / Total:0.#}%" : "—";
+}
+
+public sealed record VocabSearchHit(
+    Word Word,
+    int LevelNum,
+    int LessonPage,
+    string LessonTitle);
 
 public sealed record Lesson(
     int Level,
@@ -233,15 +252,23 @@ public interface IStudyStore
     Task UpgradePasswordAndTouchLoginAsync(int userId, string? upgradedHash, CancellationToken token);
     Task<Lesson> GetLessonAsync(int userId, int level, int page, CancellationToken token);
     Task<IReadOnlyList<LessonCatalogEntry>> GetLessonCatalogAsync(int userId, int level, CancellationToken token);
-    Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token);
+    Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token, string? hanzi = null);
     Task RecordSkillActivityAsync(int userId, string skill, int? correct, int? total,
         string? itemKey, string? speakingLevel, string? speakingHanzi, string? speakingPinyin, CancellationToken token);
     Task<StudyActivity> GetActivityAsync(int userId, CancellationToken token);
     Task<DesktopUserStats> SyncAndGetUserStatsAsync(int userId, int? totalLearnedWords, CancellationToken token);
+    Task<IReadOnlyList<ArenaStandingEntry>> GetArenaStandingsAsync(int userId, string period, CancellationToken token);
+    Task SaveArenaMatchAsync(int userId, Guid? matchId, string mode, int totalQuestions, int correctCount, int durationSeconds, CancellationToken token);
+    Task<IReadOnlyList<VocabSearchHit>> SearchVocabularyAsync(int userId, string? query, int? levelFilter, bool onlyLearned, int limit, CancellationToken token);
+    Task<(bool Ok, string Message, UnifiedUser? User)> UpdateProfileAsync(int userId, string fullName, string? email, CancellationToken token);
+    Task<(bool Ok, string Message)> ChangePasswordAsync(int userId, string oldPassword, string newPassword, CancellationToken token);
 }
 
 public sealed class StudyStore(IConfiguration configuration) : IStudyStore
 {
+    private static readonly ConcurrentDictionary<int, DesktopLevelTemplate> SharedTemplateCache = new();
+    private static readonly SemaphoreSlim TemplateBuildLock = new(1, 1);
+    private static readonly TimeSpan TemplateCacheTtl = TimeSpan.FromMinutes(15);
     private sealed record RawVocabRow(
         int Id,
         string DbLevel,
@@ -256,8 +283,88 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
         int PracticeCount,
         DateTime? LastPracticed);
 
-    private SqlConnection CreateConnection() => new(configuration.GetConnectionString("QuizDb")
-        ?? throw new InvalidOperationException("Thiếu cấu hình ConnectionStrings:QuizDb."));
+    private static string? s_resolvedConnString;
+    private static readonly object ConnResolveLock = new();
+
+    private SqlConnection CreateConnection()
+    {
+        if (s_resolvedConnString is null)
+        {
+            lock (ConnResolveLock)
+            {
+                if (s_resolvedConnString is null)
+                {
+                    string raw = configuration.GetConnectionString("QuizDb")
+                        ?? throw new InvalidOperationException("Thiếu cấu hình ConnectionStrings:QuizDb.");
+                    s_resolvedConnString = OptimizeLocalNamedInstancePipe(raw);
+                }
+            }
+        }
+        return new SqlConnection(s_resolvedConnString);
+    }
+
+    private static string OptimizeLocalNamedInstancePipe(string rawConnectionString)
+    {
+        if (!OperatingSystem.IsWindows()) return rawConnectionString;
+        try
+        {
+            var builder = new SqlConnectionStringBuilder(rawConnectionString);
+            string ds = (builder.DataSource ?? "").Trim();
+            if (ds.StartsWith("np:", StringComparison.OrdinalIgnoreCase) ||
+                ds.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase) ||
+                ds.Contains(','))
+            {
+                return rawConnectionString;
+            }
+
+            int slash = ds.IndexOf('\\');
+            if (slash <= 0) return rawConnectionString;
+
+            string host = ds[..slash].Trim();
+            string instance = ds[(slash + 1)..].Trim();
+            if (instance.Length == 0) return rawConnectionString;
+
+            bool isLocal = host is "." or "(local)" ||
+                           host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+                           host.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase);
+            if (!isLocal) return rawConnectionString;
+
+            string[] fastPipeCandidates =
+            [
+                $@"np:\\.\pipe\SQLLocal\{instance}",
+                $@"np:\\.\pipe\MSSQL${instance}\sql\query"
+            ];
+
+            foreach (string pipeDs in fastPipeCandidates)
+            {
+                try
+                {
+                    var probeBuilder = new SqlConnectionStringBuilder(rawConnectionString)
+                    {
+                        DataSource = pipeDs,
+                        ConnectTimeout = 1
+                    };
+                    using var probe = new SqlConnection(probeBuilder.ConnectionString);
+                    probe.Open();
+
+                    var finalBuilder = new SqlConnectionStringBuilder(rawConnectionString)
+                    {
+                        DataSource = pipeDs
+                    };
+                    return finalBuilder.ConnectionString;
+                }
+                catch
+                {
+                    // Try next candidate
+                }
+            }
+        }
+        catch
+        {
+            // Keep original connection string
+        }
+        return rawConnectionString;
+    }
 
     public async Task<UnifiedUser?> FindAccountAsync(string usernameOrEmail, CancellationToken token)
     {
@@ -474,6 +581,150 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
         string legacyLevel = $"HSK {level}";
         string hsk30Level = $"HSK 3.0 - {level}";
 
+        // Check whether this user has any custom user-owned vocabulary rows in this level
+        bool hasCustomWords;
+        using (var customCheckCmd = new SqlCommand("""
+            SELECT TOP (1) 1
+            FROM dbo.ChineseVocabularies
+            WHERE OwnerUserId = @UserId AND Level IN (@LegacyLevel, @Hsk30Level);
+            """, connection))
+        {
+            customCheckCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            customCheckCmd.Parameters.Add("@LegacyLevel", SqlDbType.NVarChar, 20).Value = legacyLevel;
+            customCheckCmd.Parameters.Add("@Hsk30Level", SqlDbType.NVarChar, 20).Value = hsk30Level;
+            hasCustomWords = await customCheckCmd.ExecuteScalarAsync(token) is not null;
+        }
+
+        if (!hasCustomWords)
+        {
+            var template = await GetOrBuildSharedTemplateAsync(connection, level, legacyLevel, hsk30Level, token);
+
+            // Fast indexed lookup of ONLY this user's practiced/mastered words in this level (< 2ms!)
+            var progressByVocabId = new Dictionary<int, (bool IsMastered, int PracticeCount, DateTime? LastPracticed)>();
+            using (var progCmd = new SqlCommand("""
+                SELECT p.VocabId, p.IsMastered, p.PracticeCount, p.LastPracticed
+                FROM dbo.UserWordProgress p
+                JOIN dbo.ChineseVocabularies v ON v.Id = p.VocabId
+                WHERE p.UserId = @UserId
+                  AND v.Level IN (@LegacyLevel, @Hsk30Level);
+                """, connection))
+            {
+                progCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                progCmd.Parameters.Add("@LegacyLevel", SqlDbType.NVarChar, 20).Value = legacyLevel;
+                progCmd.Parameters.Add("@Hsk30Level", SqlDbType.NVarChar, 20).Value = hsk30Level;
+
+                await using var progReader = await progCmd.ExecuteReaderAsync(token);
+                while (await progReader.ReadAsync(token))
+                {
+                    progressByVocabId[progReader.GetInt32(0)] = (
+                        progReader.GetBoolean(1),
+                        progReader.GetInt32(2),
+                        progReader.IsDBNull(3) ? null : progReader.GetDateTime(3));
+                }
+            }
+
+            if (progressByVocabId.Count == 0)
+            {
+                return (template.BaseWords.ToList(), template.BaseLessons);
+            }
+
+            Word OverlayProgress(Word w)
+            {
+                if (!template.SiblingIdsByPrimaryId.TryGetValue(w.Id, out var siblings))
+                    siblings = [w.Id];
+
+                bool learned = false;
+                int maxPractice = 0;
+                DateTime? latest = null;
+                foreach (int sid in siblings)
+                {
+                    if (progressByVocabId.TryGetValue(sid, out var st))
+                    {
+                        if (st.IsMastered || st.PracticeCount > 0) learned = true;
+                        if (st.PracticeCount > maxPractice) maxPractice = st.PracticeCount;
+                        if (st.LastPracticed.HasValue && (!latest.HasValue || st.LastPracticed > latest))
+                            latest = st.LastPracticed;
+                    }
+                }
+
+                return (learned || maxPractice > 0 || latest.HasValue)
+                    ? w with { Learned = learned, PracticeCount = maxPractice, LastPracticed = latest }
+                    : w;
+            }
+
+            var overlaidLessons = template.BaseLessons
+                .Select(l => new DesktopBuiltLesson(l.Title, l.Words.Select(OverlayProgress).ToArray()))
+                .ToArray();
+            var overlaidWords = overlaidLessons.SelectMany(l => l.Words).ToList();
+            return (overlaidWords, overlaidLessons);
+        }
+
+        return await LoadDesktopLevelUncachedAsync(connection, userId, level, legacyLevel, hsk30Level, token);
+    }
+
+    private static async Task<DesktopLevelTemplate> GetOrBuildSharedTemplateAsync(
+        SqlConnection connection, int level, string legacyLevel, string hsk30Level, CancellationToken token)
+    {
+        if (SharedTemplateCache.TryGetValue(level, out var cached) &&
+            DateTime.UtcNow - cached.CachedAtUtc < TemplateCacheTtl)
+        {
+            return cached;
+        }
+
+        await TemplateBuildLock.WaitAsync(token);
+        try
+        {
+            if (SharedTemplateCache.TryGetValue(level, out cached) &&
+                DateTime.UtcNow - cached.CachedAtUtc < TemplateCacheTtl)
+            {
+                return cached;
+            }
+
+            using var cmd = new SqlCommand("""
+                SELECT v.Id, v.Level, v.OrderNumber, v.Word, v.Pinyin, v.Meaning,
+                       v.ExampleHanzi, v.ExamplePinyin, v.ExampleMeaning
+                FROM dbo.ChineseVocabularies v
+                WHERE v.Level IN (@LegacyLevel, @Hsk30Level)
+                  AND v.OwnerUserId IS NULL
+                ORDER BY v.Level ASC, v.OrderNumber ASC, v.Id ASC;
+                """, connection);
+            cmd.Parameters.Add("@LegacyLevel", SqlDbType.NVarChar, 20).Value = legacyLevel;
+            cmd.Parameters.Add("@Hsk30Level", SqlDbType.NVarChar, 20).Value = hsk30Level;
+
+            var baseRows = new List<DesktopRawRow>(600);
+            await using (var reader = await cmd.ExecuteReaderAsync(token))
+            {
+                while (await reader.ReadAsync(token))
+                {
+                    baseRows.Add(new DesktopRawRow(
+                        Id: reader.GetInt32(0),
+                        DbLevel: reader.GetString(1),
+                        OrderNumber: reader.GetInt32(2),
+                        RawWord: reader.GetString(3),
+                        Pinyin: reader.GetString(4),
+                        RawMeaning: reader.GetString(5),
+                        ExampleHanzi: reader.IsDBNull(6) ? null : reader.GetString(6),
+                        ExamplePinyin: reader.IsDBNull(7) ? null : reader.GetString(7),
+                        ExampleMeaning: reader.IsDBNull(8) ? null : reader.GetString(8),
+                        IsMastered: false,
+                        PracticeCount: 0,
+                        LastPracticed: null));
+                }
+            }
+
+            var built = DesktopLessonBuilder.BuildTemplate(level, baseRows);
+            SharedTemplateCache[level] = built;
+            return built;
+        }
+        finally
+        {
+            TemplateBuildLock.Release();
+        }
+    }
+
+    private static async Task<(List<Word> MergedWords, DesktopBuiltLesson[] Lessons)> LoadDesktopLevelUncachedAsync(
+        SqlConnection connection, int userId, int level, string legacyLevel, string hsk30Level, CancellationToken token)
+    {
         using var command = new SqlCommand("""
             SELECT v.Id, v.Level, v.OrderNumber, v.Word, v.Pinyin, v.Meaning,
                    v.ExampleHanzi, v.ExamplePinyin, v.ExampleMeaning,
@@ -514,10 +765,11 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
         return DesktopLessonBuilder.BuildLevel(level, rawRows);
     }
 
-    public async Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token)
+    public async Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token, string? hanzi = null)
     {
         string legacyLevel = $"HSK {level}";
         string hsk30Level = $"HSK 3.0 - {level}";
+        string cleanHanzi = string.IsNullOrWhiteSpace(hanzi) ? string.Empty : HskVietnameseDictionary.CleanWord(hanzi);
 
         await using var connection = CreateConnection();
         await connection.OpenAsync(token);
@@ -527,12 +779,15 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
             SET XACT_ABORT ON;
             BEGIN TRANSACTION;
 
-            DECLARE @CleanTarget nvarchar(100);
-            SELECT @CleanTarget = CASE
-                WHEN Word LIKE N'%[0-9]' THEN LEFT(Word, LEN(Word) - 1)
-                ELSE Word END
-            FROM dbo.ChineseVocabularies
-            WHERE Id = @WordId AND (OwnerUserId IS NULL OR OwnerUserId = @UserId);
+            DECLARE @CleanTarget nvarchar(100) = NULLIF(@ExplicitHanzi, N'');
+            IF @CleanTarget IS NULL
+            BEGIN
+                SELECT @CleanTarget = CASE
+                    WHEN Word LIKE N'%[0-9]' THEN LEFT(Word, LEN(Word) - 1)
+                    ELSE Word END
+                FROM dbo.ChineseVocabularies
+                WHERE Id = @WordId AND (OwnerUserId IS NULL OR OwnerUserId = @UserId);
+            END
 
             IF @CleanTarget IS NOT NULL
             BEGIN
@@ -581,10 +836,12 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
             """, connection);
         command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
         command.Parameters.Add("@WordId", SqlDbType.Int).Value = wordId;
+        command.Parameters.Add("@ExplicitHanzi", SqlDbType.NVarChar, 100).Value = cleanHanzi;
         command.Parameters.Add("@Learned", SqlDbType.Bit).Value = learned;
         command.Parameters.Add("@LegacyLevel", SqlDbType.NVarChar, 20).Value = legacyLevel;
         command.Parameters.Add("@Hsk30Level", SqlDbType.NVarChar, 20).Value = hsk30Level;
-        command.Parameters.Add("@ItemKey", SqlDbType.NVarChar, 128).Value = $"vocab:{wordId}:{DateTime.Now:yyyyMMdd}";
+        string itemIdentity = cleanHanzi.Length > 0 ? cleanHanzi : wordId.ToString();
+        command.Parameters.Add("@ItemKey", SqlDbType.NVarChar, 128).Value = $"vocab:{itemIdentity}:{DateTime.Now:yyyyMMdd}";
         await command.ExecuteNonQueryAsync(token);
 
         int totalLearned = 0;
@@ -801,6 +1058,304 @@ public sealed class StudyStore(IConfiguration configuration) : IStudyStore
             TodayWords: todayWords,
             TodayExercises: todayExercises,
             StreakDays: streak);
+    }
+
+    public async Task<IReadOnlyList<ArenaStandingEntry>> GetArenaStandingsAsync(int userId, string period, CancellationToken token)
+    {
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(token);
+
+        using (var ensureCmd = new SqlCommand("""
+            IF COL_LENGTH(N'dbo.QuizHistory', N'UserId') IS NULL
+                ALTER TABLE dbo.QuizHistory ADD UserId INT NULL;
+            IF COL_LENGTH(N'dbo.QuizHistory', N'Mode') IS NULL
+                ALTER TABLE dbo.QuizHistory ADD Mode NVARCHAR(50) NULL;
+            IF COL_LENGTH(N'dbo.QuizHistory', N'ArenaMatchId') IS NULL
+                ALTER TABLE dbo.QuizHistory ADD ArenaMatchId UNIQUEIDENTIFIER NULL;
+            """, connection))
+        {
+            await ensureCmd.ExecuteNonQueryAsync(token);
+        }
+
+        DateTime today = DateTime.Today;
+        DateTime start = period?.Trim().ToLowerInvariant() switch
+        {
+            "week" or "tuần này" => today.AddDays(-((int)today.DayOfWeek + 6) % 7),
+            "month" or "tháng này" => new DateTime(today.Year, today.Month, 1),
+            _ => new DateTime(1753, 1, 1)
+        };
+
+        using var cmd = new SqlCommand("""
+            WITH totals AS (
+                SELECT q.UserId,
+                       SUM(CONVERT(bigint, q.CorrectCount)) AS Points,
+                       COUNT(*) AS Attempts,
+                       SUM(CONVERT(bigint, q.TotalQuestions)) AS Total
+                FROM dbo.QuizHistory q
+                WHERE q.UserId IS NOT NULL
+                  AND q.CompletedAt >= @Start
+                  AND q.TotalQuestions > 0
+                GROUP BY q.UserId
+            ),
+            ranked AS (
+                SELECT t.UserId,
+                       t.Points,
+                       t.Attempts,
+                       t.Total,
+                       RANK() OVER (ORDER BY t.Points DESC) AS Position,
+                       ROW_NUMBER() OVER (ORDER BY t.Points DESC, t.UserId) AS RowNo
+                FROM totals t
+            )
+            SELECT r.Position, r.UserId, COALESCE(NULLIF(u.FullName, N''), u.Username), r.Points, r.Attempts, r.Total
+            FROM ranked r
+            LEFT JOIN dbo.Users u ON u.Id = r.UserId
+            WHERE r.RowNo <= 10 OR r.UserId = @UserId
+            ORDER BY r.RowNo;
+            """, connection);
+        cmd.Parameters.Add("@Start", SqlDbType.DateTime).Value = start;
+        cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
+        var rows = new List<ArenaStandingEntry>();
+        await using var reader = await cmd.ExecuteReaderAsync(token);
+        while (await reader.ReadAsync(token))
+        {
+            int rank = Convert.ToInt32(reader.GetInt64(0));
+            int uid = reader.GetInt32(1);
+            string rawName = reader.IsDBNull(2) ? $"Học viên {uid}" : reader.GetString(2);
+            bool isMe = uid == userId;
+            rows.Add(new ArenaStandingEntry(
+                Rank: rank,
+                Name: isMe ? $"{rawName} (Bạn)" : rawName,
+                Points: reader.GetInt64(3),
+                Attempts: reader.GetInt32(4),
+                Total: reader.GetInt64(5),
+                IsMe: isMe));
+        }
+        return rows;
+    }
+
+    public async Task SaveArenaMatchAsync(int userId, Guid? matchId, string mode, int totalQuestions, int correctCount, int durationSeconds, CancellationToken token)
+    {
+        if (userId <= 0 || totalQuestions <= 0) return;
+        int clampedCorrect = Math.Clamp(correctCount, 0, totalQuestions);
+        double pct = Math.Round(100.0 * clampedCorrect / totalQuestions, 1);
+
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(token);
+
+        using (var ensureCmd = new SqlCommand("""
+            IF COL_LENGTH(N'dbo.QuizHistory', N'UserId') IS NULL
+                ALTER TABLE dbo.QuizHistory ADD UserId INT NULL;
+            IF COL_LENGTH(N'dbo.QuizHistory', N'Mode') IS NULL
+                ALTER TABLE dbo.QuizHistory ADD Mode NVARCHAR(50) NULL;
+            IF COL_LENGTH(N'dbo.QuizHistory', N'ArenaMatchId') IS NULL
+                ALTER TABLE dbo.QuizHistory ADD ArenaMatchId UNIQUEIDENTIFIER NULL;
+            """, connection))
+        {
+            await ensureCmd.ExecuteNonQueryAsync(token);
+        }
+
+        using (var insertCmd = new SqlCommand("""
+            INSERT INTO dbo.QuizHistory (UserId, Mode, TotalQuestions, CorrectCount, ScorePercentage, TimeTakenSeconds, CompletedAt, ArenaMatchId)
+            SELECT @UserId, @Mode, @Total, @Correct, @Pct, @Duration, GETDATE(), @MatchId
+            WHERE @MatchId IS NULL OR NOT EXISTS (
+                SELECT 1 FROM dbo.QuizHistory WITH (UPDLOCK, HOLDLOCK) WHERE ArenaMatchId = @MatchId
+            );
+            """, connection))
+        {
+            insertCmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            insertCmd.Parameters.Add("@Mode", SqlDbType.NVarChar, 50).Value = string.IsNullOrWhiteSpace(mode) ? "HanziToMeaning" : mode.Trim();
+            insertCmd.Parameters.Add("@Total", SqlDbType.Int).Value = totalQuestions;
+            insertCmd.Parameters.Add("@Correct", SqlDbType.Int).Value = clampedCorrect;
+            insertCmd.Parameters.Add("@Pct", SqlDbType.Float).Value = pct;
+            insertCmd.Parameters.Add("@Duration", SqlDbType.Int).Value = Math.Max(1, durationSeconds);
+            insertCmd.Parameters.Add("@MatchId", SqlDbType.UniqueIdentifier).Value = (object?)matchId ?? DBNull.Value;
+            await insertCmd.ExecuteNonQueryAsync(token);
+        }
+
+        await RecordSkillActivityAsync(
+            userId,
+            "Quiz",
+            clampedCorrect,
+            totalQuestions,
+            matchId.HasValue ? $"arena:{matchId.Value:N}" : null,
+            null,
+            null,
+            null,
+            token);
+    }
+
+    public async Task<IReadOnlyList<VocabSearchHit>> SearchVocabularyAsync(
+        int userId, string? query, int? levelFilter, bool onlyLearned, int limit, CancellationToken token)
+    {
+        int maxResults = Math.Clamp(limit, 1, 80);
+        string rawQuery = (query ?? "").Trim();
+        string foldedQuery = FoldSearchText(rawQuery);
+        string compactQuery = foldedQuery.Replace(" ", "");
+
+        if (rawQuery.Length == 0 && !onlyLearned)
+            return [];
+
+        int[] levelsToScan = levelFilter is >= 1 and <= 6
+            ? [levelFilter.Value]
+            : [1, 2, 3, 4, 5, 6];
+
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(token);
+
+        var scoredHits = new List<(int Score, VocabSearchHit Hit)>();
+
+        foreach (int lv in levelsToScan)
+        {
+            var (_, lessons) = await LoadDesktopLevelAsync(connection, userId, lv, token);
+            for (int pageIdx = 0; pageIdx < lessons.Length; pageIdx++)
+            {
+                var lesson = lessons[pageIdx];
+                foreach (var w in lesson.Words)
+                {
+                    if (onlyLearned && !w.Learned) continue;
+
+                    if (rawQuery.Length == 0)
+                    {
+                        scoredHits.Add((w.Learned ? 50 : 10, new VocabSearchHit(w, lv, pageIdx + 1, lesson.Title)));
+                        continue;
+                    }
+
+                    int rankScore = ScoreVocabMatch(w, rawQuery, foldedQuery, compactQuery);
+                    if (rankScore > 0)
+                    {
+                        scoredHits.Add((rankScore, new VocabSearchHit(w, lv, pageIdx + 1, lesson.Title)));
+                    }
+                }
+            }
+        }
+
+        return scoredHits
+            .OrderByDescending(x => x.Score)
+            .ThenBy(x => x.Hit.LevelNum)
+            .ThenBy(x => x.Hit.LessonPage)
+            .Take(maxResults)
+            .Select(x => x.Hit)
+            .ToArray();
+    }
+
+    private static int ScoreVocabMatch(Word w, string rawQuery, string foldedQuery, string compactQuery)
+    {
+        if (string.Equals(w.Hanzi, rawQuery, StringComparison.Ordinal))
+            return 1000;
+        if (w.Hanzi.StartsWith(rawQuery, StringComparison.Ordinal))
+            return 850;
+        if (w.Hanzi.Contains(rawQuery, StringComparison.Ordinal))
+            return 720;
+
+        string foldedPinyin = FoldSearchText(w.Pinyin);
+        string compactPinyin = foldedPinyin.Replace(" ", "");
+        if (compactQuery.Length > 0)
+        {
+            if (compactPinyin == compactQuery || foldedPinyin == foldedQuery)
+                return 900;
+            if (compactPinyin.StartsWith(compactQuery, StringComparison.Ordinal))
+                return 700;
+        }
+
+        string foldedMeaning = FoldSearchText(w.Meaning);
+        if (foldedQuery.Length > 0)
+        {
+            if (foldedMeaning == foldedQuery)
+                return 880;
+            if (foldedMeaning.StartsWith(foldedQuery, StringComparison.Ordinal))
+                return 660;
+            if (foldedMeaning.Contains(foldedQuery, StringComparison.Ordinal))
+                return 540;
+        }
+
+        if (compactQuery.Length >= 2 && compactPinyin.Contains(compactQuery, StringComparison.Ordinal))
+            return 450;
+
+        return 0;
+    }
+
+    private static string FoldSearchText(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+        string normalized = input.Trim().Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(normalized.Length);
+        foreach (char c in normalized)
+        {
+            var cat = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (cat == UnicodeCategory.NonSpacingMark) continue;
+            char mapped = c switch
+            {
+                'đ' or 'Đ' => 'd',
+                'ü' or 'Ü' => 'u',
+                _ => char.ToLowerInvariant(c)
+            };
+            sb.Append(mapped);
+        }
+        return sb.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    public async Task<(bool Ok, string Message, UnifiedUser? User)> UpdateProfileAsync(
+        int userId, string fullName, string? email, CancellationToken token)
+    {
+        string cleanName = (fullName ?? "").Trim();
+        if (cleanName.Length < 2)
+            return (false, "Họ và tên cần có ít nhất 2 ký tự.", null);
+
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(token);
+
+        var current = await GetUserByIdAsync(userId, token);
+        if (current is null)
+            return (false, "Không tìm thấy hồ sơ người học.", null);
+
+        string targetEmail = string.IsNullOrWhiteSpace(email) ? current.Email : email.Trim();
+        if (!string.Equals(targetEmail, current.Email, StringComparison.OrdinalIgnoreCase))
+        {
+            using var checkCmd = new SqlCommand(
+                "SELECT COUNT(*) FROM dbo.Users WHERE LOWER(Email) = LOWER(@E) AND Id <> @Id", connection);
+            checkCmd.Parameters.Add("@E", SqlDbType.NVarChar, 200).Value = targetEmail;
+            checkCmd.Parameters.Add("@Id", SqlDbType.Int).Value = userId;
+            if (Convert.ToInt32(await checkCmd.ExecuteScalarAsync(token)) > 0)
+                return (false, "Email này đã được sử dụng bởi tài khoản khác.", null);
+        }
+
+        using var updateCmd = new SqlCommand(
+            "UPDATE dbo.Users SET FullName = @Name, Email = @Email WHERE Id = @Id", connection);
+        updateCmd.Parameters.Add("@Name", SqlDbType.NVarChar, 200).Value = cleanName;
+        updateCmd.Parameters.Add("@Email", SqlDbType.NVarChar, 200).Value = targetEmail;
+        updateCmd.Parameters.Add("@Id", SqlDbType.Int).Value = userId;
+        await updateCmd.ExecuteNonQueryAsync(token);
+
+        var updated = await GetUserByIdAsync(userId, token);
+        return (true, "Đã lưu cập nhật hồ sơ thành công!", updated);
+    }
+
+    public async Task<(bool Ok, string Message)> ChangePasswordAsync(
+        int userId, string oldPassword, string newPassword, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(oldPassword))
+            return (false, "Vui lòng nhập mật khẩu hiện tại.");
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+            return (false, "Mật khẩu mới cần tối thiểu 6 ký tự.");
+
+        var current = await GetUserByIdAsync(userId, token);
+        if (current is null)
+            return (false, "Không tìm thấy tài khoản.");
+
+        if (!UnifiedPassword.Verify(current.Username, oldPassword, current.PasswordHash, out _))
+            return (false, "Mật khẩu hiện tại chưa chính xác.");
+
+        string newHash = UnifiedPassword.Hash(newPassword);
+        await using var connection = CreateConnection();
+        await connection.OpenAsync(token);
+        using var cmd = new SqlCommand(
+            "UPDATE dbo.Users SET PasswordHash = @Hash WHERE Id = @Id", connection);
+        cmd.Parameters.Add("@Hash", SqlDbType.NVarChar, 256).Value = newHash;
+        cmd.Parameters.Add("@Id", SqlDbType.Int).Value = userId;
+        await cmd.ExecuteNonQueryAsync(token);
+
+        return (true, "Đổi mật khẩu thành công!");
     }
 
     private static UnifiedUser ReadUser(SqlDataReader reader) => new(

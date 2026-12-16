@@ -75,6 +75,7 @@ export function SpeakingScreen({
   onChangeLevel,
   onChangePage,
   initialWord,
+  onBackHome,
 }: Props) {
   const [words, setWords] = useState<VocabWord[]>([]);
   const [lastPage, setLastPage] = useState(1);
@@ -156,6 +157,16 @@ export function SpeakingScreen({
 
   useEffect(() => {
     void warmRecorderAsync(true);
+    return () => {
+      audioModeReadyRef.current = false;
+      isPreparedRef.current = false;
+      if (Platform.OS !== 'web') {
+        setAudioModeAsync({
+          allowsRecording: false,
+          playsInSilentMode: true,
+        }).catch(() => {});
+      }
+    };
   }, [recorder]);
 
   useEffect(() => {
@@ -424,6 +435,7 @@ export function SpeakingScreen({
             words.length > 0 ? `${index + 1}/${words.length}` : undefined
           }
           disabled={isCurrentlyRecording || assessing}
+          onBack={onBackHome}
           onChangeLevel={onChangeLevel}
           onChangePage={onChangePage}
         />

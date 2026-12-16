@@ -9,11 +9,11 @@
     <h1>@ViewData["Title"]</h1>
     <form asp-action="@action" method="post">
         <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
-        <label asp-for="Username">Tên đăng nhập</label>
-        <input asp-for="Username" autocomplete="username" required maxlength="40" />
+        <label asp-for="Username">Tên đăng nhập hoặc Email</label>
+        <input asp-for="Username" autocomplete="username" required maxlength="200" />
         <span asp-validation-for="Username" class="error"></span>
         <label asp-for="Password">Mật khẩu</label>
-        <input asp-for="Password" autocomplete="@autocomplete" required minlength="12" maxlength="128" />
+        <input asp-for="Password" autocomplete="@autocomplete" required minlength="6" maxlength="128" />
         <span asp-validation-for="Password" class="error"></span>
         <button type="submit">@ViewData["Title"]</button>
     </form>
@@ -25,4 +25,7 @@
     {
         <a asp-action="Register">Tạo tài khoản web</a>
     }
+    <p style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #d7e6dc;">
+        <a href="/mobile/" style="font-weight: 700; color: #0a694d;">📱 Mở giao diện Mộc Ngữ Mobile (Đấu trường HSK &amp; Trợ lý AI) →</a>
+    </p>
 </section>

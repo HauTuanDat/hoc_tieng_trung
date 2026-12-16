@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -13,11 +14,13 @@ import {
   LessonCatalogItem,
   LessonResponse,
   UserProfile,
+  VocabSearchItem,
   VocabWord,
 } from '../types';
 import {
   fetchLesson,
   fetchLessonCatalog,
+  searchVocabulary,
   toggleWordLearned,
 } from '../services/api';
 import { speakChinese } from '../utils/speech';
@@ -31,6 +34,7 @@ import {
   MicIcon,
   MocNguBookSproutIcon,
   PlayIcon,
+  SearchIcon,
   SpeakerIcon,
   StarFilledIcon,
 } from '../components/Icons';
@@ -70,8 +74,18 @@ export function VocabScreen({
 
   const [lesson, setLesson] = useState<LessonResponse | null>(null);
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [pendingFocusHanzi, setPendingFocusHanzi] = useState<string | null>(
+    null
+  );
   const [loadingLesson, setLoadingLesson] = useState(true);
   const [completionBanner, setCompletionBanner] = useState('');
+
+  // Quick Dictionary Search & Learned Notebook (Sổ tay từ vựng HSK 1–6)
+  const [searchQuery, setSearchQuery] = useState('');
+  const [notebookOnly, setNotebookOnly] = useState(false);
+  const [searchAllLevels, setSearchAllLevels] = useState(true);
+  const [searchResults, setSearchResults] = useState<VocabSearchItem[]>([]);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     setViewMode(initialViewMode);
@@ -95,8 +109,16 @@ export function VocabScreen({
       if (res.page !== targetPage) {
         onChangePage(res.page);
       }
-      const firstUnlearned = res.words.findIndex((w) => !w.learned);
-      setSelectedIdx(firstUnlearned >= 0 ? firstUnlearned : 0);
+      if (pendingFocusHanzi) {
+        const hitIdx = res.words.findIndex(
+          (w) => w.hanzi === pendingFocusHanzi
+        );
+        setSelectedIdx(hitIdx >= 0 ? hitIdx : 0);
+        setPendingFocusHanzi(null);
+      } else {
+        const firstUnlearned = res.words.findIndex((w) => !w.learned);
+        setSelectedIdx(firstUnlearned >= 0 ? firstUnlearned : 0);
+      }
     } finally {
       setLoadingLesson(false);
     }
@@ -112,6 +134,36 @@ export function VocabScreen({
     }
   }, [user, level, viewMode]);
 
+  useEffect(() => {
+    const clean = searchQuery.trim();
+    if (!clean && !notebookOnly) {
+      setSearchResults([]);
+      setSearching(false);
+      return;
+    }
+
+    let active = true;
+    setSearching(true);
+    const timer = setTimeout(() => {
+      searchVocabulary(user, clean, {
+        level: searchAllLevels ? undefined : level,
+        onlyLearned: notebookOnly,
+        limit: 40,
+      })
+        .then((items) => {
+          if (active) setSearchResults(items);
+        })
+        .finally(() => {
+          if (active) setSearching(false);
+        });
+    }, clean ? 200 : 20);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [user, searchQuery, notebookOnly, searchAllLevels, level]);
+
   const handleToggleLearned = async (word: VocabWord, forceValue?: boolean) => {
     if (!lesson) return;
     const nextState = forceValue !== undefined ? forceValue : !word.learned;
@@ -124,7 +176,7 @@ export function VocabScreen({
       learnedInLevel: Math.max(0, (lesson.learnedInLevel ?? 0) + delta),
       words: updatedWords,
     });
-    await toggleWordLearned(user, word.id, level, nextState);
+    await toggleWordLearned(user, word.id, level, nextState, word.hanzi);
   };
 
   const advanceToNextWord = async (markCurrentLearned: boolean) => {
@@ -210,6 +262,224 @@ export function VocabScreen({
               </View>
             ) : null}
           </View>
+
+          {/* 1B. Quick Dictionary Search & Learned Notebook Bar (HSK 1–6) */}
+          <View style={styles.searchBarRow}>
+            <View style={styles.searchInputCapsule}>
+              <SearchIcon size={17} color="#157A50" />
+              <TextInput
+                style={styles.searchInput}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Tra nhanh chữ Hán, Pinyin, nghĩa Việt..."
+                placeholderTextColor="#7A9486"
+                returnKeyType="search"
+                autoCorrect={false}
+              />
+              {searchQuery.length > 0 ? (
+                <TouchableOpacity
+                  style={styles.clearSearchBtn}
+                  onPress={() => setSearchQuery('')}
+                >
+                  <Text style={styles.clearSearchText}>✕</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.82}
+              style={[
+                styles.notebookTogglePill,
+                notebookOnly && styles.notebookTogglePillActive,
+              ]}
+              onPress={() => setNotebookOnly((v) => !v)}
+            >
+              <StarFilledIcon size={15} active={notebookOnly} />
+              <Text
+                style={[
+                  styles.notebookToggleText,
+                  notebookOnly && styles.notebookToggleTextActive,
+                ]}
+              >
+                Sổ tay
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Search / Notebook Results Panel */}
+          {searchQuery.trim().length > 0 || notebookOnly ? (
+            <View style={styles.searchPanel}>
+              <View style={styles.searchScopeRow}>
+                <Text style={styles.searchResultCount}>
+                  {searching
+                    ? 'Đang tra từ...'
+                    : notebookOnly && !searchQuery.trim()
+                      ? `Sổ tay đã thuộc (${searchResults.length} từ)`
+                      : `Tìm thấy ${searchResults.length} từ phù hợp`}
+                </Text>
+
+                <View style={styles.scopeSwitchGroup}>
+                  <TouchableOpacity
+                    style={[
+                      styles.scopeChip,
+                      searchAllLevels && styles.scopeChipActive,
+                    ]}
+                    onPress={() => setSearchAllLevels(true)}
+                  >
+                    <Text
+                      style={[
+                        styles.scopeChipText,
+                        searchAllLevels && styles.scopeChipTextActive,
+                      ]}
+                    >
+                      HSK 1–6
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.scopeChip,
+                      !searchAllLevels && styles.scopeChipActive,
+                    ]}
+                    onPress={() => setSearchAllLevels(false)}
+                  >
+                    <Text
+                      style={[
+                        styles.scopeChipText,
+                        !searchAllLevels && styles.scopeChipTextActive,
+                      ]}
+                    >
+                      HSK {level}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {searching ? (
+                <View style={styles.catalogLoader}>
+                  <ActivityIndicator size="small" color={Colors.primary} />
+                </View>
+              ) : searchResults.length === 0 ? (
+                <View style={styles.emptyFilterBox}>
+                  <Text style={styles.emptyFilterText}>
+                    {notebookOnly && !searchQuery.trim()
+                      ? 'Chưa có từ nào được đánh dấu thuộc trong phạm vi này.'
+                      : 'Không tìm thấy từ khớp. Bạn có thể gõ tiếng Việt không dấu, Pinyin không dấu hoặc chữ Hán.'}
+                  </Text>
+                </View>
+              ) : (
+                <View style={styles.searchCardsCol}>
+                  {searchResults.map((hit) => (
+                    <View
+                      key={`${hit.levelNum}-${hit.id}-${hit.hanzi}`}
+                      style={styles.searchHitCard}
+                    >
+                      <View style={styles.searchHitTop}>
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          style={styles.searchWordCluster}
+                          onPress={() => speakChinese(hit.hanzi, false)}
+                        >
+                          <Text style={styles.searchHitHanzi}>{hit.hanzi}</Text>
+                          <View style={styles.searchSpeakerMini}>
+                            <SpeakerIcon size={13} color="#157A50" />
+                          </View>
+                          <Text style={styles.searchHitPinyin}>
+                            {hit.pinyin}
+                          </Text>
+                        </TouchableOpacity>
+
+                        <View style={styles.searchHitBadges}>
+                          <View style={styles.searchLevelBadge}>
+                            <Text style={styles.searchLevelText}>
+                              HSK {hit.levelNum} · B{hit.lessonPage}
+                            </Text>
+                          </View>
+
+                          <TouchableOpacity
+                            activeOpacity={0.8}
+                            onPress={async () => {
+                              const nextLearned = !hit.learned;
+                              setSearchResults((prev) =>
+                                prev.map((r) =>
+                                  r.id === hit.id && r.hanzi === hit.hanzi
+                                    ? { ...r, learned: nextLearned }
+                                    : r
+                                )
+                              );
+                              await toggleWordLearned(
+                                user,
+                                hit.id,
+                                hit.levelNum,
+                                nextLearned,
+                                hit.hanzi
+                              );
+                            }}
+                          >
+                            <StarFilledIcon size={18} active={hit.learned} />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+
+                      <Text style={styles.searchHitMeaning}>{hit.meaning}</Text>
+
+                      <View style={styles.searchHitActions}>
+                        <TouchableOpacity
+                          activeOpacity={0.84}
+                          style={styles.searchOpenLessonBtn}
+                          onPress={() => {
+                            setPendingFocusHanzi(hit.hanzi);
+                            if (hit.levelNum !== level) {
+                              onChangeLevel(hit.levelNum);
+                            }
+                            onChangePage(hit.lessonPage);
+                            setViewMode('study');
+                          }}
+                        >
+                          <Text style={styles.searchOpenLessonText}>
+                            Mở thẻ học
+                          </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          activeOpacity={0.82}
+                          style={styles.searchMiniActionBtn}
+                          onPress={() => onPracticeSpeaking(hit)}
+                        >
+                          <MicIcon size={14} color="#12583D" />
+                          <Text style={styles.searchMiniActionText}>Nói</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          activeOpacity={0.82}
+                          style={styles.searchMiniActionBtn}
+                          onPress={() => onPracticeWriting(hit)}
+                        >
+                          <CalligraphyBrushIcon size={14} color="#12583D" />
+                          <Text style={styles.searchMiniActionText}>Viết</Text>
+                        </TouchableOpacity>
+
+                        {onAskAi ? (
+                          <TouchableOpacity
+                            activeOpacity={0.82}
+                            style={styles.searchMiniActionBtn}
+                            onPress={() =>
+                              onAskAi(
+                                hit,
+                                `Giải thích ngắn gọn cách dùng từ ${hit.hanzi} (${hit.pinyin} - ${hit.meaning}) và đặt 2 câu ví dụ.`
+                              )
+                            }
+                          >
+                            <AiChatIcon size={14} color="#12583D" />
+                            <Text style={styles.searchMiniActionText}>AI</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
 
           {/* 2. Sleek Single-Line HSK 1–6 Capsule Strip */}
           <ScrollView
@@ -833,6 +1103,205 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     color: '#14533C',
+  },
+  searchBarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 11,
+  },
+  searchInputCapsule: {
+    flex: 1,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D6E9DA',
+    paddingHorizontal: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    ...softShadow,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#14382A',
+    paddingVertical: 0,
+  },
+  clearSearchBtn: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#EAF4ED',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearSearchText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#466857',
+  },
+  notebookTogglePill: {
+    height: 42,
+    paddingHorizontal: 12,
+    borderRadius: 21,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D6E9DA',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    ...softShadow,
+  },
+  notebookTogglePillActive: {
+    backgroundColor: '#FFF6D6',
+    borderColor: '#F3D47A',
+  },
+  notebookToggleText: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#295541',
+  },
+  notebookToggleTextActive: {
+    color: '#8C5808',
+  },
+  searchPanel: {
+    marginBottom: 15,
+  },
+  searchScopeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 9,
+    gap: 8,
+  },
+  searchResultCount: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#154F38',
+  },
+  scopeSwitchGroup: {
+    flexDirection: 'row',
+    gap: 5,
+  },
+  scopeChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4.5,
+    borderRadius: 12,
+    backgroundColor: '#F4FAF6',
+    borderWidth: 1,
+    borderColor: '#D6E9DA',
+  },
+  scopeChipActive: {
+    backgroundColor: '#0A694D',
+    borderColor: '#0A694D',
+  },
+  scopeChipText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#476657',
+  },
+  scopeChipTextActive: {
+    color: '#FFFFFF',
+  },
+  searchCardsCol: {
+    gap: 8,
+  },
+  searchHitCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#D9ECE0',
+    padding: 13,
+    ...softShadow,
+  },
+  searchHitTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  searchWordCluster: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    flexWrap: 'wrap',
+  },
+  searchHitHanzi: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: '#0C4F36',
+  },
+  searchSpeakerMini: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#DDF3E5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchHitPinyin: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1A7B53',
+  },
+  searchHitBadges: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  searchLevelBadge: {
+    backgroundColor: '#EAF6EE',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 3.5,
+  },
+  searchLevelText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#125B3F',
+  },
+  searchHitMeaning: {
+    marginTop: 4,
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#2B4237',
+    lineHeight: 19,
+  },
+  searchHitActions: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  searchOpenLessonBtn: {
+    backgroundColor: '#0A694D',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 6.5,
+  },
+  searchOpenLessonText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  searchMiniActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#EFF8F2',
+    borderWidth: 1,
+    borderColor: '#CFE6D7',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  searchMiniActionText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#12533A',
   },
   hskStrip: {
     gap: 7,

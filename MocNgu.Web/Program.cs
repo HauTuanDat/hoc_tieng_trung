@@ -65,7 +65,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.MapStaticAssets();
+app.MapGet("/mobile", () => Results.Redirect("/mobile/"));
 app.MapGet("/images/da-large.png", () =>
 {
     var image = typeof(Program).Assembly.GetManifestResourceStream("MocNgu.Vocabulary.DaLarge");

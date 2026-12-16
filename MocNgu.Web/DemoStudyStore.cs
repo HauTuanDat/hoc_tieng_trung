@@ -17,6 +17,7 @@ public sealed class DemoStudyStore : IStudyStore
 
     private readonly ConcurrentDictionary<int, UnifiedUser> _usersById = new();
     private readonly ConcurrentDictionary<(int UserId, int WordId), DateTimeOffset> _progress = new();
+    private readonly ConcurrentQueue<(int UserId, int Correct, int Total)> _arenaMatches = new();
     private int _lastId;
 
     public Task<UnifiedUser?> FindAccountAsync(string usernameOrEmail, CancellationToken token)
@@ -93,12 +94,16 @@ public sealed class DemoStudyStore : IStudyStore
         return Task.FromResult(list);
     }
 
-    public Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token)
+    public Task SaveProgressAsync(int userId, int wordId, int level, bool learned, CancellationToken token, string? hanzi = null)
     {
-        if (level == 1 && StarterWords.Any(word => word.Id == wordId))
+        var matched = level == 1
+            ? StarterWords.FirstOrDefault(word =>
+                word.Id == wordId || (!string.IsNullOrWhiteSpace(hanzi) && word.Hanzi == hanzi.Trim()))
+            : null;
+        if (matched is not null)
         {
-            if (learned) _progress.TryAdd((userId, wordId), DateTimeOffset.UtcNow);
-            else _progress.TryRemove((userId, wordId), out _);
+            if (learned) _progress.TryAdd((userId, matched.Id), DateTimeOffset.UtcNow);
+            else _progress.TryRemove((userId, matched.Id), out _);
         }
         if (_usersById.TryGetValue(userId, out var user))
         {
@@ -126,5 +131,73 @@ public sealed class DemoStudyStore : IStudyStore
     {
         int count = totalLearnedWords ?? _progress.Keys.Count(k => k.UserId == userId);
         return Task.FromResult(new DesktopUserStats(0, 0, 0, 0, 0, count, 0, count > 0 ? 1 : 0));
+    }
+
+    public Task<IReadOnlyList<ArenaStandingEntry>> GetArenaStandingsAsync(int userId, string period, CancellationToken token)
+    {
+        var grouped = _arenaMatches
+            .GroupBy(m => m.UserId)
+            .Select(g => (UserId: g.Key, Points: (long)g.Sum(x => x.Correct), Attempts: g.Count(), Total: (long)g.Sum(x => x.Total)))
+            .OrderByDescending(g => g.Points)
+            .ToArray();
+
+        IReadOnlyList<ArenaStandingEntry> list = grouped
+            .Select((g, i) =>
+            {
+                bool me = g.UserId == userId;
+                string name = _usersById.TryGetValue(g.UserId, out var u) ? u.FullName : $"Học viên {g.UserId}";
+                return new ArenaStandingEntry(i + 1, me ? $"{name} (Bạn)" : name, g.Points, g.Attempts, g.Total, me);
+            })
+            .ToArray();
+        return Task.FromResult(list);
+    }
+
+    public Task SaveArenaMatchAsync(int userId, Guid? matchId, string mode, int totalQuestions, int correctCount, int durationSeconds, CancellationToken token)
+    {
+        if (totalQuestions > 0)
+            _arenaMatches.Enqueue((userId, Math.Clamp(correctCount, 0, totalQuestions), totalQuestions));
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<VocabSearchHit>> SearchVocabularyAsync(
+        int userId, string? query, int? levelFilter, bool onlyLearned, int limit, CancellationToken token)
+    {
+        string q = (query ?? "").Trim();
+        IReadOnlyList<VocabSearchHit> list = StarterWords
+            .Select(w => w with { Learned = _progress.ContainsKey((userId, w.Id)) })
+            .Where(w => (!onlyLearned || w.Learned) &&
+                        (q.Length == 0 ||
+                         w.Hanzi.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                         w.Pinyin.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                         w.Meaning.Contains(q, StringComparison.OrdinalIgnoreCase)))
+            .Take(Math.Clamp(limit, 1, 80))
+            .Select(w => new VocabSearchHit(w, 1, 1, "Bài 1: Từ vựng mở đầu"))
+            .ToArray();
+        return Task.FromResult(list);
+    }
+
+    public Task<(bool Ok, string Message, UnifiedUser? User)> UpdateProfileAsync(
+        int userId, string fullName, string? email, CancellationToken token)
+    {
+        if (!_usersById.TryGetValue(userId, out var user))
+            return Task.FromResult<(bool, string, UnifiedUser?)>((false, "Không tìm thấy hồ sơ.", null));
+        var updated = user with
+        {
+            FullName = fullName.Trim(),
+            Email = string.IsNullOrWhiteSpace(email) ? user.Email : email.Trim()
+        };
+        _usersById[userId] = updated;
+        return Task.FromResult<(bool, string, UnifiedUser?)>((true, "Đã cập nhật hồ sơ!", updated));
+    }
+
+    public Task<(bool Ok, string Message)> ChangePasswordAsync(
+        int userId, string oldPassword, string newPassword, CancellationToken token)
+    {
+        if (!_usersById.TryGetValue(userId, out var user))
+            return Task.FromResult((false, "Không tìm thấy tài khoản."));
+        if (!UnifiedPassword.Verify(user.Username, oldPassword, user.PasswordHash, out _))
+            return Task.FromResult((false, "Mật khẩu hiện tại chưa đúng."));
+        _usersById[userId] = user with { PasswordHash = UnifiedPassword.Hash(newPassword) };
+        return Task.FromResult((true, "Đổi mật khẩu thành công!"));
     }
 }
