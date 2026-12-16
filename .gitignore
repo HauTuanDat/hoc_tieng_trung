@@ -68,3 +68,4 @@ MocNgu.Mobile/dist/
 MocNgu.Mobile/web-build/
 MocNgu.Mobile/*.apk
 MocNgu.Mobile/*.aab
+MocNgu.Web/wwwroot/downloads/

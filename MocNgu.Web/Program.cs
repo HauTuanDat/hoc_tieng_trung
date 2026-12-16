@@ -74,6 +74,8 @@ app.Use(async (context, next) =>
         var cleanPath = badIdx == 0 ? "/" : rawPath[..badIdx];
         if (cleanPath.Equals("/mobile", StringComparison.OrdinalIgnoreCase))
             cleanPath = "/mobile/";
+        else if (cleanPath.Equals("/desktop", StringComparison.OrdinalIgnoreCase))
+            cleanPath = "/desktop/";
         context.Response.Redirect(string.IsNullOrWhiteSpace(cleanPath) ? "/" : cleanPath);
         return;
     }
@@ -84,6 +86,8 @@ app.UseStaticFiles();
 app.MapStaticAssets();
 app.MapGet("/mobile", () => Results.Redirect("/mobile/"));
 app.MapGet("/mobile/{**rest}", () => Results.Redirect("/mobile/"));
+app.MapGet("/desktop", () => Results.Redirect("/desktop/"));
+app.MapGet("/desktop/{**rest}", () => Results.Redirect("/desktop/"));
 app.MapGet("/images/da-large.png", () =>
 {
     var image = typeof(Program).Assembly.GetManifestResourceStream("MocNgu.Vocabulary.DaLarge");

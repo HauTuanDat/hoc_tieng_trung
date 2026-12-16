@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mộc Ngữ · Bản Máy tính (Windows &amp; Web Desktop)</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #dff1e5 0%, #eaf5ed 45%, #f4faf6 100%);
+      color: #133325;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 820px;
+      background: #ffffff;
+      border: 1px solid #cfe4d5;
+      border-radius: 28px;
+      padding: 34px 32px;
+      box-shadow: 0 16px 44px rgba(10, 71, 51, 0.09);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .logo-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 17px;
+      background: #0a694d;
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tag-pill {
+      display: inline-block;
+      background: #e1f3e7;
+      color: #0a694d;
+      border: 1px solid #bfe0c9;
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    h1 {
+      margin: 4px 0 0;
+      font-size: 27px;
+      color: #0d4b36;
+    }
+    .lead {
+      margin: 12px 0 24px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #3d5f4e;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #f6fbf8;
+      border: 1.5px solid #d3e7d8;
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card.featured {
+      background: #edf8f1;
+      border-color: #9fd3b2;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: #103d2c;
+    }
+    .card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #456655;
+    }
+    .features {
+      margin: 0 0 20px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #264a38;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 24px;
+      font-size: 15px;
+      font-weight: 800;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn-primary {
+      background: #0a694d;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(10, 105, 77, 0.22);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: #0a694d;
+      border: 1.5px solid #0a694d;
+    }
+    .guide {
+      margin-top: 22px;
+      padding: 16px 18px;
+      background: #f8fcf9;
+      border: 1px solid #d9ebe0;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #385948;
+    }
+    .footer-links {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .footer-links a {
+      color: #0a694d;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand-row">
+      <div class="logo-badge" lang="zh-Hans">语</div>
+      <div>
+        <span class="tag-pill">BẢN MÁY TÍNH · WINDOWS &amp; TRÌNH DUYỆT</span>
+        <h1>Mộc Ngữ Desktop</h1>
+      </div>
+    </div>
+
+    <p class="lead">
+      Chọn mở trực tiếp trên trình duyệt máy tính để đồng bộ tức thì mà không cần cài đặt, hoặc tải bộ ứng dụng gốc dành cho Windows 10/11 (tích hợp Bản đồ HSK &amp; Game Đấu Trường Linh Thú).
+    </p>
+
+    <div class="grid">
+      <section class="card featured">
+        <div>
+          <h2>1. Mở ngay trên Trình duyệt Máy tính</h2>
+          <p>Dùng ngay trên Chrome, Edge, Cốc Cốc hoặc Safari (Windows &amp; macOS) — không cần tải hay cài đặt.</p>
+          <ul class="features">
+            <li>Đồng bộ tài khoản &amp; tiến độ HSK 1–6 trực tiếp</li>
+            <li>Học từ vựng, Luyện nghe, Tập viết &amp; Sắp xếp câu</li>
+            <li>Thu âm Micro chấm điểm phát âm AI ngay trên Web</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" href="/">Mở Bản Web Máy tính →</a>
+      </section>
+
+      <section class="card">
+        <div>
+          <h2>2. Tải Ứng dụng Windows (.zip)</h2>
+          <p>Gói ứng dụng gốc <strong>Mộc Ngữ Desktop</strong> cho máy tính Windows 10/11 (64-bit).</p>
+          <ul class="features">
+            <li>Giao diện Bản đồ HSK đảo mây toàn màn hình</li>
+            <li>Tích hợp sẵn Game 3D/2D <strong>Đấu Trường Linh Thú</strong></li>
+            <li>Luyện nói AI &amp; Trợ lý AI học tiếng Trung</li>
+          </ul>
+        </div>
+        <a class="btn btn-secondary" href="/downloads/MocNgu-Windows-Desktop.zip" download>⬇ Tải Mộc Ngữ cho Windows (.zip)</a>
+      </section>
+    </div>
+
+    <div class="guide">
+      <strong>Hướng dẫn mở bản cài Windows (.zip):</strong> Tải file về máy → Chuột phải chọn <em>Extract All (Giải nén)</em> → Mở tệp <strong>QuizApp.exe</strong> để sử dụng. (Nếu máy báo thiếu .NET 9 Desktop Runtime, Windows sẽ hiển thị nút tải tự động chính chủ từ Microsoft chỉ trong 30 giây).
+    </div>
+
+    <div class="footer-links">
+      <a href="/mobile/">📱 Chuyển sang giao diện Mộc Ngữ Mobile / Đấu trường Web →</a>
+      <a href="/account/login">Đăng nhập tài khoản học viên</a>
+    </div>
+  </main>
+</body>
+</html>
