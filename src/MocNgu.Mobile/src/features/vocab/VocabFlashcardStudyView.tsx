@@ -79,6 +79,7 @@ import {
 
 export interface VocabFlashcardStudyViewProps {
   user: UserProfile;
+  isActive: boolean;
   level: number;
   page: number;
   lesson: LessonResponse | null;
@@ -129,6 +130,7 @@ function createSwipeController() {
 
 export function VocabFlashcardStudyView({
   user,
+  isActive,
   level,
   page,
   lesson,
@@ -862,6 +864,7 @@ export function VocabFlashcardStudyView({
       activeGuidedStep &&
       activeGuidedStep.type === 'quiz' ? (
         <GuidedQuizCard
+          isActive={isActive && !moreSheetOpen}
           word={words[activeGuidedStep.wordIdx] || activeWord}
           poolWords={distractorPool}
           quizMode={activeGuidedStep.quizMode}
@@ -932,6 +935,7 @@ export function VocabFlashcardStudyView({
         />
       ) : (
         <SingleWordStudyStage
+          isActive={isActive && !moreSheetOpen && (studyStyle === 'browse' || !!guidedState)}
           word={displayWord}
           level={level}
           lessonWords={words}

@@ -8,7 +8,7 @@ import { hskVisual } from '../../data/hskPhotos';
 import { HskPhotoView } from '../vocab/HskPhotoView';
 import { CourseButton, courseLandscape, nativeMotion } from './BasicCourseUi';
 import { memoryStatus, wordKey, type ChoiceQuestion, type CourseMemory, type TrainingRun } from './basicTraining';
-import { trainingCycles, trainingRates, type VoiceSettings } from './basicTrainingProgress';
+import { trainingCycles, trainingRates, vocabularyRepeatSeconds, type VoiceSettings } from './basicTrainingProgress';
 import { trainingColors as c, trainingStyles as s } from './basicTrainingStyles';
 
 const chinese = Platform.OS === 'web' ? { lang: 'zh-CN' } : { accessibilityLanguage: 'zh-CN' };
@@ -324,7 +324,8 @@ export function TrainingSettings({ settings, muted, onSettings, onMute, onClose 
           <Text style={s.progressLabel}>{BASIC_AUDIO_VOICES[0]} và {BASIC_AUDIO_VOICES[1]} · Phát ngoại tuyến</Text>
           <SettingChoices label="Tốc độ" value={settings.rate} onChange={rate => onSettings({ ...settings, rate })}
             options={trainingRates.map(value => ({ value, label: value.toFixed(2).replace(/0$/, '') + '×' }))} />
-          <SettingChoices label="Chu kỳ lặp" value={settings.cycle} onChange={cycle => onSettings({ ...settings, cycle })}
+          <Text style={s.progressLabel}>Thẻ từ vựng tự phát mỗi {vocabularyRepeatSeconds} giây.</Text>
+          <SettingChoices label="Chu kỳ lặp trong câu luyện" value={settings.cycle} onChange={cycle => onSettings({ ...settings, cycle })}
             options={trainingCycles.map(value => ({ value, label: value + ' giây' }))} />
           <CourseButton label="Xong" primary onPress={onClose} />
         </ScrollView>

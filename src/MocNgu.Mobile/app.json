@@ -15,6 +15,7 @@
       "bundleIdentifier": "com.haudat.mocngumobile"
     },
     "android": {
+      "package": "com.haudat.mocngumobile",
       "adaptiveIcon": {
         "backgroundColor": "#4A3D7E",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -44,6 +44,7 @@ import {
   TurtleIcon,
 } from '../../components/Icons';
 import { SpeakingAssessmentResult } from '../speaking/SpeakingAssessmentResult';
+import { useVocabularyPronunciation } from './useVocabularyPronunciation';
 import {
   classifySpeakingScore,
   SpeakingStudioStage,
@@ -81,6 +82,7 @@ function cleanShortMeaning(raw: string): string {
 // 1. Guided Quiz Card (Meaning | Listen | Recall Hanzi | Final Mastery)
 // ============================================================================
 export interface GuidedQuizCardProps {
+  isActive: boolean;
   word: VocabWord;
   poolWords: VocabWord[];
   quizMode: 'meaning' | 'listen' | 'recall_hanzi' | 'final';
@@ -93,7 +95,10 @@ export function GuidedQuizCard(props: GuidedQuizCardProps) {
   return <GuidedQuizCardContent key={props.stepKey} {...props} />;
 }
 
+const guidedQuizFeedbackMs = 2000;
+
 function GuidedQuizCardContent({
+  isActive,
   word,
   poolWords,
   quizMode,
@@ -101,15 +106,44 @@ function GuidedQuizCardContent({
   allowConfident,
   onComplete,
 }: GuidedQuizCardProps) {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [skipped, setSkipped] = useState(false);
+  const [answer, setAnswer] = useState<{ selectedId: number | null } | null>(null);
   const [revealListenText, setRevealListenText] = useState(false);
 
+  const answered = answer !== null;
+  const isCorrect = answer?.selectedId === word.id;
+  const canRepeat = !answered && quizMode !== 'recall_hanzi';
+  const { available, repeat, playOnce, stop } = useVocabularyPronunciation({ active: isActive, id: stepKey,
+    text: canRepeat ? word.hanzi : undefined });
+  const picked = useRef(false);
+  const advanced = useRef(false);
+  const remaining = useRef(guidedQuizFeedbackMs);
+  const finish = (confident = false) => {
+    if (!available || advanced.current) return;
+    advanced.current = true;
+    stop();
+    onComplete(isCorrect, confident);
+  };
+  const autoAdvance = useEffectEvent(() => finish());
+  useLayoutEffect(() => {
+    if (!answered || !available) return;
+    const deadline = Date.now() + remaining.current;
+    const timer = setTimeout(() => autoAdvance(), remaining.current);
+    return () => {
+      clearTimeout(timer);
+      remaining.current = Math.max(0, deadline - Date.now());
+    };
+  }, [answered, available]);
+
+  const feedbackRead = useRef(false);
   useEffect(() => {
-    if (quizMode === 'listen' || quizMode === 'meaning' || quizMode === 'final') {
-      speakChinese(word.hanzi, false);
-    }
-  }, [stepKey, word.hanzi, quizMode]);
+    if (!answered || !available || feedbackRead.current || advanced.current) return;
+    feedbackRead.current = true;
+    playOnce(word.hanzi);
+  }, [answered, available, playOnce, word.hanzi]);
+  const listen = (slow = false) => {
+    if (canRepeat) repeat(true, 0, slow);
+    else playOnce(word.hanzi, slow);
+  };
 
   const options = useMemo(() => {
     const targetMeaning = cleanShortMeaning(word.meaning).toLowerCase();
@@ -138,9 +172,6 @@ function GuidedQuizCardContent({
     );
   }, [word, poolWords, stepKey]);
 
-  const answered = selectedId !== null || skipped;
-  const isCorrect = selectedId === word.id;
-
   const badgeText =
     quizMode === 'listen'
       ? '🎧 Nghe âm chọn nghĩa'
@@ -150,10 +181,11 @@ function GuidedQuizCardContent({
           ? '🏆 Kiểm tra chốt bài'
           : '🔍 Kiểm tra nhớ nghĩa';
 
-  const handlePick = (opt: VocabWord) => {
-    if (answered) return;
-    setSelectedId(opt.id);
-    speakChinese(word.hanzi, false);
+  const handlePick = (selectedId: number | null) => {
+    if (!available || picked.current) return;
+    picked.current = true;
+    stop();
+    setAnswer({ selectedId });
   };
 
   return (
@@ -177,7 +209,7 @@ function GuidedQuizCardContent({
                 <TouchableOpacity
                   activeOpacity={0.84}
                   style={styles.bigListenBtn}
-                  onPress={() => speakChinese(word.hanzi, false)}
+                  onPress={() => listen()}
                   accessibilityRole="button"
                   accessibilityLabel="Nghe âm mẫu tốc độ chuẩn"
                 >
@@ -188,7 +220,7 @@ function GuidedQuizCardContent({
                 <TouchableOpacity
                   activeOpacity={0.84}
                   style={styles.slowPill}
-                  onPress={() => speakChinese(word.hanzi, true)}
+                  onPress={() => listen(true)}
                   accessibilityRole="button"
                   accessibilityLabel="Nghe chậm 0.7x"
                 >
@@ -224,7 +256,7 @@ function GuidedQuizCardContent({
             <View style={styles.promptCenter}>
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => speakChinese(word.hanzi, false)}
+                onPress={() => listen()}
               >
                 <Text style={styles.heroHanziPrompt}>{word.hanzi}</Text>
               </TouchableOpacity>
@@ -233,7 +265,7 @@ function GuidedQuizCardContent({
                 <TouchableOpacity
                   activeOpacity={0.82}
                   style={styles.smallAudioCircle}
-                  onPress={() => speakChinese(word.hanzi, false)}
+                  onPress={() => listen()}
                 >
                   <SpeakerIcon size={15} color={Zen.primary} />
                 </TouchableOpacity>
@@ -242,10 +274,10 @@ function GuidedQuizCardContent({
           )}
 
           {/* 4 Touch Option Cards */}
-          <View style={styles.optionList}>
+          <View style={styles.optionList} accessibilityLabel="Các đáp án">
             {options.map((opt) => {
               const isTarget = opt.id === word.id;
-              const isChosen = opt.id === selectedId;
+              const isChosen = opt.id === answer?.selectedId;
               const showRight = answered && isTarget;
               const showWrong = answered && isChosen && !isTarget;
 
@@ -259,7 +291,7 @@ function GuidedQuizCardContent({
                     showRight && styles.optionBtnRight,
                     showWrong && styles.optionBtnWrong,
                   ]}
-                  onPress={() => handlePick(opt)}
+                  onPress={() => handlePick(opt.id)}
                   accessibilityRole="button"
                 >
                   {quizMode === 'recall_hanzi' ? (
@@ -299,6 +331,8 @@ function GuidedQuizCardContent({
 
           {answered ? (
             <View
+              accessibilityLiveRegion="polite"
+              aria-live="polite"
               style={[
                 styles.feedbackBanner,
                 isCorrect ? styles.feedbackOk : styles.feedbackRetry,
@@ -317,44 +351,33 @@ function GuidedQuizCardContent({
               <Text style={styles.feedbackDetail}>
                 {word.hanzi} ({word.pinyin}) — {cleanShortMeaning(word.meaning)}
               </Text>
+              <Text style={styles.feedbackDetail}>Đang tự chuyển…</Text>
             </View>
           ) : null}
         </View>
       </ScrollView>
 
-      <View style={styles.bottomDock}>
-        {!answered ? (
-          <TouchableOpacity
-            activeOpacity={0.84}
-            style={styles.secondaryBtn}
-            onPress={() => {
-              setSkipped(true);
-              speakChinese(word.hanzi, false);
-            }}
-          >
-            <Text style={styles.secondaryBtnText}>Chưa nhớ · Xem đáp án</Text>
-          </TouchableOpacity>
-        ) : (
-          <>
-            {allowConfident && isCorrect ? (
-              <TouchableOpacity
-                activeOpacity={0.86}
-                style={styles.secondaryBtn}
-                onPress={() => onComplete(true, true)}
-              >
-                <Text style={styles.secondaryBtnText}>Đã chắc ✓</Text>
-              </TouchableOpacity>
-            ) : null}
+      {(!answered || (allowConfident && isCorrect)) && (
+        <View style={styles.bottomDock}>
+          {!answered ? (
             <TouchableOpacity
-              activeOpacity={0.88}
-              style={styles.primaryBtn}
-              onPress={() => onComplete(isCorrect, false)}
+              activeOpacity={0.84}
+              style={styles.secondaryBtn}
+              onPress={() => handlePick(null)}
             >
-              <Text style={styles.primaryBtnText}>Tiếp tục →</Text>
+              <Text style={styles.secondaryBtnText}>Chưa nhớ · Xem đáp án</Text>
             </TouchableOpacity>
-          </>
-        )}
-      </View>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.86}
+              style={styles.secondaryBtn}
+              onPress={() => finish(true)}
+            >
+              <Text style={styles.secondaryBtnText}>Đã chắc ✓</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
     </View>
   );
 }

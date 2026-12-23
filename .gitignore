@@ -71,4 +71,5 @@ src/MocNgu.Mobile/*.apk
 src/MocNgu.Mobile/*.aab
 
 # Web dynamic downloads
-src/MocNgu.Web/wwwroot/downloads/
+src/MocNgu.Web/wwwroot/downloads/*
+!src/MocNgu.Web/wwwroot/downloads/index.html

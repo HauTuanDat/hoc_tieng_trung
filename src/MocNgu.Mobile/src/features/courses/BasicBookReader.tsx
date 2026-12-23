@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { CheckCircleIcon } from '../../components/Icons';
 import type { BasicLesson } from '../../data/basicCourse';
-import { speakChinese, stopSpeech } from '../../utils/speech';
+import { useVocabularyPronunciation } from '../vocab/useVocabularyPronunciation';
 import { Zen } from '../../theme';
 import { bookSections, buildBook, pageSection, type BookBookmark, type BookPage, type CourseAnswers } from './basicCourseBook';
 import { CourseBack, CourseButton, CourseProgressBar, CourseReveal } from './BasicCourseUi';
@@ -35,8 +35,8 @@ function BookOutline({ pages, index }: { pages: BookPage[]; index: number }) {
   );
 }
 
-export function BasicBookReader({ lesson, bookmark, active, motion, chapter, wide, onBack, onCheckpoint, onComplete, onReview, onNextLesson, saveIssue }: {
-  lesson: BasicLesson; bookmark?: BookBookmark; active: boolean; motion: boolean; chapter: boolean; wide: boolean;
+export function BasicBookReader({ lesson, bookmark, active, motion, chapter, wide, autoPronounce, onBack, onCheckpoint, onComplete, onReview, onNextLesson, saveIssue }: {
+  lesson: BasicLesson; bookmark?: BookBookmark; active: boolean; motion: boolean; chapter: boolean; wide: boolean; autoPronounce: boolean;
   onBack: () => void; onCheckpoint: (pageId: string, answers: CourseAnswers) => void;
   onComplete: () => Promise<void>; onReview: () => void; onNextLesson?: () => void;
   saveIssue: React.ReactNode;
@@ -45,38 +45,23 @@ export function BasicBookReader({ lesson, bookmark, active, motion, chapter, wid
   const [index, setIndex] = useState(() => Math.max(0, pages.findIndex(page => page.id === bookmark?.pageId)));
   const [answers, setAnswers] = useState<CourseAnswers>(() => bookmark?.answers ?? {});
   const latestAnswers = useRef(answers);
-  const [playing, setPlaying] = useState<number | null>(null);
-  const audioOwner = useRef(false);
+  const [manualRow, setManualRow] = useState(0);
   const [saving, setSaving] = useState(false);
   const [completeError, setCompleteError] = useState(false);
   const mounted = useRef(true);
   const page = pages[index];
   const summary = page.kind === 'summary';
   const allCorrect = lesson.questions.every((question, i) => answers[i] === question.answer);
+  const wordTracks = useMemo(() => page.kind === 'words' && autoPronounce
+    ? lesson.vocabulary.slice(page.start, page.end).map(line => line[0]) : undefined, [autoPronounce, lesson, page]);
+  const pronunciation = useVocabularyPronunciation({ active, id: page.id, text: wordTracks?.[0], tracks: wordTracks, bundled: true });
+  const stopAudio = pronunciation.stop;
+  const playing = pronunciation.playing ? (wordTracks ? pronunciation.track : manualRow) : null;
 
-  const stopAudio = () => {
-    if (!audioOwner.current) return;
-    audioOwner.current = false;
-    stopSpeech();
-    setPlaying(null);
-  };
   useEffect(() => {
     mounted.current = true;
-    return () => {
-      mounted.current = false;
-      if (audioOwner.current) {
-        audioOwner.current = false;
-        stopSpeech();
-      }
-    };
+    return () => { mounted.current = false; };
   }, []);
-  useEffect(() => {
-    if (!active && audioOwner.current) {
-      audioOwner.current = false;
-      stopSpeech();
-      setPlaying(null);
-    }
-  }, [active]);
 
   const canTurn = (to: number) => {
     if (summary || to < 0 || to >= pages.length) return false;
@@ -126,17 +111,14 @@ export function BasicBookReader({ lesson, bookmark, active, motion, chapter, wid
 
   const play = (row: number, text: string) => {
     if (book.busy()) return;
-    if (playing === row) {
+    if (wordTracks) {
+      pronunciation.repeat(true, row);
+    } else if (playing === row) {
       stopAudio();
-      return;
+    } else {
+      setManualRow(row);
+      pronunciation.playOnce(text);
     }
-    speakChinese(text, false, undefined, undefined, nowPlaying => {
-      if (!mounted.current) return;
-      setPlaying(nowPlaying ? row : null);
-      audioOwner.current = nowPlaying;
-    });
-    // Own the request while media is loading too, so a late fallback cannot play on the next page.
-    audioOwner.current = true;
   };
 
   const answer = (question: number, choice: number) => {

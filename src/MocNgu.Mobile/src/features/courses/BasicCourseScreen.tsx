@@ -270,6 +270,7 @@ export function BasicCourseScreen({ user, isActive, onBack }: {
       {session?.mode === 'book' ? (
         <BasicBookReader key={session.serial} lesson={session.lesson} bookmark={session.bookmark}
           active={isActive} wide={width >= 900} motion={motion} chapter={session.chapter}
+          autoPronounce={progress?.training.settings.auto ?? true}
           onBack={back} onCheckpoint={(pageId, answers) => remember(session.lesson.id, pageId, answers)}
           onComplete={() => complete(session.lesson.id)} onReview={() => openBook(session.lesson, false, true)}
           onNextLesson={nextLesson ? () => openTraining(nextLesson, true) : undefined} saveIssue={bookSaveIssue} />

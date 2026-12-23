@@ -414,6 +414,7 @@ export function VocabScreen({
       ) : specialty && specialtyLesson ? (
         <VocabFlashcardStudyView
           user={user}
+          isActive={isActive}
           level={6}
           page={specialty.page}
           lesson={specialtyLesson}
@@ -464,6 +465,7 @@ export function VocabScreen({
       ) : (
         <VocabFlashcardStudyView
           user={user}
+          isActive={isActive}
           level={level}
           page={page}
           lesson={loadingLesson ? null : lesson}

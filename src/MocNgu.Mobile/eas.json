@@ -3,9 +3,21 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "apk": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://tuandat2006.expsolution.io"
+      }
+    },
     "production": {
       "distribution": "store",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://tuandat2006.expsolution.io"
+      }
     }
   },
   "submit": {

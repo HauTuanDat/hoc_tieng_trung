@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, Easing, Platform, ScrollView, Text, View } from 'react-native';
+import { Animated, Easing, ScrollView, Text, View } from 'react-native';
 import { BackArrowIcon, GearIcon, PlayIcon } from '../../components/Icons';
+import { useAppForeground } from '../../utils/useAppForeground';
 import type { BasicLesson } from '../../data/basicCourse';
 import { useFocusModeWhile } from '../../navigation/FocusModeContext';
 import { matchesSentence } from '../practice/sentenceBank';
@@ -12,24 +13,9 @@ import {
   advanceTraining, answerTraining, exposeWord, feedbackMs, isQuiz, memoryStatus, questionFor, recordRecall, wordKey,
   type CourseMemory, type StudyStep, type TrainingRun,
 } from './basicTraining';
-import type { VoiceSettings } from './basicTrainingProgress';
+import { vocabularyRepeatSeconds, type VoiceSettings } from './basicTrainingProgress';
 import { trainingColors as c, trainingStyles as s } from './basicTrainingStyles';
 import { useTrainingAudio, useUpcomingAudio } from './useTrainingAudio';
-
-function useForeground() {
-  const [foreground, setForeground] = useState(() => (AppState.currentState == null || AppState.currentState === 'active') &&
-    (Platform.OS !== 'web' || typeof document === 'undefined' || !document.hidden));
-  useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      const changed = () => setForeground(!document.hidden);
-      document.addEventListener('visibilitychange', changed);
-      return () => document.removeEventListener('visibilitychange', changed);
-    }
-    const listener = AppState.addEventListener('change', state => setForeground(state === 'active'));
-    return () => listener.remove();
-  }, []);
-  return foreground;
-}
 
 function useActiveTime(stepId: string, running: boolean, initialElapsed: number) {
   const reading = useRef({ id: stepId, started: 0, elapsed: initialElapsed });
@@ -163,9 +149,10 @@ export function BasicTrainingScreen({ lesson, initial, memory, active, motion, c
   const [completeError, setCompleteError] = useState(false);
   const [completionAttempt, setCompletionAttempt] = useState(0);
   const [saved, setSaved] = useState(review);
-  const foreground = useForeground();
+  const foreground = useAppForeground();
   const available = active && foreground && !paused && !settingsOpen;
   const step = run.steps[run.index];
+  const playbackSettings = useMemo(() => ({ ...settings, cycle: step.kind === 'learn' ? vocabularyRepeatSeconds : settings.cycle }), [settings, step.kind]);
   const summary = step.kind === 'summary';
   const question = useMemo(() => isQuiz(step) ? questionFor(lesson, step, run.seed) : null, [lesson, run.seed, step]);
   const audible = available && !muted;
@@ -194,7 +181,7 @@ export function BasicTrainingScreen({ lesson, initial, memory, active, motion, c
       updated = exposeWord(updated, lesson.vocabulary[nextPage.word]);
     }
     const text = audible && settings.auto ? autoText(lesson, nextPage, next.seed) : undefined;
-    if (text) applyAudio({ id: nextPage.id, text, settings });
+    if (text) applyAudio({ id: nextPage.id, text, settings: nextPage.kind === 'learn' ? { ...settings, cycle: vocabularyRepeatSeconds } : settings });
     else stopAudio();
     save(next, updated);
   };
@@ -241,8 +228,8 @@ export function BasicTrainingScreen({ lesson, initial, memory, active, motion, c
   const hasFeedback = !!run.feedback;
   useEffect(() => {
     if (!audible || summary || paused) stopAudio();
-    else if (!hasFeedback && settings.auto && autoClip) applyAudio({ id: step.id, text: autoClip, settings });
-  }, [applyAudio, audible, autoClip, hasFeedback, paused, settings, step.id, stopAudio, summary]);
+    else if (!hasFeedback && playbackSettings.auto && autoClip) applyAudio({ id: step.id, text: autoClip, settings: playbackSettings });
+  }, [applyAudio, audible, autoClip, hasFeedback, paused, playbackSettings, step.id, stopAudio, summary]);
 
   const nextClip = autoText(lesson, run.steps[run.index + 1], run.seed);
   useUpcomingAudio(nextClip, settings, audible && settings.auto);
@@ -252,7 +239,7 @@ export function BasicTrainingScreen({ lesson, initial, memory, active, motion, c
     if (!text) return;
     if (muted) setMuted(false);
     const repeat = settings.auto && text === autoClip && !hasFeedback;
-    applyAudio({ id: repeat ? step.id : step.id + '/manual', text, settings, once: repeat ? undefined : true }, true);
+    applyAudio({ id: repeat ? step.id : step.id + '/manual', text, settings: playbackSettings, once: repeat ? undefined : true }, true);
   };
 
   const onCompleteRef = useRef(onComplete);

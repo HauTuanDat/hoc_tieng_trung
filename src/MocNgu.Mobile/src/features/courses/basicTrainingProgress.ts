@@ -6,7 +6,8 @@ export const trainingCycles = [2, 3, 5] as const;
 export type VoiceSettings = {
   auto: boolean; voice: 'alternate' | 'female' | 'male'; rate: typeof trainingRates[number]; cycle: typeof trainingCycles[number];
 };
-export const defaultVoiceSettings: VoiceSettings = { auto: true, voice: 'alternate', rate: 0.9, cycle: 2 };
+export const vocabularyRepeatSeconds = 2;
+export const defaultVoiceSettings: VoiceSettings = { auto: true, voice: 'alternate', rate: 0.9, cycle: vocabularyRepeatSeconds };
 
 export type TrainingProgress = {
   version: 1;

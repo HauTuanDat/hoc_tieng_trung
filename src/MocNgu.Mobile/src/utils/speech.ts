@@ -178,19 +178,22 @@ export function speakChinese(
   rateOverride?: number,
   voice?: string,
   onPlayingChange?: (playing: boolean) => void,
-): void {
+): () => void {
   const clean = (text || '').replace(/[0-9]+$/, '').trim();
-  if (!clean) return;
+  if (!clean) return () => {};
 
   stopSpeech();
   const request = playbackId;
+  const cancel = () => {
+    if (request === playbackId) stopSpeech();
+  };
   onPlaybackChange = onPlayingChange;
 
   const sample = resolveSampleAudioUrl(clean, slow, rateOverride);
   const playTts = () => speakFallbackTts(clean, slow, rateOverride, voice, request);
   if (!sample) {
     playTts();
-    return;
+    return cancel;
   }
 
   // Web HTML5 Audio playback with instant fallback
@@ -226,7 +229,7 @@ export function speakChinese(
         }
       };
       tryPlayUrl(sample.primaryUrl, sample.fallbackUrl);
-      return;
+      return cancel;
     }
   }
 
@@ -260,6 +263,7 @@ export function speakChinese(
     nativePlaybackListener = undefined;
     playTts();
   }
+  return cancel;
 }
 
 export function speakChineseAtRate(text: string, rate: number): void {

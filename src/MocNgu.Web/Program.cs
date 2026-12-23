@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Data.SqlClient;
 using MocNgu.Web;
 
@@ -84,6 +85,33 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+if (builder.Configuration.GetValue<bool>("Study:NativeAppsOnly"))
+{
+    var downloadPage = Results.File(
+        Path.Combine(app.Environment.WebRootPath, "downloads", "index.html"),
+        "text/html; charset=utf-8");
+    app.Use(async (context, next) =>
+    {
+        PathString path = context.Request.Path;
+        if (path == "/" && (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)))
+        {
+            await downloadPage.ExecuteAsync(context);
+            return;
+        }
+
+        if (path.StartsWithSegments("/api/mobile") ||
+            path.StartsWithSegments("/downloads") ||
+            path.StartsWithSegments("/vocab-media") ||
+            path == "/images/da-large.png" ||
+            path == "/privacy.html")
+        {
+            await next(context);
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+    });
+}
 app.Use(async (context, next) =>
 {
     var rawPath = context.Request.Path.Value ?? string.Empty;
@@ -101,7 +129,9 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseDefaultFiles();
-app.UseStaticFiles();
+var contentTypes = new FileExtensionContentTypeProvider();
+contentTypes.Mappings[".apk"] = "application/vnd.android.package-archive";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 var desktopVocabAssets = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "MocNgu.Desktop", "Assets", "Vocabulary"));
 if (Directory.Exists(desktopVocabAssets))
 {

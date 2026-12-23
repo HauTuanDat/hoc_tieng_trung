@@ -20,6 +20,7 @@ import { VocabWord } from '../../types';
 import { speakChinese } from '../../utils/speech';
 import { VocabVisualCard } from './VocabVisualCard';
 import { peekWordVisual } from './vocabImageService';
+import { useVocabularyPronunciation } from './useVocabularyPronunciation';
 
 export interface SingleWordStudyHeaderProps {
   title: string;
@@ -109,6 +110,7 @@ export function SingleWordStudyHeader({
 }
 
 export interface SingleWordStudyStageProps {
+  isActive: boolean;
   word: VocabWord;
   level: number;
   lessonWords: VocabWord[];
@@ -129,6 +131,7 @@ export interface SingleWordStudyStageProps {
  * 3-part ergonomic bottom navigation bar (`← Từ trước` | `X / N` | `Từ tiếp theo →`).
  */
 export function SingleWordStudyStage({
+  isActive,
   word,
   level,
   lessonWords,
@@ -144,6 +147,12 @@ export function SingleWordStudyStage({
   browseBanner,
 }: SingleWordStudyStageProps) {
   const { width: screenWidth } = useWindowDimensions();
+  const pronunciation = useVocabularyPronunciation({
+    active: isActive && !hiddenForRecall,
+    id: String(word.id),
+    text: word.hanzi,
+  });
+  const pronounce = () => pronunciation.repeat(true);
   const safeTotal = Math.max(1, totalWords);
   const clampedPos = Math.min(safeTotal, Math.max(1, currentPos));
   const isCompactWidth = screenWidth < 375;
@@ -184,6 +193,7 @@ export function SingleWordStudyStage({
             lessonWords={lessonWords}
             hiddenForRecall={hiddenForRecall}
             onRevealRecall={onRevealRecall}
+            onPronounce={pronounce}
             hideRadicalTip
             cleanFrame
           >
@@ -192,7 +202,7 @@ export function SingleWordStudyStage({
                 <TouchableOpacity
                   activeOpacity={0.76}
                   style={styles.hanziPressable}
-                  onPress={() => speakChinese(word.hanzi, false)}
+                  onPress={pronounce}
                   accessibilityRole="button"
                   accessibilityLabel={`Phát âm chữ Hán ${word.hanzi}`}
                 >
@@ -213,7 +223,7 @@ export function SingleWordStudyStage({
                   activeOpacity={0.82}
                   hitSlop={HitSlop.sm}
                   style={styles.pastelSpeakerBtn}
-                  onPress={() => speakChinese(word.hanzi, false)}
+                  onPress={pronounce}
                   accessibilityRole="button"
                   accessibilityLabel="Phát âm tốc độ chuẩn 1.0x"
                 >
@@ -224,7 +234,7 @@ export function SingleWordStudyStage({
               <TouchableOpacity
                 activeOpacity={0.78}
                 hitSlop={HitSlop.sm}
-                onPress={() => speakChinese(word.hanzi, false)}
+                onPress={pronounce}
               >
                 <Text style={styles.pinyinText}>{word.pinyin}</Text>
               </TouchableOpacity>

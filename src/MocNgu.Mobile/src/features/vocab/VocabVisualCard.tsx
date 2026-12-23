@@ -15,7 +15,6 @@ import {
 } from 'react-native';
 import { HitSlop, Zen, ZenRadius, ZenSpace } from '../../theme';
 import { VocabWord } from '../../types';
-import { speakChinese } from '../../utils/speech';
 import { CloseIcon, SpeakerIcon } from '../../components/Icons';
 import { reportMediaUrlFailed } from '../../services/storageAndClient';
 import {
@@ -130,6 +129,7 @@ export interface VocabVisualCardProps {
   /** Controlled active-recall hide state (toggled from ••• sheet) */
   hiddenForRecall?: boolean;
   onRevealRecall?: () => void;
+  onPronounce: () => void;
   /** Optional subtle action button (e.g. •••) anchored cleanly at top-left of the frame */
   topCornerOverlay?: React.ReactNode;
   /** Clean frameless white background for Single-Word flashcard layout */
@@ -150,6 +150,7 @@ function VocabVisualCardContent({
   lessonWords,
   hiddenForRecall = false,
   onRevealRecall,
+  onPronounce,
   topCornerOverlay,
   cleanFrame = false,
   hideRadicalTip = false,
@@ -390,7 +391,7 @@ function VocabVisualCardContent({
                 <TouchableOpacity
                   activeOpacity={0.8}
                   style={styles.modalWordRow}
-                  onPress={() => speakChinese(word.hanzi, false)}
+                  onPress={onPronounce}
                 >
                   <Text style={styles.modalHanzi}>{word.hanzi}</Text>
                   <Text style={styles.modalPinyin}>{word.pinyin}</Text>

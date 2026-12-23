@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Asset } from 'expo-asset';
 import { createAudioPlayer, preload, clearPreloadedSource, type AudioPlayer } from 'expo-audio';
 import { Platform } from 'react-native';
@@ -6,18 +6,21 @@ import { BASIC_AUDIO } from '../../data/basicCourseAudio';
 import { speakChinese, stopSpeech } from '../../utils/speech';
 import type { VoiceSettings } from './basicTrainingProgress';
 
-type VoicePlan = { id: string; text: string; once?: boolean; settings: VoiceSettings };
-type State = { playing: boolean; voice: 'female' | 'male'; error: boolean };
-const idle: State = { playing: false, voice: 'female', error: false };
+type VoicePlan = {
+  id: string; text: string; once?: boolean; settings: VoiceSettings;
+  sharedSample?: boolean; slowFirst?: boolean; tracks?: readonly string[]; startTrack?: number;
+};
+type State = { playing: boolean; voice: 'female' | 'male'; error: boolean; track: number };
+const idle: State = { playing: false, voice: 'female', error: false, track: 0 };
 
 function voiceIndex(settings: VoiceSettings, take: number) {
   return settings.voice === 'male' || (settings.voice === 'alternate' && take % 2 === 1) ? 1 : 0;
 }
 
-function playAsset(source: number | undefined, text: string, rate: number, started: () => void, ended: () => void, failed: () => void) {
+function playAsset(source: number | undefined, text: string, rate: number | undefined, slow: boolean, started: () => void, ended: () => void, failed: () => void) {
   if (source === undefined) {
     let began = false;
-    speakChinese(text, false, rate, undefined, playing => {
+    return speakChinese(text, slow, rate, undefined, playing => {
       if (playing && !began) {
         began = true;
         started();
@@ -26,11 +29,11 @@ function playAsset(source: number | undefined, text: string, rate: number, start
         else failed();
       }
     });
-    return stopSpeech;
   }
+  stopSpeech();
   if (Platform.OS === 'web' && typeof Audio !== 'undefined') {
     const media = new Audio(Asset.fromModule(source).uri);
-    media.playbackRate = rate;
+    media.playbackRate = rate ?? 1;
     media.preservesPitch = true;
     media.onplaying = started;
     media.onended = ended;
@@ -48,14 +51,17 @@ function playAsset(source: number | undefined, text: string, rate: number, start
   try {
     player = createAudioPlayer(source, { updateInterval: 100 });
     player.shouldCorrectPitch = true;
-    player.setPlaybackRate(rate);
+    player.setPlaybackRate(rate ?? 1);
     subscription = player.addListener('playbackStatusUpdate', status => {
       if (status.didJustFinish) ended();
       else if (status.playing) started();
     });
     player.play();
   } catch {
+    subscription?.remove();
+    subscription = undefined;
     player?.remove();
+    player = undefined;
     failed();
   }
   return () => {
@@ -76,17 +82,17 @@ export function useTrainingAudio() {
     release();
     setState(idle);
   }, [release]);
-  useEffect(() => release, [release]);
+  useLayoutEffect(() => release, [release]);
 
   const apply = useCallback((plan?: VoicePlan, force = false) => {
     if (!plan) {
       stop();
       return;
     }
-    const key = JSON.stringify([plan.id, plan.text, plan.once, plan.settings.voice, plan.settings.rate, plan.settings.cycle]);
+    const key = JSON.stringify([plan.id, plan.text, plan.tracks, plan.startTrack, plan.once, plan.slowFirst,
+      plan.sharedSample, plan.settings.voice, plan.settings.rate, plan.settings.cycle]);
     if (!force && controller.current?.key === key) return;
     release();
-    stopSpeech();
     let alive = true;
     let take = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -101,24 +107,28 @@ export function useTrainingAudio() {
 
     const play = () => {
       if (!alive) return;
-      const selection = voiceIndex(plan.settings, take++);
+      const selection = voiceIndex(plan.settings, take);
+      const slow = !!plan.slowFirst && take === 0;
+      const track = plan.tracks?.length ? ((plan.startTrack ?? 0) + take) % plan.tracks.length : 0;
+      const text = plan.tracks?.[track] ?? plan.text;
+      take++;
       const voice = selection === 0 ? 'female' : 'male';
-      const source = BASIC_AUDIO[plan.text]?.[selection];
+      const source = plan.sharedSample && slow ? undefined : BASIC_AUDIO[text]?.[selection];
       let startTime: number | undefined;
       let ended = false;
-      setState({ voice, playing: false, error: false });
+      setState({ voice, track, playing: false, error: false });
 
       const failed = () => {
         if (!alive || ended) return;
         ended = true;
         clear();
-        setState({ voice, playing: false, error: true });
+        setState({ voice, track, playing: false, error: true });
       };
       const finished = () => {
         if (!alive || ended) return;
         ended = true;
         clear();
-        setState({ voice, playing: false, error: false });
+        setState({ voice, track, playing: false, error: false });
         if (!plan.once) {
           const elapsed = Date.now() - (startTime ?? Date.now());
           timer = setTimeout(play, Math.max(0, plan.settings.cycle * 1000 - elapsed));
@@ -129,13 +139,18 @@ export function useTrainingAudio() {
         startTime = Date.now();
         clearTimeout(timer);
         timer = setTimeout(failed, 14_000);
-        setState({ voice, playing: true, error: false });
+        setState({ voice, track, playing: true, error: false });
       };
 
       timer = setTimeout(failed, 2400);
-      const cleanup = playAsset(source, plan.text, plan.settings.rate, started, finished, failed);
-      if (alive && !ended) dispose = cleanup;
-      else cleanup();
+      try {
+        const rate = plan.sharedSample ? (source === undefined ? undefined : 1) : plan.settings.rate;
+        const cleanup = playAsset(source, text, rate, slow, started, finished, failed);
+        if (alive && !ended) dispose = cleanup;
+        else cleanup();
+      } catch {
+        failed();
+      }
     };
     play();
   }, [release, stop]);

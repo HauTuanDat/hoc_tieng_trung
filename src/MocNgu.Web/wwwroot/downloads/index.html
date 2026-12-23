@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5fb">
+    <title>Tải Mộc Ngữ</title>
+    <style>
+        :root { font-family: system-ui, sans-serif; color: #262039; background: #f7f5fb; }
+        body { margin: 0; }
+        main { box-sizing: border-box; max-width: 48rem; margin: 0 auto; padding: clamp(3rem, 12vw, 7rem) 1.25rem 3rem; }
+        h1 { font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; margin: 0; letter-spacing: -.045em; }
+        h2 { font-size: 1.25rem; margin: 0; }
+        p { color: #514960; line-height: 1.55; }
+        .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin: 2rem 0; }
+        section { display: flex; flex-direction: column; background: white; border: 1px solid #e2daed; border-radius: 1rem; padding: 1.25rem; }
+        section p { margin: .5rem 0 1.25rem; }
+        .button { align-self: start; margin-top: auto; padding: .75rem 1rem; border-radius: .6rem; text-decoration: none; color: white; background: #4a3d7e; font-weight: 650; }
+        .button:hover { background: #33285e; }
+        a:focus-visible { outline: 2px solid #4a3d7e; outline-offset: 4px; }
+        footer a { color: #4a3d7e; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Tải Mộc Ngữ</h1>
+        <p>Chọn bộ cài cho thiết bị của bạn.</p>
+        <div class="downloads">
+            <section aria-labelledby="android-title">
+                <h2 id="android-title">Android</h2>
+                <p>Mở tệp APK trên điện thoại Android để cài đặt.</p>
+                <a class="button" href="/downloads/MocNgu-Android.apk" download>Tải cho Android</a>
+            </section>
+            <section aria-labelledby="windows-title">
+                <h2 id="windows-title">Windows 64-bit</h2>
+                <p>Giải nén tệp ZIP rồi mở <strong>Mo-Moc-Ngu-Desktop.cmd</strong>.</p>
+                <a class="button" href="/downloads/MocNgu-Windows-Desktop.zip" download>Tải cho Windows</a>
+            </section>
+        </div>
+        <footer><a href="/privacy.html">Chính sách quyền riêng tư</a></footer>
+    </main>
+</body>
+</html>
