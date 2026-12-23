@@ -1,0 +1,39 @@
+@model QuizApp.Services.AccountRegistration
+@{
+    ViewData["Title"] = "Tạo tài khoản";
+    string? returnUrl = ViewData["ReturnUrl"] as string;
+}
+<section class="access paper" aria-labelledby="register-title">
+    <h1 id="register-title">Tạo tài khoản</h1>
+    <p class="access-intro">Dùng email hoặc tên tài khoản để đăng nhập và đồng bộ tiến độ học.</p>
+    <form asp-action="Register" method="post">
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+        <div class="access-field">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" autocomplete="email" required maxlength="200" aria-describedby="register-email-error" />
+            <span asp-validation-for="Email" id="register-email-error" class="error"></span>
+        </div>
+        <div class="access-field">
+            <label asp-for="Username">Tên tài khoản</label>
+            <input asp-for="Username" autocomplete="username" required minlength="3" maxlength="100"
+                   spellcheck="false" autocapitalize="none" aria-describedby="register-username-hint register-username-error" />
+            <small id="register-username-hint">Từ 3 ký tự. Dùng chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.</small>
+            <span asp-validation-for="Username" id="register-username-error" class="error"></span>
+        </div>
+        <div class="access-field">
+            <label asp-for="Password">Mật khẩu</label>
+            <input asp-for="Password" autocomplete="new-password" required minlength="6" maxlength="128"
+                   aria-describedby="register-password-hint register-password-error" />
+            <small id="register-password-hint">Từ 6 đến 128 ký tự.</small>
+            <span asp-validation-for="Password" id="register-password-error" class="error"></span>
+        </div>
+        <div class="access-field">
+            <label asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
+            <input asp-for="ConfirmPassword" autocomplete="new-password" required maxlength="128" aria-describedby="register-confirm-error" />
+            <span asp-validation-for="ConfirmPassword" id="register-confirm-error" class="error"></span>
+        </div>
+        <button type="submit">Đăng ký</button>
+    </form>
+    <p class="access-switch">Đã có tài khoản? <a asp-action="Login" asp-route-returnUrl="@returnUrl">Đăng nhập</a></p>
+</section>

@@ -1,0 +1,4911 @@
+[
+  {
+    "id": "hsk1-d1",
+    "level": 1,
+    "lessonBadge": "Bài 1",
+    "topicTitle": "Ở cửa hàng sách",
+    "durationSec": 46,
+    "cover": "dialogue-shop",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Nhân viên",
+        "gender": "female",
+        "hanzi": "你好！请问你想买什么？",
+        "pinyin": "Nǐ hǎo! Qǐngwèn nǐ xiǎng mǎi shénme?",
+        "vi": "Xin chào! Cho hỏi bạn muốn mua gì?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Khách nữ",
+        "gender": "female",
+        "hanzi": "你好，我想买一本汉语书。",
+        "pinyin": "Nǐ hǎo, wǒ xiǎng mǎi yì běn Hànyǔ shū.",
+        "vi": "Xin chào, mình muốn mua một quyển sách tiếng Hán."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Nhân viên",
+        "gender": "female",
+        "hanzi": "这本书很好，二十块钱。",
+        "pinyin": "Zhè běn shū hěn hǎo, èrshí kuài qián.",
+        "vi": "Quyển sách này rất hay, giá 20 tệ."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Khách nữ",
+        "gender": "female",
+        "hanzi": "太好了，我买这本。谢谢！",
+        "pinyin": "Tài hǎo le, wǒ mǎi zhè běn. Xièxie!",
+        "vi": "Tuyệt quá, mình mua quyển này. Cảm ơn nhé!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d1-q1",
+        "prompt": "Họ đang nói chuyện ở đâu?",
+        "options": [
+          "Ở trường",
+          "Ở nhà",
+          "Ở cửa hàng",
+          "Ở công viên"
+        ],
+        "correctIndex": 2,
+        "explanation": "Nhân viên hỏi «你想买什么？» (Bạn muốn mua gì?) tại cửa hàng.",
+        "optionsZh": [
+          "在学校",
+          "在家",
+          "在商店",
+          "在公园"
+        ]
+      },
+      {
+        "id": "hsk1-d1-q2",
+        "prompt": "Khách hàng muốn mua gì?",
+        "options": [
+          "Sách",
+          "Áo",
+          "Giày",
+          "Túi"
+        ],
+        "correctIndex": 0,
+        "explanation": "Người nữ nói «我想买一本汉语书» (muốn mua một quyển sách tiếng Hán).",
+        "optionsZh": [
+          "书",
+          "上衣",
+          "鞋",
+          "包"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "买",
+        "pinyin": "mǎi",
+        "meaning": "mua"
+      },
+      {
+        "hanzi": "汉语书",
+        "pinyin": "Hànyǔ shū",
+        "meaning": "sách tiếng Hán"
+      },
+      {
+        "hanzi": "块",
+        "pinyin": "kuài",
+        "meaning": "tệ, đồng (đơn vị tiền)"
+      },
+      {
+        "hanzi": "谢谢",
+        "pinyin": "xièxie",
+        "meaning": "cảm ơn"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d2",
+    "level": 1,
+    "lessonBadge": "Bài 2",
+    "topicTitle": "Gọi đồ uống ở quán trà",
+    "durationSec": 42,
+    "cover": "food",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Phục vụ",
+        "gender": "female",
+        "hanzi": "下午好！你想喝茶还是喝咖啡？",
+        "pinyin": "Xiàwǔ hǎo! Nǐ xiǎng hē chá háishi hē kāfēi?",
+        "vi": "Chào buổi chiều! Bạn muốn uống trà hay cà phê?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Minh",
+        "gender": "male",
+        "hanzi": "我想喝一杯中国茶。你呢？",
+        "pinyin": "Wǒ xiǎng hē yì bēi Zhōngguó chá. Nǐ ne?",
+        "vi": "Mình muốn uống một tách trà Trung Quốc. Còn bạn?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Tiểu Hoa",
+        "gender": "female",
+        "hanzi": "我喝牛奶，再吃两个包子。",
+        "pinyin": "Wǒ hē niúnǎi, zài chī liǎng gè bāozi.",
+        "vi": "Mình uống sữa bò và ăn thêm hai chiếc bánh bao."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d2-q1",
+        "prompt": "Bạn nam muốn uống đồ uống nào?",
+        "options": [
+          "Cà phê",
+          "Trà Trung Quốc",
+          "Sữa bò",
+          "Nước lọc"
+        ],
+        "correctIndex": 1,
+        "explanation": "Bạn nam nói «我想喝一杯中国茶» (uống một tách trà Trung Quốc).",
+        "optionsZh": [
+          "咖啡",
+          "中国茶",
+          "牛奶",
+          "白开水"
+        ]
+      },
+      {
+        "id": "hsk1-d2-q2",
+        "prompt": "Bạn nữ gọi thêm món ăn gì?",
+        "options": [
+          "Mì sợi",
+          "Cơm trắng",
+          "Hai chiếc bánh bao",
+          "Hoa quả"
+        ],
+        "correctIndex": 2,
+        "explanation": "Bạn nữ nói «再吃两个包子» (ăn thêm hai chiếc bánh bao).",
+        "optionsZh": [
+          "面条",
+          "米饭",
+          "两个包子",
+          "水果"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "喝",
+        "pinyin": "hē",
+        "meaning": "uống"
+      },
+      {
+        "hanzi": "茶",
+        "pinyin": "chá",
+        "meaning": "trà"
+      },
+      {
+        "hanzi": "牛奶",
+        "pinyin": "niúnǎi",
+        "meaning": "sữa bò"
+      },
+      {
+        "hanzi": "包子",
+        "pinyin": "bāozi",
+        "meaning": "bánh bao"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d3",
+    "level": 1,
+    "lessonBadge": "Bài 3",
+    "topicTitle": "Hẹn giờ đi thư viện",
+    "durationSec": 50,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Lan",
+        "gender": "female",
+        "hanzi": "明天是星期六，你去学校吗？",
+        "pinyin": "Míngtiān shì xīngqīliù, nǐ qù xuéxiào ma?",
+        "vi": "Ngày mai là thứ Bảy, bạn có đến trường không?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Nam",
+        "gender": "male",
+        "hanzi": "我去学校看书。我们上午九点见面吧！",
+        "pinyin": "Wǒ qù xuéxiào kàn shū. Wǒmen shàngwǔ jiǔ diǎn jiànmiàn ba!",
+        "vi": "Mình đến trường đọc sách. 9 giờ sáng mai chúng mình gặp nhau nhé!"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Lan",
+        "gender": "female",
+        "hanzi": "好的，明天上午九点见！",
+        "pinyin": "Hǎo de, míngtiān shàngwǔ jiǔ diǎn jiàn!",
+        "vi": "Được nhé, 9 giờ sáng mai gặp lại!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d3-q1",
+        "prompt": "Ngày mai là thứ mấy?",
+        "options": [
+          "Thứ Sáu",
+          "Thứ Bảy",
+          "Chủ nhật",
+          "Thứ Hai"
+        ],
+        "correctIndex": 1,
+        "explanation": "Lan mở đầu bằng «明天是星期六» (Ngày mai là thứ Bảy).",
+        "optionsZh": [
+          "星期五",
+          "星期六",
+          "星期天",
+          "星期一"
+        ]
+      },
+      {
+        "id": "hsk1-d3-q2",
+        "prompt": "Hai bạn hẹn gặp nhau lúc mấy giờ?",
+        "options": [
+          "8 giờ sáng",
+          "9 giờ sáng",
+          "2 giờ chiều",
+          "7 giờ tối"
+        ],
+        "correctIndex": 1,
+        "explanation": "Hai bạn thống nhất «上午九点见面» (9 giờ sáng gặp nhau).",
+        "optionsZh": [
+          "上午八点",
+          "上午九点",
+          "下午两点",
+          "晚上七点"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "星期六",
+        "pinyin": "xīngqīliù",
+        "meaning": "thứ Bảy"
+      },
+      {
+        "hanzi": "学校",
+        "pinyin": "xuéxiào",
+        "meaning": "trường học"
+      },
+      {
+        "hanzi": "看书",
+        "pinyin": "kàn shū",
+        "meaning": "đọc sách"
+      },
+      {
+        "hanzi": "见面",
+        "pinyin": "jiànmiàn",
+        "meaning": "gặp mặt"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d4",
+    "level": 1,
+    "lessonBadge": "Bài 4",
+    "topicTitle": "Bữa sáng của hai bạn",
+    "durationSec": 10,
+    "cover": "food",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "早上好！你想吃什么？",
+        "pinyin": "Zǎoshang hǎo! Nǐ xiǎng chī shénme?",
+        "vi": "Chào buổi sáng! Bạn muốn ăn gì?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我想吃两个包子。你呢？",
+        "pinyin": "Wǒ xiǎng chī liǎng ge bāozi. Nǐ ne?",
+        "vi": "Mình muốn ăn hai cái bánh bao. Còn bạn?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我吃面包，喝牛奶。",
+        "pinyin": "Wǒ chī miànbāo, hē niúnǎi.",
+        "vi": "Mình ăn bánh mì và uống sữa."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d4-q1",
+        "prompt": "B muốn ăn mấy cái bánh bao?",
+        "options": [
+          "Một cái",
+          "Ba cái",
+          "Bốn cái",
+          "Hai cái"
+        ],
+        "correctIndex": 3,
+        "explanation": "两个包子 là hai cái bánh bao.",
+        "optionsZh": [
+          "一个",
+          "三个",
+          "四个",
+          "两个"
+        ]
+      },
+      {
+        "id": "hsk1-d4-q2",
+        "prompt": "A uống gì vào bữa sáng?",
+        "options": [
+          "Trà",
+          "Sữa",
+          "Nước lọc",
+          "Nước táo"
+        ],
+        "correctIndex": 1,
+        "explanation": "A nói 喝牛奶, nghĩa là uống sữa.",
+        "optionsZh": [
+          "茶",
+          "牛奶",
+          "白开水",
+          "苹果汁"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "包子",
+        "pinyin": "bāozi",
+        "meaning": "bánh bao"
+      },
+      {
+        "hanzi": "牛奶",
+        "pinyin": "niúnǎi",
+        "meaning": "sữa bò"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d5",
+    "level": 1,
+    "lessonBadge": "Bài 5",
+    "topicTitle": "Tìm điện thoại",
+    "durationSec": 8,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我的手机在哪儿？",
+        "pinyin": "Wǒ de shǒujī zài nǎr?",
+        "vi": "Điện thoại của mình ở đâu nhỉ?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "在桌子上吗？",
+        "pinyin": "Zài zhuōzi shang ma?",
+        "vi": "Có ở trên bàn không?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "不在。啊，在书下面！",
+        "pinyin": "Bú zài. À, zài shū xiàmian!",
+        "vi": "Không. À, ở dưới quyển sách!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d5-q1",
+        "prompt": "A đang tìm vật gì?",
+        "options": [
+          "Máy tính",
+          "Quyển sách",
+          "Điện thoại",
+          "Cái bàn"
+        ],
+        "correctIndex": 2,
+        "explanation": "手机 là điện thoại di động.",
+        "optionsZh": [
+          "电脑",
+          "书",
+          "手机",
+          "桌子"
+        ]
+      },
+      {
+        "id": "hsk1-d5-q2",
+        "prompt": "A tìm thấy đồ ở đâu?",
+        "options": [
+          "Trên sách",
+          "Trong túi",
+          "Dưới ghế",
+          "Dưới sách"
+        ],
+        "correctIndex": 3,
+        "explanation": "书下面 là phía dưới quyển sách. B chỉ hỏi thử về cái bàn.",
+        "optionsZh": [
+          "在书上面",
+          "在包里",
+          "在椅子下面",
+          "在书下面"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "手机",
+        "pinyin": "shǒujī",
+        "meaning": "điện thoại di động"
+      },
+      {
+        "hanzi": "桌子",
+        "pinyin": "zhuōzi",
+        "meaning": "cái bàn"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d6",
+    "level": 1,
+    "lessonBadge": "Bài 6",
+    "topicTitle": "Nhà có mấy người?",
+    "durationSec": 13,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你家有几口人？",
+        "pinyin": "Nǐ jiā yǒu jǐ kǒu rén?",
+        "vi": "Nhà bạn có mấy người?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "四口人。爸爸、妈妈、姐姐和我。",
+        "pinyin": "Sì kǒu rén. Bàba, māma, jiějie hé wǒ.",
+        "vi": "Bốn người. Bố, mẹ, chị gái và mình."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你姐姐是老师吗？",
+        "pinyin": "Nǐ jiějie shì lǎoshī ma?",
+        "vi": "Chị bạn là giáo viên à?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "不是，她是医生。",
+        "pinyin": "Bú shì, tā shì yīshēng.",
+        "vi": "Không, chị ấy là bác sĩ."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d6-q1",
+        "prompt": "Gia đình B có bao nhiêu người?",
+        "options": [
+          "Ba người",
+          "Bốn người",
+          "Năm người",
+          "Hai người"
+        ],
+        "correctIndex": 1,
+        "explanation": "四口人 dùng lượng từ 口 để đếm thành viên gia đình.",
+        "optionsZh": [
+          "三口人",
+          "四口人",
+          "五口人",
+          "两口人"
+        ]
+      },
+      {
+        "id": "hsk1-d6-q2",
+        "prompt": "Chị của B làm nghề gì?",
+        "options": [
+          "Giáo viên",
+          "Nhân viên bán hàng",
+          "Đầu bếp",
+          "Bác sĩ"
+        ],
+        "correctIndex": 3,
+        "explanation": "B phủ định 老师 rồi nói 她是医生.",
+        "optionsZh": [
+          "老师",
+          "售货员",
+          "厨师",
+          "医生"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "姐姐",
+        "pinyin": "jiějie",
+        "meaning": "chị gái"
+      },
+      {
+        "hanzi": "医生",
+        "pinyin": "yīshēng",
+        "meaning": "bác sĩ"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d7",
+    "level": 1,
+    "lessonBadge": "Bài 7",
+    "topicTitle": "Trời mưa rồi",
+    "durationSec": 11,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "今天下雨了，你还去学校吗？",
+        "pinyin": "Jīntiān xià yǔ le, nǐ hái qù xuéxiào ma?",
+        "vi": "Hôm nay trời mưa rồi, bạn vẫn đi học chứ?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "去。爸爸开车送我去。",
+        "pinyin": "Qù. Bàba kāichē sòng wǒ qù.",
+        "vi": "Có. Bố lái xe đưa mình đi."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "好，我们学校见！",
+        "pinyin": "Hǎo, wǒmen xuéxiào jiàn!",
+        "vi": "Được, gặp nhau ở trường nhé!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d7-q1",
+        "prompt": "Thời tiết hôm nay thế nào?",
+        "options": [
+          "Có mưa",
+          "Có tuyết",
+          "Nắng nóng",
+          "Nhiều gió"
+        ],
+        "correctIndex": 0,
+        "explanation": "下雨了 cho biết trời đã đổ mưa.",
+        "optionsZh": [
+          "下雨",
+          "下雪",
+          "天晴，很热",
+          "风很大"
+        ]
+      },
+      {
+        "id": "hsk1-d7-q2",
+        "prompt": "B đến trường bằng cách nào?",
+        "options": [
+          "Đi bộ",
+          "Bố lái xe đưa đi",
+          "Đi tàu",
+          "Đi xe buýt"
+        ],
+        "correctIndex": 1,
+        "explanation": "爸爸开车送我去 nghĩa là bố lái xe đưa mình đi.",
+        "optionsZh": [
+          "走路去",
+          "爸爸开车送我去",
+          "坐火车去",
+          "坐公共汽车去"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "下雨",
+        "pinyin": "xià yǔ",
+        "meaning": "mưa"
+      },
+      {
+        "hanzi": "开车",
+        "pinyin": "kāichē",
+        "meaning": "lái xe"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d8",
+    "level": 1,
+    "lessonBadge": "Bài 8",
+    "topicTitle": "Một ngày ở lớp",
+    "durationSec": 10,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你们上午有几节课？",
+        "pinyin": "Nǐmen shàngwǔ yǒu jǐ jié kè?",
+        "vi": "Buổi sáng các bạn có mấy tiết học?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "两节。我们十点下课。",
+        "pinyin": "Liǎng jié. Wǒmen shí diǎn xiàkè.",
+        "vi": "Hai tiết. Chúng mình tan học lúc mười giờ."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "下课后一起去书店吧！",
+        "pinyin": "Xiàkè hòu yìqǐ qù shūdiàn ba!",
+        "vi": "Tan học cùng đi hiệu sách nhé!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d8-q1",
+        "prompt": "B tan học lúc nào?",
+        "options": [
+          "8 giờ sáng",
+          "9 giờ sáng",
+          "11 giờ sáng",
+          "10 giờ sáng"
+        ],
+        "correctIndex": 3,
+        "explanation": "十点下课 là tan học lúc mười giờ.",
+        "optionsZh": [
+          "上午八点",
+          "上午九点",
+          "上午十一点",
+          "上午十点"
+        ]
+      },
+      {
+        "id": "hsk1-d8-q2",
+        "prompt": "A muốn đi đâu sau giờ học?",
+        "options": [
+          "Thư viện",
+          "Hiệu sách",
+          "Nhà ăn",
+          "Sân bóng"
+        ],
+        "correctIndex": 1,
+        "explanation": "去书店 là đi hiệu sách.",
+        "optionsZh": [
+          "图书馆",
+          "书店",
+          "食堂",
+          "球场"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "下课",
+        "pinyin": "xiàkè",
+        "meaning": "tan học"
+      },
+      {
+        "hanzi": "书店",
+        "pinyin": "shūdiàn",
+        "meaning": "hiệu sách"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d9",
+    "level": 1,
+    "lessonBadge": "Bài 9",
+    "topicTitle": "Về nhà ngày nào?",
+    "durationSec": 10,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你今天回家吗？",
+        "pinyin": "Nǐ jīntiān huí jiā ma?",
+        "vi": "Hôm nay bạn về nhà à?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我明天回家，坐火车。",
+        "pinyin": "Wǒ míngtiān huí jiā, zuò huǒchē.",
+        "vi": "Ngày mai mình về, đi tàu hỏa."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "几点的火车？",
+        "pinyin": "Jǐ diǎn de huǒchē?",
+        "vi": "Tàu mấy giờ?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "下午三点的。",
+        "pinyin": "Xiàwǔ sān diǎn de.",
+        "vi": "Ba giờ chiều."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d9-q1",
+        "prompt": "Ngày nào B về nhà?",
+        "options": [
+          "Hôm nay",
+          "Hôm qua",
+          "Ngày mai",
+          "Ngày kia"
+        ],
+        "correctIndex": 2,
+        "explanation": "B nói 明天, khác với 今天 trong câu hỏi.",
+        "optionsZh": [
+          "今天",
+          "昨天",
+          "明天",
+          "后天"
+        ]
+      },
+      {
+        "id": "hsk1-d9-q2",
+        "prompt": "Tàu khởi hành lúc nào?",
+        "options": [
+          "3 giờ sáng",
+          "13 giờ",
+          "17 giờ",
+          "15 giờ"
+        ],
+        "correctIndex": 3,
+        "explanation": "下午三点 là ba giờ chiều, tức 15 giờ.",
+        "optionsZh": [
+          "凌晨三点",
+          "下午一点",
+          "下午五点",
+          "下午三点"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "明天",
+        "pinyin": "míngtiān",
+        "meaning": "ngày mai"
+      },
+      {
+        "hanzi": "火车",
+        "pinyin": "huǒchē",
+        "meaning": "tàu hỏa"
+      }
+    ]
+  },
+  {
+    "id": "hsk1-d10",
+    "level": 1,
+    "lessonBadge": "Bài 10",
+    "topicTitle": "Chọn món cho buổi tối",
+    "durationSec": 11,
+    "cover": "food",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "晚上我们吃米饭吗？",
+        "pinyin": "Wǎnshang wǒmen chī mǐfàn ma?",
+        "vi": "Tối nay chúng mình ăn cơm à?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我想吃饺子。你会做吗？",
+        "pinyin": "Wǒ xiǎng chī jiǎozi. Nǐ huì zuò ma?",
+        "vi": "Mình muốn ăn sủi cảo. Bạn biết làm không?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我不会。我们去饭店吃吧。",
+        "pinyin": "Wǒ bú huì. Wǒmen qù fàndiàn chī ba.",
+        "vi": "Mình không biết. Ra quán ăn nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk1-d10-q1",
+        "prompt": "B muốn ăn gì?",
+        "options": [
+          "Cơm",
+          "Sủi cảo",
+          "Mì",
+          "Bánh bao"
+        ],
+        "correctIndex": 1,
+        "explanation": "B nói 我想吃饺子, mình muốn ăn sủi cảo.",
+        "optionsZh": [
+          "米饭",
+          "饺子",
+          "面条",
+          "包子"
+        ]
+      },
+      {
+        "id": "hsk1-d10-q2",
+        "prompt": "Vì sao A đề nghị ra quán?",
+        "options": [
+          "Nhà hết gạo",
+          "Đã muộn",
+          "Không thích sủi cảo",
+          "Không biết làm món đó"
+        ],
+        "correctIndex": 3,
+        "explanation": "我不会 trả lời câu hỏi về khả năng làm sủi cảo.",
+        "optionsZh": [
+          "家里没有米了",
+          "时间太晚了",
+          "不喜欢吃饺子",
+          "不会做饺子"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "饺子",
+        "pinyin": "jiǎozi",
+        "meaning": "sủi cảo"
+      },
+      {
+        "hanzi": "饭店",
+        "pinyin": "fàndiàn",
+        "meaning": "quán ăn"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d1",
+    "level": 2,
+    "lessonBadge": "Bài 1",
+    "topicTitle": "Ở cửa hàng",
+    "durationSec": 78,
+    "cover": "dialogue-shop",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Nhân viên",
+        "gender": "male",
+        "hanzi": "欢迎光临！请问您要找什么？",
+        "pinyin": "Huānyíng guānglín! Qǐngwèn nín yào zhǎo shénme?",
+        "vi": "Hoan nghênh quý khách! Xin hỏi bạn đang tìm mua gì?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Khách nữ",
+        "gender": "female",
+        "hanzi": "我想买一本学习汉语的书，送给弟弟。",
+        "pinyin": "Wǒ xiǎng mǎi yì běn xuéxí Hànyǔ de shū, sòng gěi dìdi.",
+        "vi": "Mình muốn mua một quyển sách học tiếng Hán để tặng em trai."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Nhân viên",
+        "gender": "male",
+        "hanzi": "左边这几本都是新到的，卖得非常好。",
+        "pinyin": "Zuǒbiān zhè jǐ běn dōu shì xīn dào de, mài de fēicháng hǎo.",
+        "vi": "Mấy quyển bên trái đều mới về, bán rất chạy."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Khách nữ",
+        "gender": "female",
+        "hanzi": "好的，我买这一本吧，可以刷卡吗？",
+        "pinyin": "Hǎo de, wǒ mǎi zhè yì běn ba, kěyǐ shuākǎ ma?",
+        "vi": "Được, mình lấy quyển này nhé, có quẹt thẻ được không?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d1-q1",
+        "prompt": "Khách định mua quà cho ai?",
+        "options": [
+          "Em gái",
+          "Bạn học",
+          "Em trai",
+          "Bố"
+        ],
+        "correctIndex": 2,
+        "explanation": "送给弟弟 có nghĩa là tặng cho em trai.",
+        "optionsZh": [
+          "妹妹",
+          "同学",
+          "弟弟",
+          "爸爸"
+        ]
+      },
+      {
+        "id": "hsk2-d1-q2",
+        "prompt": "Người nữ muốn mua gì?",
+        "options": [
+          "Sách",
+          "Áo",
+          "Giày",
+          "Túi"
+        ],
+        "correctIndex": 0,
+        "explanation": "Người nữ nói «我想买一本学习汉语的书» (muốn mua một quyển sách).",
+        "optionsZh": [
+          "书",
+          "上衣",
+          "鞋",
+          "包"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "欢迎",
+        "pinyin": "huānyíng",
+        "meaning": "hoan nghênh, chào mừng"
+      },
+      {
+        "hanzi": "送给",
+        "pinyin": "sòng gěi",
+        "meaning": "tặng cho"
+      },
+      {
+        "hanzi": "左边",
+        "pinyin": "zuǒbiān",
+        "meaning": "bên trái"
+      },
+      {
+        "hanzi": "非常",
+        "pinyin": "fēicháng",
+        "meaning": "vô cùng, rất"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d2",
+    "level": 2,
+    "lessonBadge": "Bài 2",
+    "topicTitle": "Hỏi đường đi sân bay",
+    "durationSec": 64,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Hành khách",
+        "gender": "male",
+        "hanzi": "请问，从这儿到机场坐公共汽车要多久？",
+        "pinyin": "Qǐngwèn, cóng zhèr dào jīchǎng zuò gōnggòng qìchē yào duō jiǔ?",
+        "vi": "Cho hỏi từ đây ra sân bay đi xe buýt mất bao lâu?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Nhân viên lễ tân",
+        "gender": "female",
+        "hanzi": "坐公共汽车大概要一个小时，坐地铁更快，只要三十分钟。",
+        "pinyin": "Zuò gōnggòng qìchē dàgài yào yí gè xiǎoshí, zuò dìtiě gèng kuài, zhǐ yào sānshí fēnzhōng.",
+        "vi": "Đi xe buýt khoảng 1 tiếng, đi tàu điện ngầm nhanh hơn, chỉ mất 30 phút."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Hành khách",
+        "gender": "male",
+        "hanzi": "那我坐地铁去吧，谢谢你的帮助！",
+        "pinyin": "Nà wǒ zuò dìtiě qù ba, xièxie nǐ de bāngzhù!",
+        "vi": "Vậy mình đi tàu điện ngầm nhé, cảm ơn sự giúp đỡ của bạn!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d2-q1",
+        "prompt": "Người nam muốn đi đến đâu?",
+        "options": [
+          "Bệnh viện",
+          "Sân bay",
+          "Nhà ga",
+          "Khách sạn"
+        ],
+        "correctIndex": 1,
+        "explanation": "Người nam hỏi đường «从这儿到机场» (từ đây đến sân bay).",
+        "optionsZh": [
+          "医院",
+          "机场",
+          "火车站",
+          "宾馆"
+        ]
+      },
+      {
+        "id": "hsk2-d2-q2",
+        "prompt": "Đi tàu điện ngầm mất bao lâu?",
+        "options": [
+          "15 phút",
+          "30 phút",
+          "45 phút",
+          "1 tiếng"
+        ],
+        "correctIndex": 1,
+        "explanation": "Lễ tân trả lời «坐地铁更快，只要三十分钟» (chỉ mất 30 phút).",
+        "optionsZh": [
+          "十五分钟",
+          "三十分钟",
+          "四十五分钟",
+          "一个小时"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "机场",
+        "pinyin": "jīchǎng",
+        "meaning": "sân bay"
+      },
+      {
+        "hanzi": "公共汽车",
+        "pinyin": "gōnggòng qìchē",
+        "meaning": "xe buýt"
+      },
+      {
+        "hanzi": "小时",
+        "pinyin": "xiǎoshí",
+        "meaning": "giờ, tiếng đồng hồ"
+      },
+      {
+        "hanzi": "帮助",
+        "pinyin": "bāngzhù",
+        "meaning": "giúp đỡ"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d3",
+    "level": 2,
+    "lessonBadge": "Bài 3",
+    "topicTitle": "Cuối tuần cùng gia đình",
+    "durationSec": 58,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Mẹ",
+        "gender": "female",
+        "hanzi": "今天晚上爸爸做鱼和鸡蛋汤，你几点回家？",
+        "pinyin": "Jīntiān wǎnshang bàba zuò yú hé jīdàn tāng, nǐ jǐ diǎn huí jiā?",
+        "vi": "Tối nay bố nấu món cá và canh trứng, mấy giờ con về nhà?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Con trai",
+        "gender": "male",
+        "hanzi": "我六点下班，六点半就到家。",
+        "pinyin": "Wǒ liù diǎn xiàbān, liù diǎn bàn jiù dào jiā.",
+        "vi": "Con 6 giờ tan làm, 6 rưỡi là về tới nhà ạ."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d3-q1",
+        "prompt": "Tối nay bố nấu món gì?",
+        "options": [
+          "Thịt bò và mì",
+          "Cá và canh trứng",
+          "Sủi cảo",
+          "Thịt gà"
+        ],
+        "correctIndex": 1,
+        "explanation": "Mẹ nói «爸爸做鱼和鸡蛋汤» (bố nấu cá và canh trứng).",
+        "optionsZh": [
+          "牛肉和面条",
+          "鱼和鸡蛋汤",
+          "饺子",
+          "鸡肉"
+        ]
+      },
+      {
+        "id": "hsk2-d3-q2",
+        "prompt": "Người con về tới nhà lúc mấy giờ?",
+        "options": [
+          "5 giờ rưỡi",
+          "6 giờ đúng",
+          "6 giờ rưỡi",
+          "7 giờ tối"
+        ],
+        "correctIndex": 2,
+        "explanation": "Người con đáp «六点半就到家» (6 giờ rưỡi về tới nhà).",
+        "optionsZh": [
+          "五点半",
+          "六点整",
+          "六点半",
+          "晚上七点"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "晚上",
+        "pinyin": "wǎnshang",
+        "meaning": "buổi tối"
+      },
+      {
+        "hanzi": "鱼",
+        "pinyin": "yú",
+        "meaning": "cá"
+      },
+      {
+        "hanzi": "鸡蛋",
+        "pinyin": "jīdàn",
+        "meaning": "trứng gà"
+      },
+      {
+        "hanzi": "到家",
+        "pinyin": "dào jiā",
+        "meaning": "về tới nhà"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d4",
+    "level": 2,
+    "lessonBadge": "Bài 4",
+    "topicTitle": "Chuyến xe buýt sáng nay",
+    "durationSec": 12,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你怎么还在这儿等车？",
+        "pinyin": "Nǐ zěnme hái zài zhèr děng chē?",
+        "vi": "Sao bạn vẫn đứng đây đợi xe?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我等了二十分钟，公交车还没来。",
+        "pinyin": "Wǒ děng le èrshí fēnzhōng, gōngjiāochē hái méi lái.",
+        "vi": "Mình đợi hai mươi phút rồi mà xe buýt vẫn chưa đến."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "地铁站很近，坐地铁吧。",
+        "pinyin": "Dìtiězhàn hěn jìn, zuò dìtiě ba.",
+        "vi": "Ga tàu điện ngầm gần đây, đi tàu điện ngầm nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d4-q1",
+        "prompt": "B đã đợi bao lâu?",
+        "options": [
+          "10 phút",
+          "12 phút",
+          "20 phút",
+          "30 phút"
+        ],
+        "correctIndex": 2,
+        "explanation": "二十分钟 là hai mươi phút.",
+        "optionsZh": [
+          "十分钟",
+          "十二分钟",
+          "二十分钟",
+          "三十分钟"
+        ]
+      },
+      {
+        "id": "hsk2-d4-q2",
+        "prompt": "A gợi ý đổi sang phương tiện nào?",
+        "options": [
+          "Tàu điện ngầm",
+          "Taxi",
+          "Xe đạp",
+          "Tàu hỏa"
+        ],
+        "correctIndex": 0,
+        "explanation": "坐地铁吧 là lời đề nghị đi tàu điện ngầm.",
+        "optionsZh": [
+          "地铁",
+          "出租车",
+          "自行车",
+          "火车"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "公交车",
+        "pinyin": "gōngjiāochē",
+        "meaning": "xe buýt"
+      },
+      {
+        "hanzi": "地铁站",
+        "pinyin": "dìtiězhàn",
+        "meaning": "ga tàu điện ngầm"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d5",
+    "level": 2,
+    "lessonBadge": "Bài 5",
+    "topicTitle": "Chiếc cặp mới",
+    "durationSec": 11,
+    "cover": "shopping",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "这个黑色的书包多少钱？",
+        "pinyin": "Zhège hēisè de shūbāo duōshao qián?",
+        "vi": "Cặp màu đen này giá bao nhiêu?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "八十块。红色的比它便宜十块。",
+        "pinyin": "Bāshí kuài. Hóngsè de bǐ tā piányi shí kuài.",
+        "vi": "Tám mươi tệ. Cái màu đỏ rẻ hơn mười tệ."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "那我买红色的。",
+        "pinyin": "Nà wǒ mǎi hóngsè de.",
+        "vi": "Vậy mình mua cái màu đỏ."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d5-q1",
+        "prompt": "A chọn chiếc cặp màu gì?",
+        "options": [
+          "Đen",
+          "Đỏ",
+          "Trắng",
+          "Xanh lá"
+        ],
+        "correctIndex": 1,
+        "explanation": "Câu cuối 我买红色的 xác nhận màu được chọn.",
+        "optionsZh": [
+          "黑色",
+          "红色",
+          "白色",
+          "绿色"
+        ]
+      },
+      {
+        "id": "hsk2-d5-q2",
+        "prompt": "A phải trả bao nhiêu?",
+        "options": [
+          "80 tệ",
+          "90 tệ",
+          "70 tệ",
+          "10 tệ"
+        ],
+        "correctIndex": 2,
+        "explanation": "Cặp đen giá 80 tệ. 便宜十块 cho biết cặp đỏ rẻ hơn 10 tệ.",
+        "optionsZh": [
+          "八十块",
+          "九十块",
+          "七十块",
+          "十块"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "书包",
+        "pinyin": "shūbāo",
+        "meaning": "cặp sách"
+      },
+      {
+        "hanzi": "便宜",
+        "pinyin": "piányi",
+        "meaning": "rẻ"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d6",
+    "level": 2,
+    "lessonBadge": "Bài 6",
+    "topicTitle": "Sinh nhật bà",
+    "durationSec": 13,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "今天是奶奶的生日，你准备了什么？",
+        "pinyin": "Jīntiān shì nǎinai de shēngrì, nǐ zhǔnbèi le shénme?",
+        "vi": "Hôm nay sinh nhật bà nội, bạn đã chuẩn bị gì?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我给她买了一件衣服。你呢？",
+        "pinyin": "Wǒ gěi tā mǎi le yí jiàn yīfu. Nǐ ne?",
+        "vi": "Mình mua cho bà một món đồ mặc. Còn bạn?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我想给她唱一首歌。",
+        "pinyin": "Wǒ xiǎng gěi tā chàng yì shǒu gē.",
+        "vi": "Mình muốn hát tặng bà một bài."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d6-q1",
+        "prompt": "Hôm nay là sinh nhật ai?",
+        "options": [
+          "Bà nội",
+          "Bà ngoại",
+          "Mẹ",
+          "Chị gái"
+        ],
+        "correctIndex": 0,
+        "explanation": "奶奶 chỉ mẹ của bố, tức bà nội.",
+        "optionsZh": [
+          "奶奶",
+          "外婆",
+          "妈妈",
+          "姐姐"
+        ]
+      },
+      {
+        "id": "hsk2-d6-q2",
+        "prompt": "A định làm gì tặng bà?",
+        "options": [
+          "Mua áo",
+          "Nấu mì",
+          "Hát một bài",
+          "Mua hoa"
+        ],
+        "correctIndex": 2,
+        "explanation": "给她唱一首歌 là hát tặng bà một bài. B mới là người mua áo.",
+        "optionsZh": [
+          "买衣服",
+          "煮面条",
+          "唱一首歌",
+          "买花"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "奶奶",
+        "pinyin": "nǎinai",
+        "meaning": "bà nội"
+      },
+      {
+        "hanzi": "生日",
+        "pinyin": "shēngrì",
+        "meaning": "sinh nhật"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d7",
+    "level": 2,
+    "lessonBadge": "Bài 7",
+    "topicTitle": "Tập thể thao sau giờ học",
+    "durationSec": 13,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "放学后一起打篮球，怎么样？",
+        "pinyin": "Fàngxué hòu yìqǐ dǎ lánqiú, zěnmeyàng?",
+        "vi": "Tan học đi chơi bóng rổ cùng nhau nhé?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "今天我有点儿累，明天可以吗？",
+        "pinyin": "Jīntiān wǒ yǒudiǎnr lèi, míngtiān kěyǐ ma?",
+        "vi": "Hôm nay mình hơi mệt. Ngày mai được không?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "好，明天下午五点见。",
+        "pinyin": "Hǎo, míngtiān xiàwǔ wǔ diǎn jiàn.",
+        "vi": "Được, năm giờ chiều mai gặp nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d7-q1",
+        "prompt": "Vì sao B chưa muốn chơi ngay?",
+        "options": [
+          "Đang mưa",
+          "Phải đi thi",
+          "Quên mang bóng",
+          "Hơi mệt"
+        ],
+        "correctIndex": 3,
+        "explanation": "有点儿累 diễn tả cảm giác hơi mệt.",
+        "optionsZh": [
+          "正在下雨",
+          "要参加考试",
+          "忘了带球",
+          "有点儿累"
+        ]
+      },
+      {
+        "id": "hsk2-d7-q2",
+        "prompt": "Họ chốt thời gian nào?",
+        "options": [
+          "17 giờ ngày mai",
+          "17 giờ hôm nay",
+          "5 giờ sáng mai",
+          "16 giờ ngày mai"
+        ],
+        "correctIndex": 0,
+        "explanation": "明天下午五点 là 5 giờ chiều mai.",
+        "optionsZh": [
+          "明天下午五点",
+          "今天下午五点",
+          "明天早上五点",
+          "明天下午四点"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "篮球",
+        "pinyin": "lánqiú",
+        "meaning": "bóng rổ"
+      },
+      {
+        "hanzi": "累",
+        "pinyin": "lèi",
+        "meaning": "mệt"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d8",
+    "level": 2,
+    "lessonBadge": "Bài 8",
+    "topicTitle": "Gọi đồ uống cho hai người",
+    "durationSec": 11,
+    "cover": "food",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你要红茶还是绿茶？",
+        "pinyin": "Nǐ yào hóngchá háishi lǜchá?",
+        "vi": "Bạn muốn hồng trà hay trà xanh?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我要绿茶，不要太热。",
+        "pinyin": "Wǒ yào lǜchá, bú yào tài rè.",
+        "vi": "Mình muốn trà xanh, đừng nóng quá."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "那好，一杯绿茶，一杯红茶。",
+        "pinyin": "Nà hǎo, yì bēi lǜchá, yì bēi hóngchá.",
+        "vi": "Được, một cốc trà xanh và một cốc hồng trà."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d8-q1",
+        "prompt": "B có yêu cầu gì về trà?",
+        "options": [
+          "Thêm sữa",
+          "Thêm đá",
+          "Đừng nóng quá",
+          "Không đường"
+        ],
+        "correctIndex": 2,
+        "explanation": "不要太热 nghĩa là đừng quá nóng.",
+        "optionsZh": [
+          "加牛奶",
+          "加冰",
+          "不要太热",
+          "不要加糖"
+        ]
+      },
+      {
+        "id": "hsk2-d8-q2",
+        "prompt": "Hai người gọi tổng cộng bao nhiêu cốc?",
+        "options": [
+          "Hai cốc",
+          "Một cốc",
+          "Ba cốc",
+          "Bốn cốc"
+        ],
+        "correctIndex": 0,
+        "explanation": "一杯绿茶 và 一杯红茶 là mỗi loại một cốc.",
+        "optionsZh": [
+          "两杯",
+          "一杯",
+          "三杯",
+          "四杯"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "绿茶",
+        "pinyin": "lǜchá",
+        "meaning": "trà xanh"
+      },
+      {
+        "hanzi": "红茶",
+        "pinyin": "hóngchá",
+        "meaning": "hồng trà"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d9",
+    "level": 2,
+    "lessonBadge": "Bài 9",
+    "topicTitle": "Tìm phòng học mới",
+    "durationSec": 12,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我们还在三楼上课吗？",
+        "pinyin": "Wǒmen hái zài sān lóu shàngkè ma?",
+        "vi": "Chúng mình vẫn học ở tầng ba à?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "今天在二楼，洗手间右边的教室。",
+        "pinyin": "Jīntiān zài èr lóu, xǐshǒujiān yòubian de jiàoshì.",
+        "vi": "Hôm nay học ở tầng hai, phòng bên phải nhà vệ sinh."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "好，我现在就下去。",
+        "pinyin": "Hǎo, wǒ xiànzài jiù xiàqu.",
+        "vi": "Được, giờ mình xuống ngay."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d9-q1",
+        "prompt": "Hôm nay lớp học ở tầng nào?",
+        "options": [
+          "Tầng ba",
+          "Tầng hai",
+          "Tầng một",
+          "Tầng bốn"
+        ],
+        "correctIndex": 1,
+        "explanation": "B xác nhận 今天在二楼, hôm nay ở tầng hai.",
+        "optionsZh": [
+          "三楼",
+          "二楼",
+          "一楼",
+          "四楼"
+        ]
+      },
+      {
+        "id": "hsk2-d9-q2",
+        "prompt": "Phòng học nằm ở vị trí nào?",
+        "options": [
+          "Bên trái nhà vệ sinh",
+          "Đối diện cổng",
+          "Bên phải nhà vệ sinh",
+          "Phía sau thư viện"
+        ],
+        "correctIndex": 2,
+        "explanation": "洗手间右边 nghĩa là bên phải nhà vệ sinh.",
+        "optionsZh": [
+          "洗手间左边",
+          "大门对面",
+          "洗手间右边",
+          "图书馆后面"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "教室",
+        "pinyin": "jiàoshì",
+        "meaning": "phòng học"
+      },
+      {
+        "hanzi": "右边",
+        "pinyin": "yòubian",
+        "meaning": "bên phải"
+      }
+    ]
+  },
+  {
+    "id": "hsk2-d10",
+    "level": 2,
+    "lessonBadge": "Bài 10",
+    "topicTitle": "Đi bộ hay gọi xe?",
+    "durationSec": 15,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "从这儿走到电影院要多长时间？",
+        "pinyin": "Cóng zhèr zǒu dào diànyǐngyuàn yào duō cháng shíjiān?",
+        "vi": "Đi bộ từ đây đến rạp phim mất bao lâu?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "走路要半个小时，打车只要十分钟。",
+        "pinyin": "Zǒulù yào bàn ge xiǎoshí, dǎchē zhǐ yào shí fēnzhōng.",
+        "vi": "Đi bộ mất nửa tiếng, đi taxi chỉ mất mười phút."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "电影快开始了，我们打车吧。",
+        "pinyin": "Diànyǐng kuài kāishǐ le, wǒmen dǎchē ba.",
+        "vi": "Phim sắp bắt đầu rồi, mình đi taxi nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk2-d10-q1",
+        "prompt": "Đi bộ đến rạp mất bao lâu?",
+        "options": [
+          "30 phút",
+          "10 phút",
+          "15 phút",
+          "1 giờ"
+        ],
+        "correctIndex": 0,
+        "explanation": "半个小时 là nửa giờ.",
+        "optionsZh": [
+          "三十分钟",
+          "十分钟",
+          "十五分钟",
+          "一个小时"
+        ]
+      },
+      {
+        "id": "hsk2-d10-q2",
+        "prompt": "Vì sao A muốn đi taxi?",
+        "options": [
+          "Trời đang mưa",
+          "Không biết đường",
+          "Phim sắp bắt đầu",
+          "Vé xe được giảm giá"
+        ],
+        "correctIndex": 2,
+        "explanation": "快开始了 báo hiệu phim sắp bắt đầu nên A chọn cách nhanh hơn.",
+        "optionsZh": [
+          "正在下雨",
+          "不认识路",
+          "电影快开始了",
+          "车票打折"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "走路",
+        "pinyin": "zǒulù",
+        "meaning": "đi bộ"
+      },
+      {
+        "hanzi": "打车",
+        "pinyin": "dǎchē",
+        "meaning": "đi taxi"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d1",
+    "level": 3,
+    "lessonBadge": "Bài 1",
+    "topicTitle": "Thảo luận kế hoạch công việc",
+    "durationSec": 72,
+    "cover": "office",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Trưởng nhóm",
+        "gender": "female",
+        "hanzi": "小王，下午三点的会议资料准备好了吗？",
+        "pinyin": "Xiǎo Wáng, xiàwǔ sān diǎn de huìyì zīliào zhǔnbèi hǎo le ma?",
+        "vi": "Tiểu Vương, tài liệu cuộc họp 3 giờ chiều chuẩn bị xong chưa?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Tiểu Vương",
+        "gender": "male",
+        "hanzi": "已经打印好了，我还把电子版发到了您的邮箱。",
+        "pinyin": "Yǐjīng dǎyìn hǎo le, wǒ hái bǎ diànzǐbǎn fā dào le nín de yóuxiāng.",
+        "vi": "Em đã in xong rồi, em còn gửi cả bản điện tử vào email của chị nữa."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Trưởng nhóm",
+        "gender": "female",
+        "hanzi": "做得很好！开会前我们再去三楼会议室检查一下电脑。",
+        "pinyin": "Zuò de hěn hǎo! Kāihuì qián wǒmen zài qù sān lóu huìyìshì jiǎnchá yíxià diànnǎo.",
+        "vi": "Làm tốt lắm! Trước khi họp chúng ta lên phòng họp tầng 3 kiểm tra lại máy tính nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d1-q1",
+        "prompt": "Cuộc họp diễn ra lúc mấy giờ và ở đâu?",
+        "options": [
+          "2 giờ chiều ở tầng 2",
+          "3 giờ chiều ở phòng họp tầng 3",
+          "9 giờ sáng ở văn phòng",
+          "4 giờ chiều ở tầng 5"
+        ],
+        "correctIndex": 1,
+        "explanation": "Cuộc họp lúc «下午三点» tại «三楼会议室» (phòng họp tầng 3).",
+        "optionsZh": [
+          "下午两点，在二楼",
+          "下午三点，在三楼会议室",
+          "上午九点，在办公室",
+          "下午四点，在五楼"
+        ]
+      },
+      {
+        "id": "hsk3-d1-q2",
+        "prompt": "Tiểu Vương đã gửi bản điện tử qua đâu?",
+        "options": [
+          "Tin nhắn điện thoại",
+          "Hộp thư email",
+          "USB",
+          "Chưa kịp gửi"
+        ],
+        "correctIndex": 1,
+        "explanation": "Tiểu Vương nói «发到了您的邮箱» (gửi vào hộp thư email).",
+        "optionsZh": [
+          "手机短信",
+          "电子邮箱",
+          "优盘",
+          "还没来得及发"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "会议",
+        "pinyin": "huìyì",
+        "meaning": "cuộc họp, hội nghị"
+      },
+      {
+        "hanzi": "资料",
+        "pinyin": "zīliào",
+        "meaning": "tài liệu"
+      },
+      {
+        "hanzi": "邮箱",
+        "pinyin": "yóuxiāng",
+        "meaning": "hộp thư, email"
+      },
+      {
+        "hanzi": "检查",
+        "pinyin": "jiǎnchá",
+        "meaning": "kiểm tra"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d2",
+    "level": 3,
+    "lessonBadge": "Bài 2",
+    "topicTitle": "Chọn quà tại cửa hàng",
+    "durationSec": 68,
+    "cover": "shopping",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Nhân viên",
+        "gender": "female",
+        "hanzi": "先生，您想买衬衫还是买运动鞋？今天打八折。",
+        "pinyin": "Xiānsheng, nín xiǎng mǎi chènshān háishi mǎi yùndòngxié? Jīntiān dǎ bā zhé.",
+        "vi": "Anh ơi, anh muốn mua áo sơ mi hay giày thể thao? Hôm nay giảm giá 20%."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Khách nam",
+        "gender": "male",
+        "hanzi": "我想给妹妹买一个书包，顺便看看那本历史书。",
+        "pinyin": "Wǒ xiǎng gěi mèimei mǎi yí gè shūbāo, shùnbiàn kànkan nà běn lìshǐ shū.",
+        "vi": "Tôi muốn mua một chiếc cặp sách cho em gái, tiện thể xem quyển sách lịch sử kia."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d2-q1",
+        "prompt": "Cửa hàng hôm nay có ưu đãi gì?",
+        "options": [
+          "Mua 1 tặng 1",
+          "Giảm giá 20% (đánh 8 chiết)",
+          "Tặng túi vải",
+          "Không giảm giá"
+        ],
+        "correctIndex": 1,
+        "explanation": "Trong tiếng Trung «打八折» nghĩa là còn 80% giá gốc (giảm 20%).",
+        "optionsZh": [
+          "买一送一",
+          "打八折",
+          "送一个布袋",
+          "不打折"
+        ]
+      },
+      {
+        "id": "hsk3-d2-q2",
+        "prompt": "Khách nam muốn mua gì cho em gái?",
+        "options": [
+          "Áo sơ mi",
+          "Giày thể thao",
+          "Cặp sách",
+          "Đồng hồ"
+        ],
+        "correctIndex": 2,
+        "explanation": "Khách nam nói «给妹妹买一个书包» (mua cặp sách cho em gái).",
+        "optionsZh": [
+          "衬衫",
+          "运动鞋",
+          "书包",
+          "手表"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "衬衫",
+        "pinyin": "chènshān",
+        "meaning": "áo sơ mi"
+      },
+      {
+        "hanzi": "打八折",
+        "pinyin": "dǎ bā zhé",
+        "meaning": "giảm giá 20%"
+      },
+      {
+        "hanzi": "顺便",
+        "pinyin": "shùnbiàn",
+        "meaning": "nhân tiện, tiện thể"
+      },
+      {
+        "hanzi": "历史",
+        "pinyin": "lìshǐ",
+        "meaning": "lịch sử"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d3",
+    "level": 3,
+    "lessonBadge": "Bài 3",
+    "topicTitle": "Đặt vé du lịch mùa thu",
+    "durationSec": 74,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Thu",
+        "gender": "female",
+        "hanzi": "北京的秋天特别漂亮，我们十月坐高铁去旅游怎么样？",
+        "pinyin": "Běijīng de qiūtiān tèbié piàoliang, wǒmen shíyuè zuò gāotiě qù lǚyóu zěnmeyàng?",
+        "vi": "Mùa thu Bắc Kinh đặc biệt đẹp, tháng 10 chúng mình đi tàu cao tốc du lịch nhé?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Hải",
+        "gender": "male",
+        "hanzi": "好主意！我今晚先在网上订宾馆和车票。",
+        "pinyin": "Hǎo zhǔyi! Wǒ jīnwǎn xiān zài wǎngshang dìng bīnguǎn hé chēpiào.",
+        "vi": "Ý hay đấy! Tối nay mình đặt khách sạn và vé tàu trên mạng trước nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d3-q1",
+        "prompt": "Hai người dự định đi Bắc Kinh bằng phương tiện gì?",
+        "options": [
+          "Máy bay",
+          "Tàu cao tốc",
+          "Xe khách",
+          "Tự lái ô tô"
+        ],
+        "correctIndex": 1,
+        "explanation": "Thu rủ «坐高铁去旅游» (đi tàu cao tốc du lịch).",
+        "optionsZh": [
+          "坐飞机",
+          "坐高铁",
+          "坐长途汽车",
+          "自己开车"
+        ]
+      },
+      {
+        "id": "hsk3-d3-q2",
+        "prompt": "Tối nay bạn nam sẽ làm việc gì trước?",
+        "options": [
+          "Đổi tiền mặt",
+          "Soạn hành lý",
+          "Đặt khách sạn và vé tàu trên mạng",
+          "Mua máy ảnh mới"
+        ],
+        "correctIndex": 2,
+        "explanation": "Hải nói «今晚先在网上订宾馆和车票» (đặt khách sạn và vé trên mạng).",
+        "optionsZh": [
+          "换现金",
+          "收拾行李",
+          "在网上订宾馆和车票",
+          "买新相机"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "秋天",
+        "pinyin": "qiūtiān",
+        "meaning": "mùa thu"
+      },
+      {
+        "hanzi": "高铁",
+        "pinyin": "gāotiě",
+        "meaning": "tàu cao tốc"
+      },
+      {
+        "hanzi": "旅游",
+        "pinyin": "lǚyóu",
+        "meaning": "du lịch"
+      },
+      {
+        "hanzi": "宾馆",
+        "pinyin": "bīnguǎn",
+        "meaning": "khách sạn"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d4",
+    "level": 3,
+    "lessonBadge": "Bài 4",
+    "topicTitle": "Chuyển nhà cuối tuần",
+    "durationSec": 13,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "听说你要搬家，新房子比现在的大吗？",
+        "pinyin": "Tīngshuō nǐ yào bānjiā, xīn fángzi bǐ xiànzài de dà ma?",
+        "vi": "Nghe nói bạn sắp chuyển nhà. Nhà mới rộng hơn bây giờ à?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "小一点儿，不过离公司近多了。",
+        "pinyin": "Xiǎo yìdiǎnr, búguò lí gōngsī jìn duō le.",
+        "vi": "Nhỏ hơn một chút, nhưng gần công ty hơn nhiều."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "那你每天就不用起得那么早了。",
+        "pinyin": "Nà nǐ měi tiān jiù bú yòng qǐ de nàme zǎo le.",
+        "vi": "Vậy mỗi ngày bạn không phải dậy sớm thế nữa."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d4-q1",
+        "prompt": "Ưu điểm của nhà mới là gì?",
+        "options": [
+          "Rộng hơn",
+          "Gần công ty hơn",
+          "Rẻ hơn",
+          "Có sân vườn"
+        ],
+        "correctIndex": 1,
+        "explanation": "不过 chuyển ý từ diện tích nhỏ hơn sang lợi thế 离公司近多了.",
+        "optionsZh": [
+          "面积更大",
+          "离公司更近",
+          "价格更便宜",
+          "有院子"
+        ]
+      },
+      {
+        "id": "hsk3-d4-q2",
+        "prompt": "Theo A, thói quen nào có thể thay đổi?",
+        "options": [
+          "B phải ngủ sớm hơn",
+          "B sẽ đi làm bằng tàu",
+          "B sẽ làm việc tại nhà",
+          "B có thể dậy muộn hơn"
+        ],
+        "correctIndex": 3,
+        "explanation": "不用起得那么早了 nghĩa là không cần dậy sớm như trước.",
+        "optionsZh": [
+          "乙得早点睡觉",
+          "乙会坐火车上班",
+          "乙会在家工作",
+          "乙可以晚一点起床"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "搬家",
+        "pinyin": "bānjiā",
+        "meaning": "chuyển nhà"
+      },
+      {
+        "hanzi": "不过",
+        "pinyin": "búguò",
+        "meaning": "nhưng"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d5",
+    "level": 3,
+    "lessonBadge": "Bài 5",
+    "topicTitle": "Cuốn từ điển để quên",
+    "durationSec": 12,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我的词典不见了，昨天还在书包里。",
+        "pinyin": "Wǒ de cídiǎn bú jiàn le, zuótiān hái zài shūbāo lǐ.",
+        "vi": "Mình không thấy từ điển đâu, hôm qua vẫn còn trong cặp."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "你昨天借给小王了，他说今天下午还给你。",
+        "pinyin": "Nǐ zuótiān jiè gěi Xiǎo Wáng le, tā shuō jīntiān xiàwǔ huán gěi nǐ.",
+        "vi": "Hôm qua bạn cho Tiểu Vương mượn. Cậu ấy bảo chiều nay sẽ trả."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "对，我想起来了！",
+        "pinyin": "Duì, wǒ xiǎng qǐlai le!",
+        "vi": "Đúng rồi, mình nhớ ra rồi!"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d5-q1",
+        "prompt": "Hiện ai đang giữ từ điển?",
+        "options": [
+          "Tiểu Vương",
+          "Người nói A",
+          "Người nói B",
+          "Giáo viên"
+        ],
+        "correctIndex": 0,
+        "explanation": "借给小王 là cho Tiểu Vương mượn.",
+        "optionsZh": [
+          "小王",
+          "说话人甲",
+          "说话人乙",
+          "老师"
+        ]
+      },
+      {
+        "id": "hsk3-d5-q2",
+        "prompt": "Khi nào A dự kiến nhận lại sách?",
+        "options": [
+          "Sáng nay",
+          "Chiều nay",
+          "Chiều mai",
+          "Tối qua"
+        ],
+        "correctIndex": 1,
+        "explanation": "今天下午还给你 cho biết thời gian trả là chiều nay. 还 ở đây đọc huán.",
+        "optionsZh": [
+          "今天早上",
+          "今天下午",
+          "明天下午",
+          "昨天晚上"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "词典",
+        "pinyin": "cídiǎn",
+        "meaning": "từ điển"
+      },
+      {
+        "hanzi": "借给",
+        "pinyin": "jiè gěi",
+        "meaning": "cho mượn"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d6",
+    "level": 3,
+    "lessonBadge": "Bài 6",
+    "topicTitle": "Buổi dã ngoại thay đổi",
+    "durationSec": 12,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "明天的天气怎么样？还能去爬山吗？",
+        "pinyin": "Míngtiān de tiānqì zěnmeyàng? Hái néng qù páshān ma?",
+        "vi": "Ngày mai thời tiết thế nào? Vẫn đi leo núi được chứ?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "上午有大雨，下午才会晴。",
+        "pinyin": "Shàngwǔ yǒu dàyǔ, xiàwǔ cái huì qíng.",
+        "vi": "Sáng mưa to, đến chiều mới tạnh và có nắng."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "那就不爬山了，下午去公园走走吧。",
+        "pinyin": "Nà jiù bù páshān le, xiàwǔ qù gōngyuán zǒuzou ba.",
+        "vi": "Vậy thôi không leo núi nữa, chiều đi dạo công viên nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d6-q1",
+        "prompt": "Khi nào trời mới nắng?",
+        "options": [
+          "Sáng mai",
+          "Tối nay",
+          "Sáng ngày kia",
+          "Chiều mai"
+        ],
+        "correctIndex": 3,
+        "explanation": "下午才会晴 nhấn mạnh phải đến chiều trời mới nắng.",
+        "optionsZh": [
+          "明天早上",
+          "今天晚上",
+          "后天早上",
+          "明天下午"
+        ]
+      },
+      {
+        "id": "hsk3-d6-q2",
+        "prompt": "Kế hoạch sau cùng là gì?",
+        "options": [
+          "Leo núi buổi sáng",
+          "Đi dạo công viên",
+          "Ở nhà cả ngày",
+          "Đi bơi buổi chiều"
+        ],
+        "correctIndex": 1,
+        "explanation": "A bỏ kế hoạch leo núi và đề nghị 去公园走走.",
+        "optionsZh": [
+          "早上爬山",
+          "去公园散步",
+          "整天待在家里",
+          "下午去游泳"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "爬山",
+        "pinyin": "páshān",
+        "meaning": "leo núi"
+      },
+      {
+        "hanzi": "公园",
+        "pinyin": "gōngyuán",
+        "meaning": "công viên"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d7",
+    "level": 3,
+    "lessonBadge": "Bài 7",
+    "topicTitle": "Bữa trưa ở căng tin",
+    "durationSec": 12,
+    "cover": "food",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "今天的鱼看起来不错，你怎么没买？",
+        "pinyin": "Jīntiān de yú kàn qǐlai búcuò, nǐ zěnme méi mǎi?",
+        "vi": "Cá hôm nay trông ngon đấy, sao bạn không mua?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我到的时候已经卖完了，只好买了鸡肉。",
+        "pinyin": "Wǒ dào de shíhou yǐjīng mài wán le, zhǐhǎo mǎi le jīròu.",
+        "vi": "Lúc mình tới thì cá đã bán hết, đành mua thịt gà."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "下次我们早点儿来吧。",
+        "pinyin": "Xià cì wǒmen zǎo diǎnr lái ba.",
+        "vi": "Lần sau chúng mình đến sớm hơn nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d7-q1",
+        "prompt": "B đã mua món gì?",
+        "options": [
+          "Cá",
+          "Thịt bò",
+          "Thịt gà",
+          "Rau xào"
+        ],
+        "correctIndex": 2,
+        "explanation": "只好买了鸡肉 nghĩa là đành mua thịt gà.",
+        "optionsZh": [
+          "鱼",
+          "牛肉",
+          "鸡肉",
+          "炒青菜"
+        ]
+      },
+      {
+        "id": "hsk3-d7-q2",
+        "prompt": "Vì sao A muốn lần sau đến sớm?",
+        "options": [
+          "Để mua vé rẻ",
+          "Để có chỗ ngồi",
+          "Để nấu ăn cùng nhau",
+          "Để tránh hết món"
+        ],
+        "correctIndex": 3,
+        "explanation": "B kể rằng cá 已经卖完了, tức đã bán hết khi B tới.",
+        "optionsZh": [
+          "为了买到便宜的票",
+          "为了有座位",
+          "为了一起做饭",
+          "为了想买的菜不被卖光"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "卖完",
+        "pinyin": "mài wán",
+        "meaning": "bán hết"
+      },
+      {
+        "hanzi": "只好",
+        "pinyin": "zhǐhǎo",
+        "meaning": "đành phải"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d8",
+    "level": 3,
+    "lessonBadge": "Bài 8",
+    "topicTitle": "Chậm chuyến tàu",
+    "durationSec": 14,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "你不是说六点到吗？我已经在车站了。",
+        "pinyin": "Nǐ bú shì shuō liù diǎn dào ma? Wǒ yǐjīng zài chēzhàn le.",
+        "vi": "Bạn bảo sáu giờ tới mà? Mình đã ở nhà ga rồi."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "火车晚了四十分钟。你先去对面的咖啡店等我吧。",
+        "pinyin": "Huǒchē wǎn le sìshí fēnzhōng. Nǐ xiān qù duìmiàn de kāfēidiàn děng wǒ ba.",
+        "vi": "Tàu chậm bốn mươi phút. Bạn sang quán cà phê đối diện đợi mình nhé."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "好，到了给我打电话。",
+        "pinyin": "Hǎo, dào le gěi wǒ dǎ diànhuà.",
+        "vi": "Được, tới nơi thì gọi mình."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d8-q1",
+        "prompt": "Tàu dự kiến đến lúc mấy giờ sau khi bị chậm?",
+        "options": [
+          "6 giờ 14",
+          "6 giờ 40",
+          "5 giờ 20",
+          "7 giờ 40"
+        ],
+        "correctIndex": 1,
+        "explanation": "Giờ ban đầu là 六点. Cộng thêm 四十分钟 được 6 giờ 40.",
+        "optionsZh": [
+          "六点十四分",
+          "六点四十分",
+          "五点二十分",
+          "七点四十分"
+        ]
+      },
+      {
+        "id": "hsk3-d8-q2",
+        "prompt": "B đề nghị A đợi ở đâu?",
+        "options": [
+          "Trong tàu",
+          "Cổng phía bắc",
+          "Phòng bán vé",
+          "Quán cà phê đối diện"
+        ],
+        "correctIndex": 3,
+        "explanation": "对面的咖啡店 là quán cà phê ở phía đối diện.",
+        "optionsZh": [
+          "火车上",
+          "北门",
+          "售票处",
+          "对面的咖啡店"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "对面",
+        "pinyin": "duìmiàn",
+        "meaning": "phía đối diện"
+      },
+      {
+        "hanzi": "车站",
+        "pinyin": "chēzhàn",
+        "meaning": "nhà ga"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d9",
+    "level": 3,
+    "lessonBadge": "Bài 9",
+    "topicTitle": "Bài thuyết trình nhóm",
+    "durationSec": 14,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "明天上课要介绍我们的城市，你准备好了吗？",
+        "pinyin": "Míngtiān shàngkè yào jièshào wǒmen de chéngshì, nǐ zhǔnbèi hǎo le ma?",
+        "vi": "Ngày mai trên lớp phải giới thiệu thành phố của mình, bạn đã chuẩn bị xong chưa?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "照片选好了，可是我还没写完。",
+        "pinyin": "Zhàopiàn xuǎn hǎo le, kěshì wǒ hái méi xiě wán.",
+        "vi": "Mình chọn ảnh xong rồi, nhưng chưa viết xong."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我来帮你写，晚上我们一起练习。",
+        "pinyin": "Wǒ lái bāng nǐ xiě, wǎnshang wǒmen yìqǐ liànxí.",
+        "vi": "Để mình giúp bạn viết, tối chúng ta cùng luyện tập."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d9-q1",
+        "prompt": "Việc nào B đã hoàn thành?",
+        "options": [
+          "Chọn ảnh",
+          "Viết hết bài",
+          "Trình bày trước lớp",
+          "Luyện nói cùng A"
+        ],
+        "correctIndex": 0,
+        "explanation": "选好了 chỉ kết quả đã chọn xong. 还没写完 là chưa viết xong.",
+        "optionsZh": [
+          "选照片",
+          "写完整篇稿子",
+          "在全班面前介绍",
+          "和甲一起练习口语"
+        ]
+      },
+      {
+        "id": "hsk3-d9-q2",
+        "prompt": "Hai bạn dự định làm gì tối nay?",
+        "options": [
+          "Đi chụp ảnh",
+          "Cùng luyện tập",
+          "Thăm thành phố",
+          "Gặp giáo viên"
+        ],
+        "correctIndex": 1,
+        "explanation": "晚上我们一起练习 nói rõ hoạt động chung vào buổi tối.",
+        "optionsZh": [
+          "去拍照",
+          "一起练习",
+          "参观城市",
+          "去见老师"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "照片",
+        "pinyin": "zhàopiàn",
+        "meaning": "ảnh"
+      },
+      {
+        "hanzi": "练习",
+        "pinyin": "liànxí",
+        "meaning": "luyện tập"
+      }
+    ]
+  },
+  {
+    "id": "hsk3-d10",
+    "level": 3,
+    "lessonBadge": "Bài 10",
+    "topicTitle": "Đổi đôi giày mới",
+    "durationSec": 13,
+    "cover": "shopping",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "这双鞋大小合适吗？",
+        "pinyin": "Zhè shuāng xié dàxiǎo héshì ma?",
+        "vi": "Đôi giày này có vừa chân không?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "穿着很舒服，就是颜色太亮了。能换成黑色的吗？",
+        "pinyin": "Chuānzhe hěn shūfu, jiùshì yánsè tài liàng le. Néng huàn chéng hēisè de ma?",
+        "vi": "Đi rất thoải mái, chỉ là màu sáng quá. Tôi đổi sang màu đen được không?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "可以，请等一下，我去给您拿。",
+        "pinyin": "Kěyǐ, qǐng děng yíxià, wǒ qù gěi nín ná.",
+        "vi": "Được, xin đợi một chút, tôi đi lấy cho anh."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk3-d10-q1",
+        "prompt": "B chưa hài lòng về điều gì?",
+        "options": [
+          "Kích cỡ",
+          "Giá tiền",
+          "Độ thoải mái",
+          "Màu sắc"
+        ],
+        "correctIndex": 3,
+        "explanation": "就是颜色太亮了 nêu điểm chưa ưng là màu quá sáng.",
+        "optionsZh": [
+          "大小",
+          "价格",
+          "舒适度",
+          "颜色"
+        ]
+      },
+      {
+        "id": "hsk3-d10-q2",
+        "prompt": "A sẽ làm gì tiếp theo?",
+        "options": [
+          "Trả tiền cho khách",
+          "Đi lấy đôi màu đen",
+          "Sửa giày",
+          "Đo chân khách"
+        ],
+        "correctIndex": 1,
+        "explanation": "B muốn đổi sang 黑色. A đồng ý và nói 我去给您拿.",
+        "optionsZh": [
+          "替顾客付钱",
+          "去拿黑色的那双鞋",
+          "修鞋",
+          "给顾客量脚"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "合适",
+        "pinyin": "héshì",
+        "meaning": "phù hợp"
+      },
+      {
+        "hanzi": "舒服",
+        "pinyin": "shūfu",
+        "meaning": "thoải mái"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d1",
+    "level": 4,
+    "topicTitle": "Dời lịch phỏng vấn",
+    "cover": "office",
+    "lessonBadge": "Bài 1",
+    "durationSec": 13,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "明天的面试能推迟到下午吗？上午我要去医院。",
+        "pinyin": "Míngtiān de miànshì néng tuīchí dào xiàwǔ ma? Shàngwǔ wǒ yào qù yīyuàn.",
+        "vi": "Có thể dời buổi phỏng vấn ngày mai sang chiều không? Buổi sáng tôi phải đi bệnh viện."
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "下午两点还有空，请提前十分钟到。",
+        "pinyin": "Xiàwǔ liǎng diǎn hái yǒu kòng, qǐng tíqián shí fēnzhōng dào.",
+        "vi": "Hai giờ chiều còn trống, xin đến trước mười phút."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d1-0",
+        "prompt": "Lịch mới vào lúc nào?",
+        "options": [
+          "9 giờ",
+          "10 giờ",
+          "14 giờ",
+          "16 giờ"
+        ],
+        "correctIndex": 2,
+        "explanation": "下午两点 là hai giờ chiều.",
+        "optionsZh": [
+          "九点",
+          "十点",
+          "下午两点",
+          "下午四点"
+        ]
+      },
+      {
+        "id": "hsk4-d1-1",
+        "prompt": "Ứng viên nên có mặt lúc nào?",
+        "options": [
+          "13 giờ 50",
+          "14 giờ 10",
+          "13 giờ 10",
+          "14 giờ 50"
+        ],
+        "correctIndex": 0,
+        "explanation": "提前十分钟 là sớm hơn giờ hẹn mười phút.",
+        "optionsZh": [
+          "下午一点五十分",
+          "下午两点十分",
+          "下午一点十分",
+          "下午两点五十分"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "推迟",
+        "pinyin": "tuīchí",
+        "meaning": "dời lại"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d2",
+    "level": 4,
+    "topicTitle": "Đổi vé tàu",
+    "cover": "travel",
+    "lessonBadge": "Bài 2",
+    "durationSec": 12,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "我没赶上九点的火车，还能改签吗？",
+        "pinyin": "Wǒ méi gǎnshàng jiǔ diǎn de huǒchē, hái néng gǎiqiān ma?",
+        "vi": "Tôi lỡ chuyến tàu chín giờ, còn đổi vé được không?"
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "可以。十点的票卖完了，只剩十一点的了。",
+        "pinyin": "Kěyǐ. Shí diǎn de piào mài wán le, zhǐ shèng shíyī diǎn de le.",
+        "vi": "Được. Vé mười giờ hết rồi, chỉ còn vé mười một giờ."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d2-0",
+        "prompt": "Vì sao khách muốn đổi vé?",
+        "options": [
+          "Đổi điểm đến",
+          "Lỡ tàu",
+          "Tàu bị hủy",
+          "Mất vé"
+        ],
+        "correctIndex": 1,
+        "explanation": "没赶上 diễn tả không kịp chuyến tàu.",
+        "optionsZh": [
+          "更改目的地",
+          "没赶上火车",
+          "列车取消",
+          "车票丢了"
+        ]
+      },
+      {
+        "id": "hsk4-d2-1",
+        "prompt": "Chuyến nào còn vé?",
+        "options": [
+          "8 giờ",
+          "9 giờ",
+          "10 giờ",
+          "11 giờ"
+        ],
+        "correctIndex": 3,
+        "explanation": "只剩十一点的了 nghĩa là chỉ còn vé lúc 11 giờ.",
+        "optionsZh": [
+          "八点",
+          "九点",
+          "十点",
+          "十一点"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "改签",
+        "pinyin": "gǎiqiān",
+        "meaning": "đổi lịch vé"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d3",
+    "level": 4,
+    "topicTitle": "Mượn sách",
+    "cover": "school",
+    "lessonBadge": "Bài 3",
+    "durationSec": 12,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "这本小说我还没看完，今天就得还吗？",
+        "pinyin": "Zhè běn xiǎoshuō wǒ hái méi kàn wán, jīntiān jiù děi huán ma?",
+        "vi": "Tôi chưa đọc xong tiểu thuyết này, hôm nay phải trả rồi à?"
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "如果没人预约，你可以在网上续借一周。",
+        "pinyin": "Rúguǒ méi rén yùyuē, nǐ kěyǐ zài wǎngshàng xùjiè yì zhōu.",
+        "vi": "Nếu chưa ai đặt trước, bạn có thể gia hạn trực tuyến một tuần."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d3-0",
+        "prompt": "Có thể gia hạn bao lâu?",
+        "options": [
+          "Một tháng",
+          "Hai ngày",
+          "Một tuần",
+          "Một ngày"
+        ],
+        "correctIndex": 2,
+        "explanation": "一周 là một tuần.",
+        "optionsZh": [
+          "一个月",
+          "两天",
+          "一周",
+          "一天"
+        ]
+      },
+      {
+        "id": "hsk4-d3-1",
+        "prompt": "Điều kiện để gia hạn là gì?",
+        "options": [
+          "Có thẻ mới",
+          "Đọc xong",
+          "Đóng phí",
+          "Chưa ai đặt trước"
+        ],
+        "correctIndex": 3,
+        "explanation": "如果没人预约 nêu điều kiện chưa có người đặt.",
+        "optionsZh": [
+          "办了新卡",
+          "已经读完",
+          "缴费",
+          "还没有人预约"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "续借",
+        "pinyin": "xùjiè",
+        "meaning": "gia hạn mượn"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d4",
+    "level": 4,
+    "lessonBadge": "Bài 4",
+    "topicTitle": "Đổi phòng họp vào phút cuối",
+    "durationSec": 17,
+    "cover": "office",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "原来订的会议室只能坐十二个人，可是报名的已经有二十位了。",
+        "pinyin": "Yuánlái dìng de huìyìshì zhǐ néng zuò shí'èr ge rén, kěshì bàomíng de yǐjīng yǒu èrshí wèi le.",
+        "vi": "Phòng họp đã đặt chỉ đủ chỗ cho 12 người, nhưng đã có 20 người đăng ký."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "三楼的大会议室下午有空，要不要换一下？",
+        "pinyin": "Sān lóu de dà huìyìshì xiàwǔ yǒu kòng, yào bu yào huàn yíxià?",
+        "vi": "Phòng họp lớn ở tầng ba chiều nay còn trống, đổi nhé?"
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "好，时间不变，我来通知大家。",
+        "pinyin": "Hǎo, shíjiān bú biàn, wǒ lái tōngzhī dàjiā.",
+        "vi": "Được, giữ nguyên giờ, tôi sẽ báo mọi người."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d4-q1",
+        "prompt": "Phòng cũ thiếu bao nhiêu chỗ?",
+        "options": [
+          "8 chỗ",
+          "12 chỗ",
+          "20 chỗ",
+          "32 chỗ"
+        ],
+        "correctIndex": 0,
+        "explanation": "Có 20 người đăng ký nhưng phòng chỉ chứa được 12 người.",
+        "optionsZh": [
+          "八个座位",
+          "十二个座位",
+          "二十个座位",
+          "三十二个座位"
+        ]
+      },
+      {
+        "id": "hsk4-d4-q2",
+        "prompt": "A sẽ thông báo thay đổi nào?",
+        "options": [
+          "Đổi giờ, giữ nguyên phòng",
+          "Hủy buổi họp",
+          "Đổi phòng, giữ nguyên giờ",
+          "Giảm số người tham dự"
+        ],
+        "correctIndex": 2,
+        "explanation": "A nhận đề xuất đổi phòng và nói 时间不变, thời gian không đổi.",
+        "optionsZh": [
+          "改时间，会议室不变",
+          "取消会议",
+          "换会议室，时间不变",
+          "减少参会人数"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "会议室",
+        "pinyin": "huìyìshì",
+        "meaning": "phòng họp"
+      },
+      {
+        "hanzi": "通知",
+        "pinyin": "tōngzhī",
+        "meaning": "thông báo"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d5",
+    "level": 4,
+    "lessonBadge": "Bài 5",
+    "topicTitle": "Sửa một đơn hàng",
+    "durationSec": 16,
+    "cover": "shopping",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我在网上买的是蓝色的外套，收到的却是灰色的。",
+        "pinyin": "Wǒ zài wǎngshang mǎi de shì lánsè de wàitào, shōudào de què shì huīsè de.",
+        "vi": "Tôi đặt áo khoác màu xanh dương trên mạng nhưng lại nhận được màu xám."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "很抱歉，麻烦您把照片发给我们，换货的运费由我们负责。",
+        "pinyin": "Hěn bàoqiàn, máfan nín bǎ zhàopiàn fā gěi wǒmen, huànhuò de yùnfèi yóu wǒmen fùzé.",
+        "vi": "Rất xin lỗi, phiền chị gửi ảnh cho chúng tôi. Cửa hàng sẽ chịu phí vận chuyển khi đổi hàng."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "好的，我现在就发。",
+        "pinyin": "Hǎo de, wǒ xiànzài jiù fā.",
+        "vi": "Được, tôi gửi ngay."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d5-q1",
+        "prompt": "Khách nhận được áo màu gì?",
+        "options": [
+          "Xanh dương",
+          "Đen",
+          "Trắng",
+          "Xám"
+        ],
+        "correctIndex": 3,
+        "explanation": "收到的却是灰色的 nêu màu thực nhận, khác màu đặt mua.",
+        "optionsZh": [
+          "蓝色",
+          "黑色",
+          "白色",
+          "灰色"
+        ]
+      },
+      {
+        "id": "hsk4-d5-q2",
+        "prompt": "Cửa hàng cam kết điều gì?",
+        "options": [
+          "Chịu phí vận chuyển đổi hàng",
+          "Hoàn tiền gấp đôi",
+          "Tặng thêm áo",
+          "Giao hàng trong một giờ"
+        ],
+        "correctIndex": 0,
+        "explanation": "运费由我们负责 nghĩa là chúng tôi chịu phí vận chuyển.",
+        "optionsZh": [
+          "承担换货运费",
+          "双倍退款",
+          "加送一件衣服",
+          "一小时内送到"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "外套",
+        "pinyin": "wàitào",
+        "meaning": "áo khoác"
+      },
+      {
+        "hanzi": "运费",
+        "pinyin": "yùnfèi",
+        "meaning": "phí vận chuyển"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d6",
+    "level": 4,
+    "lessonBadge": "Bài 6",
+    "topicTitle": "Câu lạc bộ nhiếp ảnh",
+    "durationSec": 18,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我从来没学过摄影，也可以参加你们的活动吗？",
+        "pinyin": "Wǒ cónglái méi xuéguo shèyǐng, yě kěyǐ cānjiā nǐmen de huódòng ma?",
+        "vi": "Mình chưa từng học nhiếp ảnh, có thể tham gia hoạt động của các bạn không?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "当然。只要带一部能拍照的手机就行，我们会从最简单的内容讲起。",
+        "pinyin": "Dāngrán. Zhǐyào dài yí bù néng pāizhào de shǒujī jiù xíng, wǒmen huì cóng zuì jiǎndān de nèiróng jiǎng qǐ.",
+        "vi": "Tất nhiên. Chỉ cần mang điện thoại chụp ảnh được. Bọn mình sẽ hướng dẫn từ những điều đơn giản nhất."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "太好了，我还以为得先买相机呢。",
+        "pinyin": "Tài hǎo le, wǒ hái yǐwéi děi xiān mǎi xiàngjī ne.",
+        "vi": "Tốt quá, mình cứ tưởng phải mua máy ảnh trước."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d6-q1",
+        "prompt": "Người tham gia cần mang theo gì?",
+        "options": [
+          "Máy tính bảng",
+          "Ảnh đã in",
+          "Điện thoại chụp ảnh được",
+          "Chứng chỉ nhiếp ảnh"
+        ],
+        "correctIndex": 2,
+        "explanation": "只要…就行 cho biết chỉ cần có điện thoại chụp ảnh được.",
+        "optionsZh": [
+          "平板电脑",
+          "洗好的照片",
+          "能拍照的手机",
+          "摄影证书"
+        ]
+      },
+      {
+        "id": "hsk4-d6-q2",
+        "prompt": "A đã hiểu lầm điều gì?",
+        "options": [
+          "Phải mua máy ảnh trước",
+          "Lớp chỉ dành cho trẻ em",
+          "Phải nộp ảnh dự thi",
+          "Phải tự dạy cả nhóm"
+        ],
+        "correctIndex": 0,
+        "explanation": "我还以为得先买相机呢 nói lên suy nghĩ ban đầu nay đã được đính chính.",
+        "optionsZh": [
+          "必须先买相机",
+          "课程只招儿童",
+          "必须提交参赛照片",
+          "必须亲自教全组学员"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "摄影",
+        "pinyin": "shèyǐng",
+        "meaning": "nhiếp ảnh"
+      },
+      {
+        "hanzi": "以为",
+        "pinyin": "yǐwéi",
+        "meaning": "cứ tưởng"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d7",
+    "level": 4,
+    "lessonBadge": "Bài 7",
+    "topicTitle": "Quy định mang hành lý",
+    "durationSec": 16,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "这个箱子可以带上飞机吗？里面有我的电脑。",
+        "pinyin": "Zhège xiāngzi kěyǐ dài shàng fēijī ma? Lǐmian yǒu wǒ de diànnǎo.",
+        "vi": "Tôi được mang chiếc vali này lên máy bay không? Máy tính của tôi ở trong đó."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "箱子太大了，需要托运。您可以把电脑拿出来，放进随身的包里。",
+        "pinyin": "Xiāngzi tài dà le, xūyào tuōyùn. Nín kěyǐ bǎ diànnǎo ná chūlai, fàng jìn suíshēn de bāo lǐ.",
+        "vi": "Vali quá lớn, cần ký gửi. Chị có thể lấy máy tính ra và cho vào túi mang theo người."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "那我先整理一下。",
+        "pinyin": "Nà wǒ xiān zhěnglǐ yíxià.",
+        "vi": "Vậy để tôi sắp xếp lại một chút."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d7-q1",
+        "prompt": "Vì sao cần ký gửi vali?",
+        "options": [
+          "Quá nặng",
+          "Kích thước quá lớn",
+          "Khóa bị hỏng",
+          "Hết chỗ ngồi"
+        ],
+        "correctIndex": 1,
+        "explanation": "箱子太大了 nói về kích thước, không đề cập cân nặng.",
+        "optionsZh": [
+          "太重",
+          "尺寸太大",
+          "锁坏了",
+          "没有空座位"
+        ]
+      },
+      {
+        "id": "hsk4-d7-q2",
+        "prompt": "Theo gợi ý của B, máy tính nên đặt ở đâu?",
+        "options": [
+          "Trong vali ký gửi",
+          "Ở quầy vé",
+          "Trong túi mang theo người",
+          "Trong tủ tại sân bay"
+        ],
+        "correctIndex": 2,
+        "explanation": "放进随身的包里 là đặt vào túi mang theo bên mình.",
+        "optionsZh": [
+          "托运的箱子里",
+          "售票柜台",
+          "随身携带的包里",
+          "机场的储物柜里"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "托运",
+        "pinyin": "tuōyùn",
+        "meaning": "ký gửi hành lý"
+      },
+      {
+        "hanzi": "随身",
+        "pinyin": "suíshēn",
+        "meaning": "mang theo bên mình"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d8",
+    "level": 4,
+    "lessonBadge": "Bài 8",
+    "topicTitle": "Lịch trực ở triển lãm",
+    "durationSec": 15,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "周六上午我得参加考试，能跟你换一下时间吗？",
+        "pinyin": "Zhōuliù shàngwǔ wǒ děi cānjiā kǎoshì, néng gēn nǐ huàn yíxià shíjiān ma?",
+        "vi": "Sáng thứ Bảy mình phải thi, đổi giờ trực với bạn được không?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "没问题。我上午去展览馆，你下午一点来接班。",
+        "pinyin": "Méi wèntí. Wǒ shàngwǔ qù zhǎnlǎnguǎn, nǐ xiàwǔ yì diǎn lái jiēbān.",
+        "vi": "Không vấn đề gì. Sáng mình đến nhà triển lãm, một giờ chiều bạn tới thay ca."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "谢谢，我考完试就过去。",
+        "pinyin": "Xièxie, wǒ kǎo wán shì jiù guòqu.",
+        "vi": "Cảm ơn, thi xong mình sẽ qua."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d8-q1",
+        "prompt": "Vì sao A xin đổi ca?",
+        "options": [
+          "Có lịch thi",
+          "Phải đi công tác",
+          "Đưa người nhà đi khám",
+          "Đến muộn vì tắc đường"
+        ],
+        "correctIndex": 0,
+        "explanation": "参加考试 là tham gia kỳ thi.",
+        "optionsZh": [
+          "要参加考试",
+          "要出差",
+          "要带家人去看病",
+          "因为堵车迟到"
+        ]
+      },
+      {
+        "id": "hsk4-d8-q2",
+        "prompt": "Ai sẽ trực tại triển lãm từ 13 giờ?",
+        "options": [
+          "Người B",
+          "Cả hai cùng trực",
+          "Người A",
+          "Không ai trực"
+        ],
+        "correctIndex": 2,
+        "explanation": "B nói 你下午一点来接班, tức A đến thay B lúc một giờ chiều.",
+        "optionsZh": [
+          "说话人乙",
+          "两个人一起值班",
+          "说话人甲",
+          "没人值班"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "展览馆",
+        "pinyin": "zhǎnlǎnguǎn",
+        "meaning": "nhà triển lãm"
+      },
+      {
+        "hanzi": "接班",
+        "pinyin": "jiēbān",
+        "meaning": "nhận ca"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d9",
+    "level": 4,
+    "lessonBadge": "Bài 9",
+    "topicTitle": "Bàn bên cửa sổ",
+    "durationSec": 18,
+    "cover": "food",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我们订了靠窗的桌子，怎么安排在门口了？",
+        "pinyin": "Wǒmen dìng le kàochuāng de zhuōzi, zěnme ānpái zài ménkǒu le?",
+        "vi": "Chúng tôi đặt bàn cạnh cửa sổ, sao lại được xếp ở cửa ra vào?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "实在不好意思，靠窗的客人还没走。您要是愿意等，大概还需要一刻钟。",
+        "pinyin": "Shízài bù hǎoyìsi, kàochuāng de kèrén hái méi zǒu. Nín yàoshi yuànyì děng, dàgài hái xūyào yí kèzhōng.",
+        "vi": "Thật ngại quá, khách ngồi cạnh cửa sổ chưa về. Nếu chị muốn chờ thì khoảng mười lăm phút nữa."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我们不着急，那就再等一会儿吧。",
+        "pinyin": "Wǒmen bù zháojí, nà jiù zài děng yíhuìr ba.",
+        "vi": "Chúng tôi không vội, vậy chờ thêm một lát."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d9-q1",
+        "prompt": "Dự kiến phải chờ bao lâu?",
+        "options": [
+          "5 phút",
+          "30 phút",
+          "45 phút",
+          "15 phút"
+        ],
+        "correctIndex": 3,
+        "explanation": "一刻钟 là một phần tư giờ, tức 15 phút.",
+        "optionsZh": [
+          "五分钟",
+          "三十分钟",
+          "四十五分钟",
+          "十五分钟"
+        ]
+      },
+      {
+        "id": "hsk4-d9-q2",
+        "prompt": "Khách quyết định thế nào?",
+        "options": [
+          "Đợi bàn đã đặt",
+          "Ngồi ngay gần cửa ra vào",
+          "Đổi nhà hàng",
+          "Mang đồ ăn về"
+        ],
+        "correctIndex": 0,
+        "explanation": "不着急 và 再等一会儿 cho thấy khách chấp nhận chờ.",
+        "optionsZh": [
+          "等预订的桌位",
+          "马上坐在门口附近",
+          "换一家餐厅",
+          "把饭菜打包带走"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "靠窗",
+        "pinyin": "kàochuāng",
+        "meaning": "cạnh cửa sổ"
+      },
+      {
+        "hanzi": "一刻钟",
+        "pinyin": "yí kèzhōng",
+        "meaning": "mười lăm phút"
+      }
+    ]
+  },
+  {
+    "id": "hsk4-d10",
+    "level": 4,
+    "lessonBadge": "Bài 10",
+    "topicTitle": "Học qua phim",
+    "durationSec": 18,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我看中文电影时总是忙着看字幕，结果一个词也没听清。",
+        "pinyin": "Wǒ kàn Zhōngwén diànyǐng shí zǒngshì mángzhe kàn zìmù, jiéguǒ yí ge cí yě méi tīng qīng.",
+        "vi": "Khi xem phim tiếng Trung mình cứ mải đọc phụ đề, thành ra chẳng nghe rõ từ nào."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "不如先关掉字幕，听两遍，再打开看看自己漏了什么。",
+        "pinyin": "Bùrú xiān guān diào zìmù, tīng liǎng biàn, zài dǎkāi kànkan zìjǐ lòu le shénme.",
+        "vi": "Hay là tắt phụ đề, nghe hai lượt rồi bật lên xem mình đã bỏ sót gì."
+      },
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "这个办法好，我先选一小段试试。",
+        "pinyin": "Zhège bànfǎ hǎo, wǒ xiān xuǎn yì xiǎo duàn shìshi.",
+        "vi": "Cách này hay đấy, mình sẽ chọn một đoạn ngắn thử trước."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk4-d10-q1",
+        "prompt": "Điều gì làm A khó tập trung nghe?",
+        "options": [
+          "Phim không có tiếng",
+          "Nhạc nền quá to",
+          "Mải đọc phụ đề",
+          "Hình ảnh quá tối"
+        ],
+        "correctIndex": 2,
+        "explanation": "忙着看字幕 là mải xem phụ đề.",
+        "optionsZh": [
+          "电影没有声音",
+          "背景音乐太响",
+          "光顾着看字幕",
+          "画面太暗"
+        ]
+      },
+      {
+        "id": "hsk4-d10-q2",
+        "prompt": "B đề nghị làm gì trước khi mở lại phụ đề?",
+        "options": [
+          "Nghe hai lượt",
+          "Tra mọi từ mới",
+          "Đọc lời thoại",
+          "Xem hết cả bộ phim"
+        ],
+        "correctIndex": 0,
+        "explanation": "先…再… cho biết thứ tự. 听两遍 là nghe hai lần.",
+        "optionsZh": [
+          "听两遍",
+          "查所有生词",
+          "读台词",
+          "看完整部电影"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "字幕",
+        "pinyin": "zìmù",
+        "meaning": "phụ đề"
+      },
+      {
+        "hanzi": "两遍",
+        "pinyin": "liǎng biàn",
+        "meaning": "hai lượt"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d1",
+    "level": 5,
+    "topicTitle": "Thử nghiệm làm việc từ xa",
+    "cover": "office",
+    "lessonBadge": "Bài 1",
+    "durationSec": 19,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "自从允许员工在家办公，通勤时间虽然缩短了，沟通却没以前顺畅。",
+        "pinyin": "Zìcóng yǔnxǔ yuángōng zài jiā bàngōng, tōngqín shíjiān suīrán suōduǎn le, gōutōng què méi yǐqián shùnchàng.",
+        "vi": "Từ khi cho làm tại nhà, thời gian đi lại giảm nhưng trao đổi kém thuận lợi hơn."
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "不如每周集中一天到公司，把需要讨论的问题一次解决。",
+        "pinyin": "Bùrú měi zhōu jízhōng yì tiān dào gōngsī, bǎ xūyào tǎolùn de wèntí yí cì jiějué.",
+        "vi": "Hay mỗi tuần đến công ty một ngày để giải quyết các vấn đề cần thảo luận."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d1-0",
+        "prompt": "Điều gì kém thuận lợi hơn?",
+        "options": [
+          "Đi lại",
+          "Trao đổi",
+          "Tiền lương",
+          "Tuyển dụng"
+        ],
+        "correctIndex": 1,
+        "explanation": "沟通却没以前顺畅 nói về khó khăn khi trao đổi.",
+        "optionsZh": [
+          "通勤",
+          "沟通",
+          "工资",
+          "招聘"
+        ]
+      },
+      {
+        "id": "hsk5-d1-1",
+        "prompt": "Người thứ hai đề xuất cách nào?",
+        "options": [
+          "Làm thêm giờ",
+          "Nghỉ một ngày",
+          "Họp tại công ty mỗi tuần một ngày",
+          "Bỏ làm từ xa"
+        ],
+        "correctIndex": 2,
+        "explanation": "每周集中一天到公司 gợi ý cách kết hợp hai hình thức.",
+        "optionsZh": [
+          "加班",
+          "休息一天",
+          "每周抽一天到公司开会",
+          "取消远程办公"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "沟通",
+        "pinyin": "gōutōng",
+        "meaning": "trao đổi"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d2",
+    "level": 5,
+    "topicTitle": "Bao bì sản phẩm",
+    "cover": "shopping",
+    "lessonBadge": "Bài 2",
+    "durationSec": 16,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "新包装看起来很精致，可是成本比原来高了三成。",
+        "pinyin": "Xīn bāozhuāng kàn qǐlái hěn jīngzhì, kěshì chéngběn bǐ yuánlái gāo le sān chéng.",
+        "vi": "Bao bì mới trông tinh tế nhưng chi phí tăng 30%."
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "顾客更关心质量。与其提高售价，不如减少不必要的装饰。",
+        "pinyin": "Gùkè gèng guānxīn zhìliàng. Yǔqí tígāo shòujià, bùrú jiǎnshǎo bù bìyào de zhuāngshì.",
+        "vi": "Khách quan tâm chất lượng hơn. Thay vì tăng giá, nên bớt trang trí thừa."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d2-0",
+        "prompt": "Chi phí tăng bao nhiêu?",
+        "options": [
+          "3%",
+          "13%",
+          "30%",
+          "300%"
+        ],
+        "correctIndex": 2,
+        "explanation": "三成 nghĩa là ba phần mười.",
+        "optionsZh": [
+          "百分之三",
+          "百分之十三",
+          "百分之三十",
+          "百分之三百"
+        ]
+      },
+      {
+        "id": "hsk5-d2-1",
+        "prompt": "Phương án được ưu tiên?",
+        "options": [
+          "Giảm trang trí",
+          "Tăng giá",
+          "Giảm chất lượng",
+          "Đổi khách hàng"
+        ],
+        "correctIndex": 0,
+        "explanation": "与其…不如… nhấn mạnh lựa chọn đứng sau 不如.",
+        "optionsZh": [
+          "减少装饰",
+          "提高价格",
+          "降低质量",
+          "更换客户"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "成本",
+        "pinyin": "chéngběn",
+        "meaning": "chi phí"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d3",
+    "level": 5,
+    "topicTitle": "Bảo tồn phố cổ",
+    "cover": "travel",
+    "lessonBadge": "Bài 3",
+    "durationSec": 18,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "游客越来越多，老街的生意好了，居民却抱怨晚上太吵。",
+        "pinyin": "Yóukè yuèláiyuè duō, lǎojiē de shēngyi hǎo le, jūmín què bàoyuàn wǎnshang tài chǎo.",
+        "vi": "Đông khách giúp phố cổ buôn bán tốt nhưng cư dân phàn nàn buổi tối quá ồn."
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "可以把露天演出安排在白天，既吸引游客，又不影响大家休息。",
+        "pinyin": "Kěyǐ bǎ lùtiān yǎnchū ānpái zài báitiān, jì xīyǐn yóukè, yòu bù yǐngxiǎng dàjiā xiūxi.",
+        "vi": "Có thể chuyển biểu diễn ngoài trời sang ban ngày để vẫn thu hút khách mà không ảnh hưởng nghỉ ngơi."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d3-0",
+        "prompt": "Ai đang phàn nàn?",
+        "options": [
+          "Du khách",
+          "Cư dân",
+          "Nghệ sĩ",
+          "Chủ quán"
+        ],
+        "correctIndex": 1,
+        "explanation": "居民 là cư dân địa phương.",
+        "optionsZh": [
+          "游客",
+          "居民",
+          "艺术家",
+          "店主"
+        ]
+      },
+      {
+        "id": "hsk5-d3-1",
+        "prompt": "Giải pháp cân bằng hai lợi ích?",
+        "options": [
+          "Cấm du khách",
+          "Đóng phố",
+          "Di dời cư dân",
+          "Diễn ban ngày"
+        ],
+        "correctIndex": 3,
+        "explanation": "安排在白天 giữ hoạt động biểu diễn và giảm ồn buổi tối.",
+        "optionsZh": [
+          "禁止游客进入",
+          "封闭街道",
+          "让居民搬走",
+          "改在白天演出"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "抱怨",
+        "pinyin": "bàoyuàn",
+        "meaning": "phàn nàn"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d4",
+    "level": 5,
+    "lessonBadge": "Bài 4",
+    "topicTitle": "Thử dịch vụ giao hàng",
+    "durationSec": 18,
+    "cover": "shopping",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "新推出的当天送达服务很受欢迎，为什么还不向全市推广？",
+        "pinyin": "Xīn tuīchū de dāngtiān sòngdá fúwù hěn shòu huānyíng, wèishénme hái bù xiàng quán shì tuīguǎng?",
+        "vi": "Dịch vụ giao trong ngày mới ra mắt rất được ưa chuộng, vì sao chưa triển khai toàn thành phố?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "目前只有市中心的订单足够集中。郊区的客户住得太分散，一辆车一天送不了几家。",
+        "pinyin": "Mùqián zhǐyǒu shì zhōngxīn de dìngdān zúgòu jízhōng. Jiāoqū de kèhù zhù de tài fēnsàn, yí liàng chē yì tiān sòng bù liǎo jǐ jiā.",
+        "vi": "Hiện chỉ đơn hàng ở trung tâm đủ tập trung. Khách ngoại thành sống quá xa nhau nên mỗi xe một ngày giao được rất ít nhà."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d4-q1",
+        "prompt": "Yếu tố nào thuận lợi ở trung tâm?",
+        "options": [
+          "Đường rộng hơn",
+          "Khách trả phí cao",
+          "Nhiều bãi đỗ xe",
+          "Mật độ đơn hàng cao"
+        ],
+        "correctIndex": 3,
+        "explanation": "订单足够集中 nói về việc các địa chỉ giao hàng tập trung gần nhau.",
+        "optionsZh": [
+          "道路更宽",
+          "顾客支付的费用高",
+          "停车场多",
+          "订单密度高"
+        ]
+      },
+      {
+        "id": "hsk5-d4-q2",
+        "prompt": "Điều gì cản trở việc mở rộng?",
+        "options": [
+          "Không có khách quan tâm",
+          "Hiệu suất giao hàng thấp ở ngoại thành",
+          "Không có xe trong nội thành",
+          "Khách không muốn giao trong ngày"
+        ],
+        "correctIndex": 1,
+        "explanation": "住得太分散 khiến xe phải đi xa mà chỉ giao được vài nơi.",
+        "optionsZh": [
+          "没有顾客感兴趣",
+          "郊区配送效率低",
+          "市区没有配送车辆",
+          "顾客不希望当天收货"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "订单",
+        "pinyin": "dìngdān",
+        "meaning": "đơn hàng"
+      },
+      {
+        "hanzi": "分散",
+        "pinyin": "fēnsàn",
+        "meaning": "phân tán"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d5",
+    "level": 5,
+    "lessonBadge": "Bài 5",
+    "topicTitle": "Một chiếc cầu giữa hai thế hệ",
+    "durationSec": 19,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "爷爷学会视频通话以后，反而很少给我打电话了，是不是觉得操作太复杂？",
+        "pinyin": "Yéye xuéhuì shìpín tōnghuà yǐhòu, fǎn'ér hěn shǎo gěi wǒ dǎ diànhuà le, shì bu shì juéde cāozuò tài fùzá?",
+        "vi": "Từ khi biết gọi video, ông nội lại ít gọi cho mình. Có phải ông thấy thao tác phức tạp quá không?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "他用得可熟练了，只是担心打扰你上课。你每周选个固定的时间主动联系他吧。",
+        "pinyin": "Tā yòng de kě shúliàn le, zhǐshì dānxīn dǎrǎo nǐ shàngkè. Nǐ měi zhōu xuǎn ge gùdìng de shíjiān zhǔdòng liánxì tā ba.",
+        "vi": "Ông dùng thành thạo lắm, chỉ lo làm phiền lúc bạn học. Bạn chọn một giờ cố định mỗi tuần rồi chủ động gọi ông nhé."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d5-q1",
+        "prompt": "Vì sao ông ít gọi điện hơn?",
+        "options": [
+          "Không nhớ cách dùng",
+          "Mất điện thoại",
+          "Sợ làm gián đoạn giờ học",
+          "Ngại nhìn vào camera"
+        ],
+        "correctIndex": 2,
+        "explanation": "只是担心打扰你上课 giải thích lý do thật sự.",
+        "optionsZh": [
+          "不记得怎么用",
+          "手机丢了",
+          "怕打扰上课",
+          "不习惯面对镜头"
+        ]
+      },
+      {
+        "id": "hsk5-d5-q2",
+        "prompt": "B muốn A thay đổi điều gì?",
+        "options": [
+          "Dạy ông lại từ đầu",
+          "Chỉ gửi tin nhắn",
+          "Gọi vào một giờ bất kỳ",
+          "Chủ động liên lạc theo lịch cố định"
+        ],
+        "correctIndex": 3,
+        "explanation": "固定的时间 và 主动联系 nhấn mạnh cả tính đều đặn lẫn sự chủ động.",
+        "optionsZh": [
+          "从头再教爷爷一遍",
+          "只发短信",
+          "随便找个时间打电话",
+          "定时主动联系爷爷"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "熟练",
+        "pinyin": "shúliàn",
+        "meaning": "thành thạo"
+      },
+      {
+        "hanzi": "打扰",
+        "pinyin": "dǎrǎo",
+        "meaning": "làm phiền"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d6",
+    "level": 5,
+    "lessonBadge": "Bài 6",
+    "topicTitle": "Rạp chiếu phim buổi sáng",
+    "durationSec": 16,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "周末上午的电影票降价以后，观众人数翻了一番，可票房收入只增加了两成。",
+        "pinyin": "Zhōumò shàngwǔ de diànyǐngpiào jiàngjià yǐhòu, guānzhòng rénshù fān le yì fān, kě piàofáng shōurù zhǐ zēngjiā le liǎng chéng.",
+        "vi": "Sau khi giảm giá vé suất sáng cuối tuần, lượng khán giả tăng gấp đôi, nhưng doanh thu vé chỉ tăng 20%."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "别忘了，来的人多了，饮料和零食的销量也跟着上去了。",
+        "pinyin": "Bié wàng le, lái de rén duō le, yǐnliào hé língshí de xiāoliàng yě gēnzhe shàngqu le.",
+        "vi": "Đừng quên khách đông hơn thì lượng đồ uống và đồ ăn vặt bán ra cũng tăng theo."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d6-q1",
+        "prompt": "Chỉ số nào tăng gấp đôi?",
+        "options": [
+          "Giá vé",
+          "Số khán giả",
+          "Doanh thu vé",
+          "Số suất chiếu"
+        ],
+        "correctIndex": 1,
+        "explanation": "翻了一番 đi với 观众人数. Hai phần mười mới là mức tăng doanh thu vé.",
+        "optionsZh": [
+          "票价",
+          "观众人数",
+          "票房收入",
+          "放映场次"
+        ]
+      },
+      {
+        "id": "hsk5-d6-q2",
+        "prompt": "B nhắc đến đồ ăn và thức uống nhằm mục đích gì?",
+        "options": [
+          "Đề nghị tăng giá vé",
+          "Phản đối bán đồ ăn",
+          "Yêu cầu giảm số ghế",
+          "Chỉ ra nguồn thu khác"
+        ],
+        "correctIndex": 3,
+        "explanation": "销量也跟着上去了 bổ sung một tác động tích cực ngoài tiền vé.",
+        "optionsZh": [
+          "建议提高票价",
+          "反对卖零食",
+          "要求减少座位",
+          "指出还有其他收入来源"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "票房",
+        "pinyin": "piàofáng",
+        "meaning": "doanh thu phòng vé"
+      },
+      {
+        "hanzi": "销量",
+        "pinyin": "xiāoliàng",
+        "meaning": "lượng bán ra"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d7",
+    "level": 5,
+    "lessonBadge": "Bài 7",
+    "topicTitle": "Cuộc thi thiết kế",
+    "durationSec": 15,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "我们的作品在网上得票最多，怎么连前三名都没进？",
+        "pinyin": "Wǒmen de zuòpǐn zài wǎngshang dépiào zuì duō, zěnme lián qián sān míng dōu méi jìn?",
+        "vi": "Tác phẩm của chúng ta nhận nhiều phiếu nhất trên mạng, sao còn không vào được ba hạng đầu?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "网络投票只占总分的四分之一，评委更看重设计能不能解决实际问题。",
+        "pinyin": "Wǎngluò tóupiào zhǐ zhàn zǒngfēn de sì fēn zhī yī, píngwěi gèng kànzhòng shèjì néng bu néng jiějué shíjì wèntí.",
+        "vi": "Bình chọn trên mạng chỉ chiếm một phần tư tổng điểm. Giám khảo coi trọng khả năng giải quyết vấn đề thực tế hơn."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d7-q1",
+        "prompt": "Bình chọn trực tuyến chiếm bao nhiêu điểm?",
+        "options": [
+          "25%",
+          "40%",
+          "50%",
+          "75%"
+        ],
+        "correctIndex": 0,
+        "explanation": "四分之一 là một phần tư, tương đương 25%.",
+        "optionsZh": [
+          "百分之二十五",
+          "百分之四十",
+          "百分之五十",
+          "百分之七十五"
+        ]
+      },
+      {
+        "id": "hsk5-d7-q2",
+        "prompt": "Theo B, tiêu chí nào quan trọng hơn số phiếu?",
+        "options": [
+          "Màu sắc nổi bật",
+          "Tính ứng dụng của thiết kế",
+          "Chi phí quảng bá",
+          "Thời gian gửi bài"
+        ],
+        "correctIndex": 1,
+        "explanation": "解决实际问题 là giải quyết vấn đề thực tế.",
+        "optionsZh": [
+          "醒目的色彩",
+          "设计的实用性",
+          "宣传费用",
+          "投稿时间"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "评委",
+        "pinyin": "píngwěi",
+        "meaning": "giám khảo"
+      },
+      {
+        "hanzi": "看重",
+        "pinyin": "kànzhòng",
+        "meaning": "coi trọng"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d8",
+    "level": 5,
+    "lessonBadge": "Bài 8",
+    "topicTitle": "Cửa hàng không túi nhựa",
+    "durationSec": 18,
+    "cover": "shopping",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "自从超市开始对塑料袋收费，买袋子的人少了，服务台的投诉却多了。",
+        "pinyin": "Zìcóng chāoshì kāishǐ duì sùliàodài shōufèi, mǎi dàizi de rén shǎo le, fúwùtái de tóusù què duō le.",
+        "vi": "Từ khi siêu thị thu phí túi nhựa, ít người mua túi hơn nhưng quầy dịch vụ lại nhận nhiều phàn nàn hơn."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "顾客并不是嫌贵，而是到了收银台才知道要付钱。入口处应该有明显的提醒。",
+        "pinyin": "Gùkè bìng bú shì xián guì, érshì dào le shōuyíntái cái zhīdào yào fù qián. Rùkǒu chù yīnggāi yǒu míngxiǎn de tíxǐng.",
+        "vi": "Khách không chê đắt. Họ chỉ biết có phí khi tới quầy tính tiền. Nên có thông báo rõ ở lối vào."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d8-q1",
+        "prompt": "Điều gì thực sự khiến khách khó chịu?",
+        "options": [
+          "Phí túi quá cao",
+          "Túi dễ rách",
+          "Phải đợi quá lâu",
+          "Biết về khoản phí quá muộn"
+        ],
+        "correctIndex": 3,
+        "explanation": "不是…而是… bác bỏ lý do giá cao và nhấn mạnh việc khách biết quá muộn.",
+        "optionsZh": [
+          "袋子收费太高",
+          "袋子容易破",
+          "等待时间太长",
+          "太晚才知道要收费"
+        ]
+      },
+      {
+        "id": "hsk5-d8-q2",
+        "prompt": "B đề xuất điều gì?",
+        "options": [
+          "Miễn phí mọi loại túi",
+          "Đặt thông báo ngay lối vào",
+          "Chỉ bán túi lớn",
+          "Đóng quầy dịch vụ"
+        ],
+        "correctIndex": 1,
+        "explanation": "入口处 là ngay lối vào, nơi khách có thể biết trước khi mua.",
+        "optionsZh": [
+          "所有袋子都免费",
+          "在入口处张贴提示",
+          "只卖大袋子",
+          "关闭服务台"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "投诉",
+        "pinyin": "tóusù",
+        "meaning": "khiếu nại"
+      },
+      {
+        "hanzi": "收银台",
+        "pinyin": "shōuyíntái",
+        "meaning": "quầy thanh toán"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d9",
+    "level": 5,
+    "lessonBadge": "Bài 9",
+    "topicTitle": "Sửa lịch phát thanh",
+    "durationSec": 18,
+    "cover": "office",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "听众来信说晚间节目内容不错，可惜播出的时候他们大多还在回家的路上。",
+        "pinyin": "Tīngzhòng láixìn shuō wǎnjiān jiémù nèiróng búcuò, kěxī bōchū de shíhou tāmen dàduō hái zài huí jiā de lùshang.",
+        "vi": "Thính giả viết thư khen nội dung chương trình buổi tối, tiếc là lúc phát sóng đa số vẫn trên đường về nhà."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "把节目推迟会影响后面的新闻，不如保留原来的时间，同时提供回放。",
+        "pinyin": "Bǎ jiémù tuīchí huì yǐngxiǎng hòumian de xīnwén, bùrú bǎoliú yuánlái de shíjiān, tóngshí tígōng huífàng.",
+        "vi": "Lùi chương trình sẽ ảnh hưởng bản tin sau đó. Hay giữ giờ cũ và cung cấp bản nghe lại."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d9-q1",
+        "prompt": "Vì sao khó lùi giờ phát sóng?",
+        "options": [
+          "Thiếu người dẫn",
+          "Thính giả phản đối",
+          "Vướng lịch bản tin kế tiếp",
+          "Chi phí mua bản quyền cao"
+        ],
+        "correctIndex": 2,
+        "explanation": "会影响后面的新闻 nghĩa là sẽ ảnh hưởng đến bản tin phía sau.",
+        "optionsZh": [
+          "缺少主持人",
+          "听众反对",
+          "与下一档新闻的播出时间冲突",
+          "购买版权的费用高"
+        ]
+      },
+      {
+        "id": "hsk5-d9-q2",
+        "prompt": "Giải pháp của B đáp ứng nhu cầu nào?",
+        "options": [
+          "Rút ngắn nội dung",
+          "Nghe bản tin sớm hơn",
+          "Đổi chủ đề chương trình",
+          "Nghe vào thời điểm thuận tiện"
+        ],
+        "correctIndex": 3,
+        "explanation": "提供回放 cho phép thính giả nghe lại khi đã về đến nhà.",
+        "optionsZh": [
+          "缩短节目内容",
+          "提前听新闻",
+          "更换节目主题",
+          "在方便的时候收听"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "听众",
+        "pinyin": "tīngzhòng",
+        "meaning": "thính giả"
+      },
+      {
+        "hanzi": "回放",
+        "pinyin": "huífàng",
+        "meaning": "phát lại"
+      }
+    ]
+  },
+  {
+    "id": "hsk5-d10",
+    "level": 5,
+    "lessonBadge": "Bài 10",
+    "topicTitle": "Một khu vườn trên mái",
+    "durationSec": 18,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "楼顶的菜园去年收获不多，怎么今年申请参加的邻居反而更多了？",
+        "pinyin": "Lóudǐng de càiyuán qùnián shōuhuò bù duō, zěnme jīnnián shēnqǐng cānjiā de línjū fǎn'ér gèng duō le?",
+        "vi": "Vườn rau trên mái năm ngoái thu hoạch không nhiều, sao năm nay lại có thêm hàng xóm đăng ký?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "以前住在同一层的人见了面都不打招呼，现在大家一边种菜一边聊天，慢慢就熟了。",
+        "pinyin": "Yǐqián zhù zài tóng yì céng de rén jiàn le miàn dōu bù dǎ zhāohu, xiànzài dàjiā yìbiān zhòng cài yìbiān liáotiān, mànmàn jiù shú le.",
+        "vi": "Trước đây người ở cùng tầng gặp nhau cũng chẳng chào. Giờ mọi người vừa trồng rau vừa trò chuyện nên dần thân nhau."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk5-d10-q1",
+        "prompt": "Điều gì khiến A ngạc nhiên?",
+        "options": [
+          "Vườn bị đóng cửa",
+          "Thu hoạch ít nhưng người đăng ký tăng",
+          "Rau mọc quá nhanh",
+          "Mọi người chuyển nhà"
+        ],
+        "correctIndex": 1,
+        "explanation": "反而 đánh dấu kết quả trái dự đoán từ vụ thu hoạch trước.",
+        "optionsZh": [
+          "菜园关闭了",
+          "收成少，报名的人却多了",
+          "蔬菜长得太快",
+          "大家都搬家了"
+        ]
+      },
+      {
+        "id": "hsk5-d10-q2",
+        "prompt": "B cho rằng khu vườn mang lại lợi ích nào?",
+        "options": [
+          "Giảm tiền thuê nhà",
+          "Đảm bảo đủ rau quanh năm",
+          "Tạo thêm việc làm",
+          "Gắn kết hàng xóm"
+        ],
+        "correctIndex": 3,
+        "explanation": "慢慢就熟了 cho thấy những người vốn xa lạ dần trở nên thân quen.",
+        "optionsZh": [
+          "降低房租",
+          "保证全年蔬菜供应",
+          "创造更多就业机会",
+          "增进邻里感情"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "收获",
+        "pinyin": "shōuhuò",
+        "meaning": "thu hoạch"
+      },
+      {
+        "hanzi": "邻居",
+        "pinyin": "línjū",
+        "meaning": "hàng xóm"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d1",
+    "level": 6,
+    "topicTitle": "Đọc số liệu khảo sát",
+    "cover": "school",
+    "lessonBadge": "Bài 1",
+    "durationSec": 20,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "问卷显示，九成受访者支持延长开放时间，这足以代表全体市民的意愿吗？",
+        "pinyin": "Wènjuàn xiǎnshì, jiǔ chéng shòufǎngzhě zhīchí yáncháng kāifàng shíjiān, zhè zúyǐ dàibiǎo quántǐ shìmín de yìyuàn ma?",
+        "vi": "90% người được hỏi muốn kéo dài giờ mở cửa. Liệu điều đó đại diện cho toàn thể người dân?"
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "样本仅限于夜间到馆的读者，贸然下结论恐怕有失偏颇。",
+        "pinyin": "Yàngběn jǐn xiànyú yèjiān dào guǎn de dúzhě, màorán xià jiélùn kǒngpà yǒushī piānpō.",
+        "vi": "Mẫu chỉ gồm độc giả đến buổi tối, vội kết luận e sẽ thiên lệch."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d1-0",
+        "prompt": "Ai được khảo sát?",
+        "options": [
+          "Mọi cư dân",
+          "Độc giả ban đêm",
+          "Nhân viên",
+          "Học sinh"
+        ],
+        "correctIndex": 1,
+        "explanation": "仅限于 giới hạn phạm vi của mẫu.",
+        "optionsZh": [
+          "全体市民",
+          "夜间到馆的读者",
+          "工作人员",
+          "学生"
+        ]
+      },
+      {
+        "id": "hsk6-d1-1",
+        "prompt": "Tại sao chưa thể khái quát?",
+        "options": [
+          "Thư viện đóng cửa",
+          "Không ai trả lời",
+          "Kết quả bị mất",
+          "Mẫu thiếu tính đại diện"
+        ],
+        "correctIndex": 3,
+        "explanation": "偏颇 chỉ sự thiên lệch, ở đây do cách chọn người trả lời.",
+        "optionsZh": [
+          "图书馆关门了",
+          "没有人回答",
+          "调查结果丢失",
+          "样本缺乏代表性"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "偏颇",
+        "pinyin": "piānpō",
+        "meaning": "thiên lệch"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d2",
+    "level": 6,
+    "topicTitle": "Đánh giá bản dịch",
+    "cover": "office",
+    "lessonBadge": "Bài 2",
+    "durationSec": 19,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "这段译文逐字对应原文，却让读者摸不着头脑，症结在哪儿？",
+        "pinyin": "Zhè duàn yìwén zhúzì duìyìng yuánwén, què ràng dúzhě mō bu zháo tóunǎo, zhēngjié zài nǎr?",
+        "vi": "Đoạn dịch bám từng chữ mà người đọc vẫn khó hiểu, mấu chốt ở đâu?"
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "译者忽略了典故的文化背景，补上一句简短的注释，含义就清晰了。",
+        "pinyin": "Yìzhě hūlüè le diǎngù de wénhuà bèijǐng, bǔ shang yí jù jiǎnduǎn de zhùshì, hányì jiù qīngxī le.",
+        "vi": "Người dịch bỏ qua bối cảnh văn hóa của điển tích, thêm chú thích ngắn sẽ làm rõ nghĩa."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d2-0",
+        "prompt": "Bản dịch có đặc điểm nào?",
+        "options": [
+          "Dịch sát từng chữ",
+          "Bỏ phần kết",
+          "Quá nhiều chú thích",
+          "Không rõ tác giả"
+        ],
+        "correctIndex": 0,
+        "explanation": "逐字对应 là đối ứng từng chữ.",
+        "optionsZh": [
+          "逐字翻译",
+          "删去结尾",
+          "注释过多",
+          "作者身份不明"
+        ]
+      },
+      {
+        "id": "hsk6-d2-1",
+        "prompt": "Giải pháp phù hợp nhất?",
+        "options": [
+          "Bỏ điển tích",
+          "Viết dài gấp đôi",
+          "Chú thích bối cảnh",
+          "Giữ nguyên"
+        ],
+        "correctIndex": 2,
+        "explanation": "补上一句简短的注释 nêu đề xuất bổ sung chú thích ngắn.",
+        "optionsZh": [
+          "删去典故",
+          "把篇幅写成原来的两倍",
+          "加注说明文化背景",
+          "保留原文不变"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "典故",
+        "pinyin": "diǎngù",
+        "meaning": "điển tích"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d3",
+    "level": 6,
+    "topicTitle": "Hiệu quả dài hạn",
+    "cover": "travel",
+    "lessonBadge": "Bài 3",
+    "durationSec": 22,
+    "turns": [
+      {
+        "speaker": "A",
+        "gender": "female",
+        "roleLabel": "Tiểu An",
+        "hanzi": "修复湿地耗资巨大，短期内又难以带来可观的经济收益，值得吗？",
+        "pinyin": "Xiūfù shīdì hàozī jùdà, duǎnqī nèi yòu nányǐ dàilái kěguān de jīngjì shōuyì, zhíde ma?",
+        "vi": "Phục hồi đất ngập nước rất tốn kém và khó đem lại lợi ích kinh tế lớn trước mắt, liệu có đáng?"
+      },
+      {
+        "speaker": "B",
+        "gender": "male",
+        "roleLabel": "Tiểu Minh",
+        "hanzi": "如果把防洪和净化水质所节省的开支考虑在内，这笔投入的价值就不言而喻了。",
+        "pinyin": "Rúguǒ bǎ fánghóng hé jìnghuà shuǐzhì suǒ jiéshěng de kāizhī kǎolǜ zài nèi, zhè bǐ tóurù de jiàzhí jiù bùyánéryù le.",
+        "vi": "Nếu tính chi phí tiết kiệm nhờ chống lũ và lọc nước thì giá trị khoản đầu tư này rất rõ."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d3-0",
+        "prompt": "Điều khiến người hỏi băn khoăn?",
+        "options": [
+          "Thiếu nước",
+          "Lợi ích ngắn hạn thấp",
+          "Thiếu nhân công",
+          "Ô nhiễm tiếng ồn"
+        ],
+        "correctIndex": 1,
+        "explanation": "短期内难以带来可观的经济收益 nói về hiệu quả kinh tế trước mắt.",
+        "optionsZh": [
+          "缺水",
+          "短期收益低",
+          "缺少劳动力",
+          "噪声污染"
+        ]
+      },
+      {
+        "id": "hsk6-d3-1",
+        "prompt": "Người trả lời lập luận thế nào?",
+        "options": [
+          "Phủ nhận chi phí",
+          "Đề xuất hoãn",
+          "Chỉ xét doanh thu",
+          "Tính cả chi phí tránh được"
+        ],
+        "correctIndex": 3,
+        "explanation": "所节省的开支 là khoản tiết kiệm nhờ những lợi ích gián tiếp.",
+        "optionsZh": [
+          "否认成本",
+          "建议推迟",
+          "只考虑收入",
+          "把可以避免的开支也算进去"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "不言而喻",
+        "pinyin": "bùyánéryù",
+        "meaning": "rõ ràng, không cần giải thích"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d4",
+    "level": 6,
+    "lessonBadge": "Bài 4",
+    "topicTitle": "Ký ức từ những bức ảnh",
+    "durationSec": 22,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "这张老照片背面标着一九五八年，能据此断定市中心的钟楼当时已经竣工了吗？",
+        "pinyin": "Zhè zhāng lǎo zhàopiàn bèimiàn biāozhe yī jiǔ wǔ bā nián, néng jùcǐ duàndìng shì zhōngxīn de zhōnglóu dāngshí yǐjīng jùngōng le ma?",
+        "vi": "Mặt sau ảnh cũ ghi năm 1958. Có thể dựa vào đó để khẳng định tháp đồng hồ ở trung tâm đã hoàn thành vào thời điểm ấy không?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "那行字是收藏者后来补写的，未必是拍摄日期。最好查查当年的报纸，看有没有落成典礼的报道。",
+        "pinyin": "Nà háng zì shì shōucángzhě hòulái bǔxiě de, wèibì shì pāishè rìqī. Zuìhǎo cháchá dāngnián de bàozhǐ, kàn yǒu méiyǒu luòchéng diǎnlǐ de bàodào.",
+        "vi": "Dòng đó do người sưu tầm ghi thêm sau này, chưa chắc là ngày chụp. Nên tra báo thời ấy xem có tin về lễ khánh thành không."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d4-q1",
+        "prompt": "Điểm yếu của chứng cứ trong ảnh là gì?",
+        "options": [
+          "Không nhìn thấy tháp",
+          "Ảnh chụp ở nơi khác",
+          "Năm ghi thêm chưa chắc là năm chụp",
+          "Người chụp phủ nhận bức ảnh"
+        ],
+        "correctIndex": 2,
+        "explanation": "后来补写 và 未必 cho thấy chưa thể đồng nhất mốc ghi chú với ngày chụp.",
+        "optionsZh": [
+          "看不见钟楼",
+          "照片是在别处拍的",
+          "补写的年份不一定是拍摄年份",
+          "拍摄者否认拍过这张照片"
+        ]
+      },
+      {
+        "id": "hsk6-d4-q2",
+        "prompt": "B muốn kiểm chứng bằng cách nào?",
+        "options": [
+          "Đối chiếu bản tin lễ khánh thành",
+          "Đo chiều cao tháp",
+          "Phục chế màu ảnh",
+          "Định giá ảnh cũ"
+        ],
+        "correctIndex": 0,
+        "explanation": "落成典礼的报道 là nguồn độc lập giúp xác định thời điểm công trình hoàn thành.",
+        "optionsZh": [
+          "查对落成典礼的新闻报道",
+          "测量钟楼的高度",
+          "修复照片的色彩",
+          "评估老照片的价格"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "竣工",
+        "pinyin": "jùngōng",
+        "meaning": "hoàn thành công trình"
+      },
+      {
+        "hanzi": "未必",
+        "pinyin": "wèibì",
+        "meaning": "chưa chắc"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d5",
+    "level": 6,
+    "lessonBadge": "Bài 5",
+    "topicTitle": "Đọc giữa những dòng nhận xét",
+    "durationSec": 22,
+    "cover": "office",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "主编在稿子上写了句“材料很丰富”，我还以为这回总算能发表了。",
+        "pinyin": "Zhǔbiān zài gǎozi shang xiě le jù “cáiliào hěn fēngfù”, wǒ hái yǐwéi zhè huí zǒngsuàn néng fābiǎo le.",
+        "vi": "Tổng biên tập ghi trên bản thảo rằng tư liệu rất phong phú, tôi cứ tưởng lần này cuối cùng cũng được đăng."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "你没看后半句吗？“要是能让读者看出这些材料之间的联系就更好了。”他是在委婉地提醒你，文章缺乏一条主线。",
+        "pinyin": "Nǐ méi kàn hòu bàn jù ma? “Yàoshi néng ràng dúzhě kànchū zhèxiē cáiliào zhījiān de liánxì jiù gèng hǎo le.” Tā shì zài wěiwǎn de tíxǐng nǐ, wénzhāng quēfá yì tiáo zhǔxiàn.",
+        "vi": "Bạn chưa đọc nửa sau à? “Nếu độc giả thấy được mối liên hệ giữa các tư liệu thì còn tốt hơn.” Ông ấy đang nhắc khéo rằng bài thiếu một mạch xuyên suốt."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d5-q1",
+        "prompt": "A hiểu phần đầu của lời nhận xét ra sao?",
+        "options": [
+          "Yêu cầu rút lại bài",
+          "Một tín hiệu bài có thể được đăng",
+          "Lời mời làm biên tập",
+          "Đề nghị thu thập thêm tài liệu"
+        ],
+        "correctIndex": 1,
+        "explanation": "还以为…能发表了 thể hiện kỳ vọng ban đầu của A.",
+        "optionsZh": [
+          "要求撤稿",
+          "文章有望发表的信号",
+          "担任编辑的邀请",
+          "收集更多材料的建议"
+        ]
+      },
+      {
+        "id": "hsk6-d5-q2",
+        "prompt": "Theo B, tác giả cần ưu tiên việc gì?",
+        "options": [
+          "Bổ sung nhiều số liệu hơn",
+          "Thay toàn bộ tư liệu",
+          "Liên kết tư liệu bằng một luận điểm chính",
+          "Đổi đối tượng độc giả"
+        ],
+        "correctIndex": 2,
+        "explanation": "缺乏一条主线 là thiếu mạch chính. Lời khen về độ phong phú đi kèm một góp ý kín đáo.",
+        "optionsZh": [
+          "补充更多数据",
+          "替换全部材料",
+          "用一个中心论点串联材料",
+          "更换目标读者"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "委婉",
+        "pinyin": "wěiwǎn",
+        "meaning": "uyển chuyển, tế nhị"
+      },
+      {
+        "hanzi": "主线",
+        "pinyin": "zhǔxiàn",
+        "meaning": "mạch chính"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d6",
+    "level": 6,
+    "lessonBadge": "Bài 6",
+    "topicTitle": "Vì sao hàng đợi vẫn dài?",
+    "durationSec": 22,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "车站增设了六台自动售票机，人工窗口前的队伍却丝毫没有缩短，难道大家都不愿意用新设备？",
+        "pinyin": "Chēzhàn zēngshè le liù tái zìdòng shòupiàojī, réngōng chuāngkǒu qián de duìwu què sīháo méiyǒu suōduǎn, nándào dàjiā dōu bú yuànyì yòng xīn shèbèi?",
+        "vi": "Nhà ga lắp thêm sáu máy bán vé mà hàng người trước quầy vẫn chẳng ngắn đi. Lẽ nào ai cũng ngại dùng thiết bị mới?"
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "我问过排队的乘客，十有八九是来办理退票或改签的，而这两项业务机器暂时还办不了。",
+        "pinyin": "Wǒ wènguo páiduì de chéngkè, shí yǒu bā jiǔ shì lái bànlǐ tuìpiào huò gǎiqiān de, ér zhè liǎng xiàng yèwù jīqì zànshí hái bàn bù liǎo.",
+        "vi": "Tôi đã hỏi hành khách xếp hàng. Phần lớn đến trả hoặc đổi vé, mà hai dịch vụ này máy tạm thời chưa xử lý được."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d6-q1",
+        "prompt": "十有八九 được dùng với nghĩa gì ở đây?",
+        "options": [
+          "Đại đa số hành khách",
+          "Chính xác chín người",
+          "Mười quầy phục vụ",
+          "Tám hoặc chín chuyến tàu"
+        ],
+        "correctIndex": 0,
+        "explanation": "Đây là cách nói ước lượng phần lớn, không phải số đếm hành khách cụ thể.",
+        "optionsZh": [
+          "绝大多数乘客",
+          "正好九位乘客",
+          "十个人工窗口",
+          "八九趟列车"
+        ]
+      },
+      {
+        "id": "hsk6-d6-q2",
+        "prompt": "B phản biện giả định của A bằng cách nào?",
+        "options": [
+          "Nói khách không biết đọc",
+          "Cho rằng lượng khách giảm",
+          "Chỉ ra chức năng máy chưa đáp ứng nhu cầu",
+          "Khẳng định máy bị hỏng"
+        ],
+        "correctIndex": 2,
+        "explanation": "退票或改签 là hai việc hành khách cần nhưng máy chưa làm được. Chưa thể quy nguyên nhân cho thái độ người dùng.",
+        "optionsZh": [
+          "说乘客不识字",
+          "认为客流量下降了",
+          "指出机器的功能还不能满足乘客的需求",
+          "断定机器坏了"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "丝毫",
+        "pinyin": "sīháo",
+        "meaning": "một chút nào"
+      },
+      {
+        "hanzi": "改签",
+        "pinyin": "gǎiqiān",
+        "meaning": "đổi lịch vé"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d7",
+    "level": 6,
+    "lessonBadge": "Bài 7",
+    "topicTitle": "Giữ lại khoảng lặng",
+    "durationSec": 20,
+    "cover": "office",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "剪辑采访时，我把嘉宾回答前那十几秒的沉默删掉了，这样节奏紧凑多了。",
+        "pinyin": "Jiǎnjí cǎifǎng shí, wǒ bǎ jiābīn huídá qián nà shí jǐ miǎo de chénmò shān diào le, zhèyàng jiézòu jǐncòu duō le.",
+        "vi": "Khi dựng phỏng vấn, tôi cắt hơn mười giây im lặng trước câu trả lời của khách mời để tiết tấu gọn hơn."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "可他谈的是一次艰难的抉择。要是毫不犹豫地说出答案，观众恐怕体会不到他当时有多纠结。",
+        "pinyin": "Kě tā tán de shì yí cì jiānnán de juézé. Yàoshi háo bù yóuyù de shuō chū dá'àn, guānzhòng kǒngpà tǐhuì bú dào tā dāngshí yǒu duō jiūjié.",
+        "vi": "Nhưng ông ấy đang kể về một lựa chọn khó khăn. Nếu câu trả lời nghe chẳng chút do dự, khán giả e khó cảm nhận được sự giằng co khi ấy."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d7-q1",
+        "prompt": "A muốn đạt điều gì khi cắt đoạn im lặng?",
+        "options": [
+          "Giấu danh tính khách mời",
+          "Thay đổi câu hỏi",
+          "Giảm tạp âm",
+          "Làm tiết tấu gọn hơn"
+        ],
+        "correctIndex": 3,
+        "explanation": "节奏紧凑多了 là nhịp chương trình trở nên gọn và liền mạch hơn.",
+        "optionsZh": [
+          "隐藏嘉宾身份",
+          "更换问题",
+          "减少杂音",
+          "让节奏更紧凑"
+        ]
+      },
+      {
+        "id": "hsk6-d7-q2",
+        "prompt": "Theo B, khoảng lặng có giá trị gì?",
+        "options": [
+          "Thể hiện sự giằng co của khách mời",
+          "Để khán giả đọc phụ đề",
+          "Tạo thời gian đổi góc máy",
+          "Làm câu trả lời dễ nhớ hơn"
+        ],
+        "correctIndex": 0,
+        "explanation": "B lo rằng loại bỏ sự ngập ngừng sẽ làm mất dấu hiệu của một 抉择 khó khăn.",
+        "optionsZh": [
+          "表现嘉宾内心的纠结",
+          "让观众有时间读字幕",
+          "留出切换镜头的时间",
+          "让回答更容易记住"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "沉默",
+        "pinyin": "chénmò",
+        "meaning": "im lặng"
+      },
+      {
+        "hanzi": "抉择",
+        "pinyin": "juézé",
+        "meaning": "sự lựa chọn khó khăn"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d8",
+    "level": 6,
+    "lessonBadge": "Bài 8",
+    "topicTitle": "Giới hạn lượng khách tham quan",
+    "durationSec": 22,
+    "cover": "travel",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "博物馆把每日接待人数上限削减了三分之一，按理说门票收入应该大幅下降才对。",
+        "pinyin": "Bówùguǎn bǎ měi rì jiēdài rénshù shàngxiàn xuējiǎn le sān fēn zhī yī, ànlǐ shuō ménpiào shōurù yīnggāi dàfú xiàjiàng cái duì.",
+        "vi": "Bảo tàng giảm một phần ba giới hạn số khách đón mỗi ngày. Theo lẽ thường doanh thu vé phải giảm mạnh."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "你忽略了一点，过去只有节假日才会达到接待上限，平日的参观人数甚至还不到新上限的一半。",
+        "pinyin": "Nǐ hūlüè le yì diǎn, guòqù zhǐyǒu jiéjiàrì cái huì dádào jiēdài shàngxiàn, píngrì de cānguān rénshù shènzhì hái bú dào xīn shàngxiàn de yíbàn.",
+        "vi": "Bạn bỏ qua một điểm. Trước đây chỉ ngày lễ mới chạm mức tối đa, còn ngày thường số khách thậm chí chưa bằng nửa giới hạn mới."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d8-q1",
+        "prompt": "Ngày thường số người tham quan ở mức nào?",
+        "options": [
+          "Bằng hạn mức cũ",
+          "Vượt hạn mức mới",
+          "Dưới nửa hạn mức mới",
+          "Gấp đôi ngày lễ"
+        ],
+        "correctIndex": 2,
+        "explanation": "不到新上限的一半 nghĩa là chưa đến một nửa giới hạn mới.",
+        "optionsZh": [
+          "等于原来的上限",
+          "超过新的上限",
+          "不到新上限的一半",
+          "是节假日客流量的两倍"
+        ]
+      },
+      {
+        "id": "hsk6-d8-q2",
+        "prompt": "Sai sót trong suy luận của A là gì?",
+        "options": [
+          "Đồng nhất hạn mức với lượng khách thực tế",
+          "Bỏ qua việc tăng giá vé",
+          "Chỉ tính khách nước ngoài",
+          "Cho rằng bảo tàng mở cả đêm"
+        ],
+        "correctIndex": 0,
+        "explanation": "Mức trần chỉ có tác động trực tiếp khi nhu cầu chạm trần. B cho biết điều này chủ yếu xảy ra ngày lễ.",
+        "optionsZh": [
+          "把接待上限等同于实际客流量",
+          "忽略了票价上涨",
+          "只计算外国游客",
+          "以为博物馆通宵开放"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "上限",
+        "pinyin": "shàngxiàn",
+        "meaning": "giới hạn trên"
+      },
+      {
+        "hanzi": "忽略",
+        "pinyin": "hūlüè",
+        "meaning": "bỏ qua"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d9",
+    "level": 6,
+    "lessonBadge": "Bài 9",
+    "topicTitle": "Tiếng địa phương trong phim",
+    "durationSec": 21,
+    "cover": "family",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "为了让外地观众也听得懂，导演打算把片中所有的方言对白都换成普通话。",
+        "pinyin": "Wèile ràng wàidì guānzhòng yě tīng de dǒng, dǎoyǎn dǎsuàn bǎ piàn zhōng suǒyǒu de fāngyán duìbái dōu huàn chéng Pǔtōnghuà.",
+        "vi": "Để khán giả nơi khác cũng hiểu, đạo diễn định thay mọi lời thoại địa phương trong phim bằng tiếng phổ thông."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "人物一开口，那股独特的乡土气息就出来了。与其把这种韵味抹掉，何不在字幕上多下点功夫？",
+        "pinyin": "Rénwù yì kāikǒu, nà gǔ dútè de xiāngtǔ qìxī jiù chūlai le. Yǔqí bǎ zhè zhǒng yùnwèi mǒ diào, hébù zài zìmù shang duō xià diǎn gōngfu?",
+        "vi": "Nhân vật vừa cất tiếng là đã toát lên chất quê riêng biệt. Thay vì xóa mất cái duyên ấy, sao không đầu tư thêm cho phụ đề?"
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d9-q1",
+        "prompt": "Vì sao đạo diễn muốn thay lời thoại?",
+        "options": [
+          "Giảm thời lượng phim",
+          "Để khán giả vùng khác dễ hiểu",
+          "Tránh phải quay ngoại cảnh",
+          "Để đổi diễn viên"
+        ],
+        "correctIndex": 1,
+        "explanation": "让外地观众也听得懂 nêu rõ mục tiêu giúp khán giả vùng khác hiểu lời thoại.",
+        "optionsZh": [
+          "缩短片长",
+          "让外地观众更容易听懂",
+          "避免拍外景",
+          "更换演员"
+        ]
+      },
+      {
+        "id": "hsk6-d9-q2",
+        "prompt": "Câu hỏi tu từ của B hàm ý gì?",
+        "options": [
+          "Bỏ cả lời thoại lẫn phụ đề",
+          "Đổi hết sang tiếng phổ thông",
+          "Giữ phương ngữ và trau chuốt phụ đề",
+          "Chỉ chiếu ở địa phương"
+        ],
+        "correctIndex": 2,
+        "explanation": "何不 là lời gợi ý. B muốn dùng phụ đề để giữ được 乡土气息 của nhân vật.",
+        "optionsZh": [
+          "对白和字幕都删掉",
+          "全部改成普通话",
+          "保留方言并改进字幕",
+          "只在当地放映"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "方言",
+        "pinyin": "fāngyán",
+        "meaning": "phương ngữ"
+      },
+      {
+        "hanzi": "韵味",
+        "pinyin": "yùnwèi",
+        "meaning": "nét duyên riêng"
+      }
+    ]
+  },
+  {
+    "id": "hsk6-d10",
+    "level": 6,
+    "lessonBadge": "Bài 10",
+    "topicTitle": "Một thí nghiệm về trí nhớ",
+    "durationSec": 23,
+    "cover": "school",
+    "turns": [
+      {
+        "speaker": "A",
+        "roleLabel": "Người A",
+        "gender": "female",
+        "hanzi": "第一组学生边听边记，第二组只听不记。当天测验，第一组的成绩明显占优势。",
+        "pinyin": "Dì yī zǔ xuésheng biān tīng biān jì, dì èr zǔ zhǐ tīng bú jì. Dāngtiān cèyàn, dì yī zǔ de chéngjì míngxiǎn zhàn yōushì.",
+        "vi": "Nhóm một vừa nghe vừa ghi, nhóm hai chỉ nghe. Trong bài kiểm tra hôm đó, nhóm một có kết quả tốt hơn rõ rệt."
+      },
+      {
+        "speaker": "B",
+        "roleLabel": "Người B",
+        "gender": "male",
+        "hanzi": "可一周后再测，两组的差距几乎消失了。看来，要判断笔记对长期记忆的作用，还得考虑学生事后有没有复习。",
+        "pinyin": "Kě yì zhōu hòu zài cè, liǎng zǔ de chājù jīhū xiāoshī le. Kànlai, yào pànduàn bǐjì duì chángqī jìyì de zuòyòng, hái děi kǎolǜ xuésheng shìhòu yǒu méiyǒu fùxí.",
+        "vi": "Nhưng kiểm tra lại sau một tuần, chênh lệch gần như biến mất. Muốn đánh giá tác dụng của ghi chép với trí nhớ dài hạn, còn phải xét xem học sinh có ôn lại hay không."
+      }
+    ],
+    "questions": [
+      {
+        "id": "hsk6-d10-q1",
+        "prompt": "Kết quả sau một tuần thay đổi ra sao?",
+        "options": [
+          "Chênh lệch gần như biến mất",
+          "Nhóm hai vượt xa nhóm một",
+          "Khoảng cách tăng gấp đôi",
+          "Cả hai đạt điểm tuyệt đối"
+        ],
+        "correctIndex": 0,
+        "explanation": "差距几乎消失了 là khoảng cách gần như không còn, chưa chắc hai điểm bằng hẳn nhau.",
+        "optionsZh": [
+          "差距几乎消失",
+          "第二组远远超过第一组",
+          "差距扩大了一倍",
+          "两组都得了满分"
+        ]
+      },
+      {
+        "id": "hsk6-d10-q2",
+        "prompt": "B đề nghị xem xét thêm yếu tố nào?",
+        "options": [
+          "Tốc độ viết tay",
+          "Kích thước lớp học",
+          "Việc ôn tập sau buổi học",
+          "Thứ tự xếp chỗ"
+        ],
+        "correctIndex": 2,
+        "explanation": "事后有没有复习 nêu hành vi sau buổi học cần kiểm tra trước khi kết luận về trí nhớ dài hạn.",
+        "optionsZh": [
+          "手写速度",
+          "班级人数",
+          "课后是否复习",
+          "座位的排列顺序"
+        ]
+      }
+    ],
+    "vocab": [
+      {
+        "hanzi": "差距",
+        "pinyin": "chājù",
+        "meaning": "khoảng cách, chênh lệch"
+      },
+      {
+        "hanzi": "长期记忆",
+        "pinyin": "chángqī jìyì",
+        "meaning": "trí nhớ dài hạn"
+      }
+    ]
+  }
+]

@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <AssemblyName Condition="!$(MSBuildProjectName.EndsWith('_wpftmp'))">QuizApp</AssemblyName>
+    <RootNamespace>QuizApp</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MocNgu.Core\MocNgu.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ExcelDataReader" Version="3.9.0" />
+    <PackageReference Include="ExcelDataReader.DataSet" Version="3.9.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="NAudio.Core" Version="3.3.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\shared\listening\*.wav" Link="Listening\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\MocNgu.Mobile\src\data\arenaSentences.json" LogicalName="QuizApp.ArenaSentences.json" />
+    <Resource Include="Assets\**" Exclude="Assets\Vocabulary\HSK2\illustrations\**;Assets\Vocabulary\HSK3\illustrations\**;Assets\Vocabulary\HSK4\illustrations\**;Assets\Vocabulary\HSK5\illustrations\**;Assets\Vocabulary\HSK6\illustrations\**" />
+    <Resource Include="..\..\shared\hsk30\**" Link="Assets\Hsk30\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="..\..\game\PetBattle\PetBattle_Data\StreamingAssets\Companions\portraits.png" Link="Assets\Arena\companions.png" />
+    <Resource Include="..\..\game\PetBattle\PetBattle_Data\StreamingAssets\Companions\fire-claw.png" Link="Assets\Arena\fire-claw.png" />
+    <Resource Include="..\..\game\PetBattle\PetBattle_Data\StreamingAssets\Arena\court-768.jpg" Link="Assets\Arena\court-preview.jpg" />
+
+    <None Include="Assets\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\shared\hsk30\**" Link="Assets\Hsk30\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\database\01_schema_core.sql" Link="database\01_schema_core.sql">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\database\02_unified_auth_and_hsk_enrichment.sql" Link="database\02_unified_auth_and_hsk_enrichment.sql">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\scripts\Install-Pronunciation.ps1" Link="Install-Pronunciation.ps1">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\shared\pronunciation\install_assets.py" Link="Pronunciation\install_assets.py">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Include="..\..\game\PetBattle\**" Link="Game\%(RecursiveDir)%(Filename)%(Extension)" Condition="Exists('..\..\game\PetBattle\PetBattle.exe')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

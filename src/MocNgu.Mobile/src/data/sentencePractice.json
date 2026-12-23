@@ -1,0 +1,266 @@
+[
+  {
+    "level": 1, "title": "Giới thiệu bản thân",
+    "hint": "Đặt 是 giữa người được giới thiệu và danh từ chỉ thân phận.",
+    "items": [
+      {"tiles":["我","是","学生"],"readings":["Wǒ","shì","xuésheng"],"zh":"我是学生。","vi":"Tôi là học sinh.","alternatives":[]},
+      {"tiles":["她","是","我","的","老师"],"readings":["Tā","shì","wǒ","de","lǎoshī"],"zh":"她是我的老师。","vi":"Cô ấy là giáo viên của tôi.","alternatives":[]},
+      {"tiles":["他","不是","我","哥哥"],"readings":["Tā","bú shì","wǒ","gēge"],"zh":"他不是我哥哥。","vi":"Anh ấy không phải anh trai tôi.","alternatives":[]},
+      {"tiles":["你","是","中国人","吗"],"readings":["Nǐ","shì","Zhōngguórén","ma"],"zh":"你是中国人吗？","vi":"Bạn là người Trung Quốc phải không?","alternatives":[]},
+      {"tiles":["王先生","是","谁","的","爸爸"],"readings":["Wáng xiānsheng","shì","shéi","de","bàba"],"zh":"王先生是谁的爸爸？","vi":"Ông Vương là bố của ai?","alternatives":[]}
+    ]
+  },
+  {
+    "level": 1, "title": "Gia đình và đồ vật",
+    "hint": "Dùng 有 để nói ai có gì hoặc nơi nào có gì.",
+    "items": [
+      {"tiles":["我","有","一个","妹妹"],"readings":["Wǒ","yǒu","yí ge","mèimei"],"zh":"我有一个妹妹。","vi":"Tôi có một em gái.","alternatives":[]},
+      {"tiles":["你","家","有","几","口","人"],"readings":["Nǐ","jiā","yǒu","jǐ","kǒu","rén"],"zh":"你家有几口人？","vi":"Nhà bạn có mấy người?","alternatives":[]},
+      {"tiles":["桌子","上","有","三","本","书"],"readings":["Zhuōzi","shàng","yǒu","sān","běn","shū"],"zh":"桌子上有三本书。","vi":"Trên bàn có ba quyển sách.","alternatives":[]},
+      {"tiles":["妈妈","没有","小猫"],"readings":["Māma","méiyǒu","xiǎomāo"],"zh":"妈妈没有小猫。","vi":"Mẹ không có mèo con.","alternatives":[]},
+      {"tiles":["椅子","下面","有","什么"],"readings":["Yǐzi","xiàmian","yǒu","shénme"],"zh":"椅子下面有什么？","vi":"Dưới ghế có gì?","alternatives":[]}
+    ]
+  },
+  {
+    "level": 1, "title": "Một ngày của tôi",
+    "hint": "Cụm chỉ thời gian thường đứng trước hành động.",
+    "items": [
+      {"tiles":["我","早上","喝","水"],"readings":["Wǒ","zǎoshang","hē","shuǐ"],"zh":"我早上喝水。","vi":"Buổi sáng tôi uống nước.","alternatives":["早上我喝水"]},
+      {"tiles":["爸爸","八点","去","工作"],"readings":["Bàba","bā diǎn","qù","gōngzuò"],"zh":"爸爸八点去工作。","vi":"Bố đi làm lúc tám giờ.","alternatives":["八点爸爸去工作"]},
+      {"tiles":["你","今天","去","学校","吗"],"readings":["Nǐ","jīntiān","qù","xuéxiào","ma"],"zh":"你今天去学校吗？","vi":"Hôm nay bạn có đến trường không?","alternatives":["今天你去学校吗"]},
+      {"tiles":["我们","明天","看","电影"],"readings":["Wǒmen","míngtiān","kàn","diànyǐng"],"zh":"我们明天看电影。","vi":"Ngày mai chúng tôi xem phim.","alternatives":["明天我们看电影"]},
+      {"tiles":["她","几点","回","家"],"readings":["Tā","jǐ diǎn","huí","jiā"],"zh":"她几点回家？","vi":"Cô ấy về nhà lúc mấy giờ?","alternatives":[]}
+    ]
+  },
+  {
+    "level": 1, "title": "Ăn uống và mua sắm",
+    "hint": "Đặt lượng từ giữa số đếm và danh từ.",
+    "items": [
+      {"tiles":["我","想","买","两","个","苹果"],"readings":["Wǒ","xiǎng","mǎi","liǎng","ge","píngguǒ"],"zh":"我想买两个苹果。","vi":"Tôi muốn mua hai quả táo.","alternatives":[]},
+      {"tiles":["请","给","我","一","杯","茶"],"readings":["Qǐng","gěi","wǒ","yì","bēi","chá"],"zh":"请给我一杯茶。","vi":"Làm ơn cho tôi một tách trà.","alternatives":[]},
+      {"tiles":["这","本","书","多少钱"],"readings":["Zhè","běn","shū","duōshao qián"],"zh":"这本书多少钱？","vi":"Quyển sách này bao nhiêu tiền?","alternatives":[]},
+      {"tiles":["你","想","吃","几","个","苹果"],"readings":["Nǐ","xiǎng","chī","jǐ","ge","píngguǒ"],"zh":"你想吃几个苹果？","vi":"Bạn muốn ăn mấy quả táo?","alternatives":[]},
+      {"tiles":["他","买了","三","个","杯子"],"readings":["Tā","mǎi le","sān","ge","bēizi"],"zh":"他买了三个杯子。","vi":"Anh ấy đã mua ba cái cốc.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 2, "title": "So sánh",
+    "hint": "Đặt 比 trước đối tượng được dùng làm mốc so sánh.",
+    "items": [
+      {"tiles":["哥哥","比","我","高"],"readings":["Gēge","bǐ","wǒ","gāo"],"zh":"哥哥比我高。","vi":"Anh trai cao hơn tôi.","alternatives":[]},
+      {"tiles":["今天","比","昨天","冷","多了"],"readings":["Jīntiān","bǐ","zuótiān","lěng","duō le"],"zh":"今天比昨天冷多了。","vi":"Hôm nay lạnh hơn hôm qua nhiều.","alternatives":[]},
+      {"tiles":["这件衣服","比","那件","便宜"],"readings":["Zhè jiàn yīfu","bǐ","nà jiàn","piányi"],"zh":"这件衣服比那件便宜。","vi":"Bộ quần áo này rẻ hơn bộ kia.","alternatives":[]},
+      {"tiles":["她","比","我","早","来了","十分钟"],"readings":["Tā","bǐ","wǒ","zǎo","lái le","shí fēnzhōng"],"zh":"她比我早来了十分钟。","vi":"Cô ấy đến sớm hơn tôi mười phút.","alternatives":[]},
+      {"tiles":["坐飞机","比","坐火车","快","吗"],"readings":["Zuò fēijī","bǐ","zuò huǒchē","kuài","ma"],"zh":"坐飞机比坐火车快吗？","vi":"Đi máy bay nhanh hơn đi tàu hỏa phải không?","alternatives":[]}
+    ]
+  },
+  {
+    "level": 2, "title": "Kinh nghiệm",
+    "hint": "Đặt 过 ngay sau động từ để kể trải nghiệm.",
+    "items": [
+      {"tiles":["我","去","过","北京","两次"],"readings":["Wǒ","qù","guo","Běijīng","liǎng cì"],"zh":"我去过北京两次。","vi":"Tôi từng đến Bắc Kinh hai lần.","alternatives":["我去过两次北京"]},
+      {"tiles":["你","吃","过","中国菜","吗"],"readings":["Nǐ","chī","guo","Zhōngguó cài","ma"],"zh":"你吃过中国菜吗？","vi":"Bạn từng ăn món Trung Quốc chưa?","alternatives":[]},
+      {"tiles":["他","没","看","过","这部电影"],"readings":["Tā","méi","kàn","guo","zhè bù diànyǐng"],"zh":"他没看过这部电影。","vi":"Anh ấy chưa từng xem phim này.","alternatives":[]},
+      {"tiles":["我们","在这里","见","过","面"],"readings":["Wǒmen","zài zhèlǐ","jiàn","guo","miàn"],"zh":"我们在这里见过面。","vi":"Chúng ta đã từng gặp nhau ở đây.","alternatives":["在这里我们见过面"]},
+      {"tiles":["你","学","过","多长时间","汉语"],"readings":["Nǐ","xué","guo","duō cháng shíjiān","Hànyǔ"],"zh":"你学过多长时间汉语？","vi":"Bạn từng học tiếng Trung trong bao lâu?","alternatives":["你学过汉语多长时间"]}
+    ]
+  },
+  {
+    "level": 2, "title": "Việc đang diễn ra",
+    "hint": "Đặt 正在 hoặc 在 trước động từ, 呢 thường đứng cuối câu.",
+    "items": [
+      {"tiles":["弟弟","正在","打","篮球"],"readings":["Dìdi","zhèngzài","dǎ","lánqiú"],"zh":"弟弟正在打篮球。","vi":"Em trai đang chơi bóng rổ.","alternatives":[]},
+      {"tiles":["他们","在","做什么","呢"],"readings":["Tāmen","zài","zuò shénme","ne"],"zh":"他们在做什么呢？","vi":"Họ đang làm gì vậy?","alternatives":[]},
+      {"tiles":["妈妈","正在","厨房里","做饭"],"readings":["Māma","zhèng zài","chúfáng lǐ","zuòfàn"],"zh":"妈妈正在厨房里做饭。","vi":"Mẹ đang nấu cơm trong bếp.","alternatives":[]},
+      {"tiles":["外面","正在","下","雪"],"readings":["Wàimian","zhèngzài","xià","xuě"],"zh":"外面正在下雪。","vi":"Ngoài trời đang có tuyết rơi.","alternatives":[]},
+      {"tiles":["我","在","给","朋友","打电话"],"readings":["Wǒ","zài","gěi","péngyou","dǎ diànhuà"],"zh":"我在给朋友打电话。","vi":"Tôi đang gọi điện cho bạn.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 2, "title": "Kết quả hành động",
+    "hint": "Đặt từ chỉ kết quả như 完, 到, 懂 ngay sau động từ.",
+    "items": [
+      {"tiles":["我","做","完","作业","了"],"readings":["Wǒ","zuò","wán","zuòyè","le"],"zh":"我做完作业了。","vi":"Tôi làm xong bài tập rồi.","alternatives":[]},
+      {"tiles":["你","找","到","手机","了","吗"],"readings":["Nǐ","zhǎo","dào","shǒujī","le","ma"],"zh":"你找到手机了吗？","vi":"Bạn tìm thấy điện thoại rồi chứ?","alternatives":[]},
+      {"tiles":["他","没","听","懂","这个问题"],"readings":["Tā","méi","tīng","dǒng","zhège wèntí"],"zh":"他没听懂这个问题。","vi":"Anh ấy đã không hiểu câu hỏi này khi nghe.","alternatives":[]},
+      {"tiles":["我","已经","买","到","票","了"],"readings":["Wǒ","yǐjīng","mǎi","dào","piào","le"],"zh":"我已经买到票了。","vi":"Tôi đã mua được vé rồi.","alternatives":[]},
+      {"tiles":["姐姐","写","错","了","一个字"],"readings":["Jiějie","xiě","cuò","le","yí ge zì"],"zh":"姐姐写错了一个字。","vi":"Chị gái đã viết sai một chữ.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 3, "title": "Sắp xếp đồ đạc",
+    "hint": "Đặt 把 trước đồ vật, sau đó nêu hành động và kết quả.",
+    "items": [
+      {"tiles":["请","把","窗户","打开"],"readings":["Qǐng","bǎ","chuānghu","dǎkāi"],"zh":"请把窗户打开。","vi":"Hãy mở cửa sổ ra.","alternatives":[]},
+      {"tiles":["他","把","照片","放在","桌子上"],"readings":["Tā","bǎ","zhàopiàn","fàng zài","zhuōzi shàng"],"zh":"他把照片放在桌子上。","vi":"Anh ấy đặt ảnh lên bàn.","alternatives":[]},
+      {"tiles":["我","把","护照","忘在","家里","了"],"readings":["Wǒ","bǎ","hùzhào","wàng zài","jiā lǐ","le"],"zh":"我把护照忘在家里了。","vi":"Tôi để quên hộ chiếu ở nhà rồi.","alternatives":[]},
+      {"tiles":["别","把","这两本书","放错","了"],"readings":["Bié","bǎ","zhè liǎng běn shū","fàngcuò","le"],"zh":"别把这两本书放错了。","vi":"Đừng để nhầm chỗ hai quyển sách này.","alternatives":[]},
+      {"tiles":["请","把","你的地址","写在","这里"],"readings":["Qǐng","bǎ","nǐ de dìzhǐ","xiě zài","zhèlǐ"],"zh":"请把你的地址写在这里。","vi":"Hãy viết địa chỉ của bạn vào đây.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 3, "title": "Thay đổi theo thời gian",
+    "hint": "越来越 đứng trước tính chất thay đổi, 越…越… nối hai vế cùng biến đổi.",
+    "items": [
+      {"tiles":["天气","越来越","暖和","了"],"readings":["Tiānqì","yuèláiyuè","nuǎnhuo","le"],"zh":"天气越来越暖和了。","vi":"Thời tiết ngày càng ấm lên.","alternatives":[]},
+      {"tiles":["他","的","汉语","越来越","好","了"],"readings":["Tā","de","Hànyǔ","yuèláiyuè","hǎo","le"],"zh":"他的汉语越来越好了。","vi":"Tiếng Trung của anh ấy ngày càng tốt.","alternatives":[]},
+      {"tiles":["这条路","上","的","车","越来越","多","了"],"readings":["Zhè tiáo lù","shàng","de","chē","yuèláiyuè","duō","le"],"zh":"这条路上的车越来越多了。","vi":"Xe trên con đường này ngày càng nhiều.","alternatives":[]},
+      {"tiles":["这本书","越","看","越","有意思"],"readings":["Zhè běn shū","yuè","kàn","yuè","yǒu yìsi"],"zh":"这本书越看越有意思。","vi":"Quyển sách này càng đọc càng thú vị.","alternatives":[]},
+      {"tiles":["雨","越","下","越","大"],"readings":["Yǔ","yuè","xià","yuè","dà"],"zh":"雨越下越大。","vi":"Mưa càng lúc càng to.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 3, "title": "Điều kiện và kế hoạch",
+    "hint": "Nếu điều kiện đứng đầu với 如果, vế kết quả thường có 就.",
+    "items": [
+      {"tiles":["如果","明天","下雨","我们","就","不去","爬山","了"],"readings":["Rúguǒ","míngtiān","xiàyǔ","wǒmen","jiù","bú qù","páshān","le"],"zh":"如果明天下雨，我们就不去爬山了。","vi":"Nếu ngày mai mưa thì chúng tôi sẽ không đi leo núi nữa.","alternatives":[]},
+      {"tiles":["如果","你","有时间","就","来","我家","玩吧"],"readings":["Rúguǒ","nǐ","yǒu shíjiān","jiù","lái","wǒ jiā","wán ba"],"zh":"如果你有时间，就来我家玩吧。","vi":"Nếu bạn có thời gian thì đến nhà tôi chơi nhé.","alternatives":["你如果有时间就来我家玩吧"]},
+      {"tiles":["如果","不舒服","你","就","休息","一会儿"],"readings":["Rúguǒ","bù shūfu","nǐ","jiù","xiūxi","yíhuìr"],"zh":"如果不舒服，你就休息一会儿。","vi":"Nếu thấy không khỏe thì bạn hãy nghỉ một lát.","alternatives":["你如果不舒服就休息一会儿"]},
+      {"tiles":["如果","你","想学","我","就","教","你"],"readings":["Rúguǒ","nǐ","xiǎng xué","wǒ","jiù","jiāo","nǐ"],"zh":"如果你想学，我就教你。","vi":"Nếu bạn muốn học thì tôi sẽ dạy bạn.","alternatives":["你如果想学我就教你"]},
+      {"tiles":["如果","没有","问题","我们","就","开始","吧"],"readings":["Rúguǒ","méiyǒu","wèntí","wǒmen","jiù","kāishǐ","ba"],"zh":"如果没有问题，我们就开始吧。","vi":"Nếu không có câu hỏi thì chúng ta bắt đầu nhé.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 3, "title": "Trình tự hành động",
+    "hint": "先 nêu việc đầu tiên, 再 giới thiệu việc tiếp theo.",
+    "items": [
+      {"tiles":["请","先","洗手","再","吃饭"],"readings":["Qǐng","xiān","xǐ shǒu","zài","chīfàn"],"zh":"请先洗手，再吃饭。","vi":"Hãy rửa tay trước rồi ăn cơm.","alternatives":[]},
+      {"tiles":["我们","先","坐地铁","再","换","公共汽车"],"readings":["Wǒmen","xiān","zuò dìtiě","zài","huàn","gōnggòng qìchē"],"zh":"我们先坐地铁，再换公共汽车。","vi":"Chúng ta đi tàu điện ngầm trước rồi đổi sang xe buýt.","alternatives":[]},
+      {"tiles":["你","先","想清楚","再","回答","我"],"readings":["Nǐ","xiān","xiǎng qīngchu","zài","huídá","wǒ"],"zh":"你先想清楚，再回答我。","vi":"Bạn hãy suy nghĩ kỹ rồi trả lời tôi.","alternatives":[]},
+      {"tiles":["我","想","先","买票","再","去","吃饭"],"readings":["Wǒ","xiǎng","xiān","mǎi piào","zài","qù","chīfàn"],"zh":"我想先买票，再去吃饭。","vi":"Tôi muốn mua vé trước rồi đi ăn cơm.","alternatives":[]},
+      {"tiles":["大家","先","听","录音","再","做","练习"],"readings":["Dàjiā","xiān","tīng","lùyīn","zài","zuò","liànxí"],"zh":"大家先听录音，再做练习。","vi":"Mọi người nghe ghi âm trước rồi làm bài tập.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 4, "title": "Câu bị động",
+    "hint": "Chủ thể chịu tác động đứng trước 被, người hoặc vật gây tác động đứng sau 被.",
+    "items": [
+      {"tiles":["我的自行车","被","弟弟","骑走","了"],"readings":["Wǒ de zìxíngchē","bèi","dìdi","qízǒu","le"],"zh":"我的自行车被弟弟骑走了。","vi":"Xe đạp của tôi đã bị em trai lấy đi rồi.","alternatives":[]},
+      {"tiles":["桌上的纸","被","风","吹","到了","地上"],"readings":["Zhuō shàng de zhǐ","bèi","fēng","chuī","dào le","dì shàng"],"zh":"桌上的纸被风吹到了地上。","vi":"Giấy trên bàn bị gió thổi xuống đất.","alternatives":[]},
+      {"tiles":["这个问题","已经","被","大家","解决","了"],"readings":["Zhège wèntí","yǐjīng","bèi","dàjiā","jiějué","le"],"zh":"这个问题已经被大家解决了。","vi":"Vấn đề này đã được mọi người giải quyết rồi.","alternatives":[]},
+      {"tiles":["我的名字","被","老师","写在了","黑板上"],"readings":["Wǒ de míngzi","bèi","lǎoshī","xiě zài le","hēibǎn shàng"],"zh":"我的名字被老师写在了黑板上。","vi":"Tên tôi được giáo viên viết lên bảng.","alternatives":[]},
+      {"tiles":["比赛","因为大雨","被","推迟","到了","下周"],"readings":["Bǐsài","yīnwèi dàyǔ","bèi","tuīchí","dào le","xià zhōu"],"zh":"比赛因为大雨被推迟到了下周。","vi":"Vì mưa lớn, trận đấu đã bị hoãn đến tuần sau.","alternatives":["因为大雨比赛被推迟到了下周"]}
+    ]
+  },
+  {
+    "level": 4, "title": "Nhượng bộ",
+    "hint": "虽然 nêu hoàn cảnh, 但是 hoặc 却 dẫn vào kết quả trái dự đoán.",
+    "items": [
+      {"tiles":["虽然","路很远","但是","他","每天","都","走路上班"],"readings":["Suīrán","lù hěn yuǎn","dànshì","tā","měitiān","dōu","zǒulù shàngbān"],"zh":"虽然路很远，但是他每天都走路上班。","vi":"Tuy đường xa nhưng ngày nào anh ấy cũng đi bộ đi làm.","alternatives":[]},
+      {"tiles":["虽然","价格","有点高","但是","质量","很好"],"readings":["Suīrán","jiàgé","yǒudiǎn gāo","dànshì","zhìliàng","hěn hǎo"],"zh":"虽然价格有点高，但是质量很好。","vi":"Tuy giá hơi cao nhưng chất lượng rất tốt.","alternatives":[]},
+      {"tiles":["她","虽然","很忙","却","从来不","迟到"],"readings":["Tā","suīrán","hěn máng","què","cónglái bù","chídào"],"zh":"她虽然很忙，却从来不迟到。","vi":"Tuy rất bận nhưng cô ấy chưa bao giờ đến muộn.","alternatives":["虽然她很忙却从来不迟到"]},
+      {"tiles":["虽然","这次","没有","成功","但是","我们","不会","放弃"],"readings":["Suīrán","zhè cì","méiyǒu","chénggōng","dànshì","wǒmen","bú huì","fàngqì"],"zh":"虽然这次没有成功，但是我们不会放弃。","vi":"Tuy lần này chưa thành công nhưng chúng tôi sẽ không bỏ cuộc.","alternatives":[]},
+      {"tiles":["虽然","只见过","一次面","我","却","记得","他"],"readings":["Suīrán","zhǐ jiàn guo","yí cì miàn","wǒ","què","jìde","tā"],"zh":"虽然只见过一次面，我却记得他。","vi":"Tuy mới gặp một lần nhưng tôi vẫn nhớ anh ấy.","alternatives":["我虽然只见过一次面却记得他"]}
+    ]
+  },
+  {
+    "level": 4, "title": "Chỉ cần và chỉ khi",
+    "hint": "只要 đi với 就 để nêu điều kiện đủ, 只有 đi với 才 để nêu điều kiện cần.",
+    "items": [
+      {"tiles":["只要","坚持","练习","就","能","取得进步"],"readings":["Zhǐyào","jiānchí","liànxí","jiù","néng","qǔdé jìnbù"],"zh":"只要坚持练习，就能取得进步。","vi":"Chỉ cần kiên trì luyện tập là có thể tiến bộ.","alternatives":[]},
+      {"tiles":["只有","互相","信任","才能","合作","成功"],"readings":["Zhǐyǒu","hùxiāng","xìnrèn","cáinéng","hézuò","chénggōng"],"zh":"只有互相信任，才能合作成功。","vi":"Chỉ khi tin tưởng lẫn nhau mới có thể hợp tác thành công.","alternatives":[]},
+      {"tiles":["只要","你","愿意","我","就","陪你","去"],"readings":["Zhǐyào","nǐ","yuànyì","wǒ","jiù","péi nǐ","qù"],"zh":"只要你愿意，我就陪你去。","vi":"Chỉ cần bạn đồng ý là tôi sẽ đi cùng bạn.","alternatives":["你只要愿意我就陪你去"]},
+      {"tiles":["只有","认真","调查","才能","了解","真正的原因"],"readings":["Zhǐyǒu","rènzhēn","diàochá","cáinéng","liǎojiě","zhēnzhèng de yuányīn"],"zh":"只有认真调查，才能了解真正的原因。","vi":"Chỉ khi điều tra nghiêm túc mới có thể biết nguyên nhân thực sự.","alternatives":[]},
+      {"tiles":["只要","提前","预约","就","不用","排队"],"readings":["Zhǐyào","tíqián","yùyuē","jiù","búyòng","páiduì"],"zh":"只要提前预约，就不用排队。","vi":"Chỉ cần đặt hẹn trước thì không phải xếp hàng.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 4, "title": "Nêu mục đích",
+    "hint": "Đặt mục tiêu sau 为了 và nêu hành động giúp đạt mục tiêu ở vế còn lại.",
+    "items": [
+      {"tiles":["为了","节省时间","我们","决定","坐","出租车"],"readings":["Wèile","jiéshěng shíjiān","wǒmen","juédìng","zuò","chūzūchē"],"zh":"为了节省时间，我们决定坐出租车。","vi":"Để tiết kiệm thời gian, chúng tôi quyết định đi taxi.","alternatives":["我们为了节省时间决定坐出租车"]},
+      {"tiles":["为了","保护环境","请","少用","塑料袋"],"readings":["Wèile","bǎohù huánjìng","qǐng","shǎo yòng","sùliàodài"],"zh":"为了保护环境，请少用塑料袋。","vi":"Để bảo vệ môi trường, xin hãy hạn chế dùng túi nhựa.","alternatives":[]},
+      {"tiles":["为了","提高","听力","她","每天","都","听","新闻"],"readings":["Wèile","tígāo","tīnglì","tā","měitiān","dōu","tīng","xīnwén"],"zh":"为了提高听力，她每天都听新闻。","vi":"Để cải thiện khả năng nghe, ngày nào cô ấy cũng nghe tin tức.","alternatives":["她为了提高听力每天都听新闻"]},
+      {"tiles":["为了","不影响","别人","他","关掉了","手机"],"readings":["Wèile","bù yǐngxiǎng","biéren","tā","guāndiào le","shǒujī"],"zh":"为了不影响别人，他关掉了手机。","vi":"Để không làm phiền người khác, anh ấy đã tắt điện thoại.","alternatives":["他为了不影响别人关掉了手机"]},
+      {"tiles":["为了","赶上","末班车","我们","不得不","提前","离开"],"readings":["Wèile","gǎnshàng","mòbānchē","wǒmen","bùdébù","tíqián","líkāi"],"zh":"为了赶上末班车，我们不得不提前离开。","vi":"Để kịp chuyến xe cuối, chúng tôi buộc phải rời đi sớm.","alternatives":["我们为了赶上末班车不得不提前离开"]}
+    ]
+  },
+  {
+    "level": 5, "title": "Lựa chọn và đánh đổi",
+    "hint": "与其 nêu phương án ít được ưu tiên, 不如 dẫn vào phương án người nói chọn.",
+    "items": [
+      {"tiles":["与其","抱怨","环境","不如","改变","自己"],"readings":["Yǔqí","bàoyuàn","huánjìng","bùrú","gǎibiàn","zìjǐ"],"zh":"与其抱怨环境，不如改变自己。","vi":"Thay vì than phiền về hoàn cảnh, chi bằng thay đổi bản thân.","alternatives":[]},
+      {"tiles":["与其","在这里","等","不如","主动","联系","对方"],"readings":["Yǔqí","zài zhèlǐ","děng","bùrú","zhǔdòng","liánxì","duìfāng"],"zh":"与其在这里等，不如主动联系对方。","vi":"Thay vì đợi ở đây, chi bằng chủ động liên lạc với đối phương.","alternatives":[]},
+      {"tiles":["与其","追求","速度","不如","先","保证","质量"],"readings":["Yǔqí","zhuīqiú","sùdù","bùrú","xiān","bǎozhèng","zhìliàng"],"zh":"与其追求速度，不如先保证质量。","vi":"Thay vì chạy theo tốc độ, chi bằng đảm bảo chất lượng trước.","alternatives":[]},
+      {"tiles":["与其","担心","结果","不如","把","精力","放在","过程上"],"readings":["Yǔqí","dānxīn","jiéguǒ","bùrú","bǎ","jīnglì","fàng zài","guòchéng shàng"],"zh":"与其担心结果，不如把精力放在过程上。","vi":"Thay vì lo lắng về kết quả, chi bằng tập trung sức lực vào quá trình.","alternatives":[]},
+      {"tiles":["与其","反复","解释","不如","用实际行动","证明","自己"],"readings":["Yǔqí","fǎnfù","jiěshì","bùrú","yòng shíjì xíngdòng","zhèngmíng","zìjǐ"],"zh":"与其反复解释，不如用实际行动证明自己。","vi":"Thay vì giải thích nhiều lần, chi bằng chứng minh bản thân bằng hành động thực tế.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 5, "title": "Nguyên nhân sâu xa",
+    "hint": "之所以 giới thiệu hiện tượng cần giải thích, 是因为 đưa ra nguyên nhân.",
+    "items": [
+      {"tiles":["他","之所以","迟到","是因为","路上","堵车"],"readings":["Tā","zhī suǒyǐ","chídào","shì yīnwèi","lùshang","dǔchē"],"zh":"他之所以迟到，是因为路上堵车。","vi":"Anh ấy đến muộn là do trên đường bị tắc xe.","alternatives":[]},
+      {"tiles":["这本书","之所以","受欢迎","是因为","内容","贴近生活"],"readings":["Zhè běn shū","zhī suǒyǐ","shòu huānyíng","shì yīnwèi","nèiróng","tiējìn shēnghuó"],"zh":"这本书之所以受欢迎，是因为内容贴近生活。","vi":"Cuốn sách này được yêu thích vì nội dung gần gũi với cuộc sống.","alternatives":[]},
+      {"tiles":["我","之所以","选择","这份工作","是因为","它","充满挑战"],"readings":["Wǒ","zhī suǒyǐ","xuǎnzé","zhè fèn gōngzuò","shì yīnwèi","tā","chōngmǎn tiǎozhàn"],"zh":"我之所以选择这份工作，是因为它充满挑战。","vi":"Tôi chọn công việc này vì nó đầy thử thách.","alternatives":[]},
+      {"tiles":["计划","之所以","被取消","是因为","资金","不足"],"readings":["Jìhuà","zhī suǒyǐ","bèi qǔxiāo","shì yīnwèi","zījīn","bùzú"],"zh":"计划之所以被取消，是因为资金不足。","vi":"Kế hoạch bị hủy là do thiếu kinh phí.","alternatives":[]},
+      {"tiles":["我们","之所以","能够","成功","是因为","大家","互相支持"],"readings":["Wǒmen","zhī suǒyǐ","nénggòu","chénggōng","shì yīnwèi","dàjiā","hùxiāng zhīchí"],"zh":"我们之所以能够成功，是因为大家互相支持。","vi":"Chúng tôi có thể thành công là nhờ mọi người hỗ trợ lẫn nhau.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 5, "title": "Xu hướng xã hội",
+    "hint": "随着 đi cùng yếu tố đang thay đổi, vế sau diễn tả xu hướng đi kèm.",
+    "items": [
+      {"tiles":["随着","科技的","发展","生活","变得","更加","方便"],"readings":["Suízhe","kējì de","fāzhǎn","shēnghuó","biànde","gèngjiā","fāngbiàn"],"zh":"随着科技的发展，生活变得更加方便。","vi":"Cùng với sự phát triển của công nghệ, cuộc sống trở nên tiện lợi hơn.","alternatives":[]},
+      {"tiles":["随着","年龄的","增长","他","逐渐","理解了","父母"],"readings":["Suízhe","niánlíng de","zēngzhǎng","tā","zhújiàn","lǐjiě le","fùmǔ"],"zh":"随着年龄的增长，他逐渐理解了父母。","vi":"Càng lớn tuổi, anh ấy càng dần thấu hiểu cha mẹ.","alternatives":[]},
+      {"tiles":["随着","气温的","升高","用电量","也","在","增加"],"readings":["Suízhe","qìwēn de","shēnggāo","yòngdiànliàng","yě","zài","zēngjiā"],"zh":"随着气温的升高，用电量也在增加。","vi":"Khi nhiệt độ tăng, lượng điện tiêu thụ cũng tăng.","alternatives":[]},
+      {"tiles":["随着","交通条件的","改善","游客","数量","明显","增加了"],"readings":["Suízhe","jiāotōng tiáojiàn de","gǎishàn","yóukè","shùliàng","míngxiǎn","zēngjiā le"],"zh":"随着交通条件的改善，游客数量明显增加了。","vi":"Khi điều kiện giao thông được cải thiện, số du khách tăng rõ rệt.","alternatives":[]},
+      {"tiles":["随着","时间的","推移","这种习惯","逐渐","消失了"],"readings":["Suízhe","shíjiān de","tuīyí","zhè zhǒng xíguàn","zhújiàn","xiāoshī le"],"zh":"随着时间的推移，这种习惯逐渐消失了。","vi":"Theo thời gian, thói quen này dần biến mất.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 5, "title": "Giả định và quyết tâm",
+    "hint": "即使 mở đầu giả định, 也 cho biết kết quả vẫn không thay đổi.",
+    "items": [
+      {"tiles":["即使","遇到","困难","我们","也","不会","轻易","放弃"],"readings":["Jíshǐ","yùdào","kùnnan","wǒmen","yě","bú huì","qīngyì","fàngqì"],"zh":"即使遇到困难，我们也不会轻易放弃。","vi":"Dù gặp khó khăn, chúng tôi cũng sẽ không dễ dàng bỏ cuộc.","alternatives":["我们即使遇到困难也不会轻易放弃"]},
+      {"tiles":["即使","再忙","她","也","坚持","每天","阅读"],"readings":["Jíshǐ","zài máng","tā","yě","jiānchí","měitiān","yuèdú"],"zh":"即使再忙，她也坚持每天阅读。","vi":"Dù bận đến mấy, cô ấy vẫn kiên trì đọc sách mỗi ngày.","alternatives":["她即使再忙也坚持每天阅读"]},
+      {"tiles":["即使","意见","不同","也","应该","尊重","对方"],"readings":["Jíshǐ","yìjiàn","bùtóng","yě","yīnggāi","zūnzhòng","duìfāng"],"zh":"即使意见不同，也应该尊重对方。","vi":"Dù ý kiến khác nhau cũng nên tôn trọng đối phương.","alternatives":[]},
+      {"tiles":["即使","没有","人","提醒","他","也","能","按时完成"],"readings":["Jíshǐ","méiyǒu","rén","tíxǐng","tā","yě","néng","ànshí wánchéng"],"zh":"即使没有人提醒，他也能按时完成。","vi":"Dù không ai nhắc, anh ấy vẫn có thể hoàn thành đúng hạn.","alternatives":[]},
+      {"tiles":["即使","失败了","这次经历","也","值得","珍惜"],"readings":["Jíshǐ","shībài le","zhè cì jīnglì","yě","zhíde","zhēnxī"],"zh":"即使失败了，这次经历也值得珍惜。","vi":"Dù đã thất bại, trải nghiệm lần này vẫn đáng trân trọng.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 6, "title": "Lập luận và phản biện",
+    "hint": "并非 phủ định một cách hiểu, 而是 đưa ra cách giải thích thay thế.",
+    "items": [
+      {"tiles":["沉默","并非","意味着","赞同","而是","代表","一种","保留态度"],"readings":["Chénmò","bìngfēi","yìwèizhe","zàntóng","érshì","dàibiǎo","yì zhǒng","bǎoliú tàidu"],"zh":"沉默并非意味着赞同，而是代表一种保留态度。","vi":"Im lặng không có nghĩa là đồng ý mà thể hiện thái độ dè dặt.","alternatives":[]},
+      {"tiles":["这项改革的","目的","并非","削减开支","而是","优化","资源配置"],"readings":["Zhè xiàng gǎigé de","mùdì","bìngfēi","xuējiǎn kāizhī","érshì","yōuhuà","zīyuán pèizhì"],"zh":"这项改革的目的并非削减开支，而是优化资源配置。","vi":"Mục tiêu của cải cách này không phải cắt giảm chi tiêu mà là tối ưu hóa việc phân bổ nguồn lực.","alternatives":[]},
+      {"tiles":["真正的","创新","并非","凭空产生","而是","源于","长期的","积累"],"readings":["Zhēnzhèng de","chuàngxīn","bìngfēi","píngkōng chǎnshēng","érshì","yuányú","chángqī de","jīlěi"],"zh":"真正的创新并非凭空产生，而是源于长期的积累。","vi":"Sự đổi mới thực sự không tự nhiên xuất hiện mà bắt nguồn từ tích lũy lâu dài.","alternatives":[]},
+      {"tiles":["分歧","并非","来自","事实本身","而是","源于","对事实的","不同解读"],"readings":["Fēnqí","bìngfēi","láizì","shìshí běnshēn","érshì","yuányú","duì shìshí de","bùtóng jiědú"],"zh":"分歧并非来自事实本身，而是源于对事实的不同解读。","vi":"Bất đồng không đến từ bản thân sự việc mà từ những cách diễn giải khác nhau về nó.","alternatives":[]},
+      {"tiles":["他","并非","缺乏","判断力","而是","过于","依赖","以往的经验"],"readings":["Tā","bìngfēi","quēfá","pànduànlì","érshì","guòyú","yīlài","yǐwǎng de jīngyàn"],"zh":"他并非缺乏判断力，而是过于依赖以往的经验。","vi":"Anh ấy không thiếu khả năng phán đoán mà quá phụ thuộc vào kinh nghiệm trước đây.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 6, "title": "Điều kiện tiên quyết",
+    "hint": "在…的前提下 nêu điều kiện cần được bảo đảm trước khi hành động.",
+    "items": [
+      {"tiles":["在","保证质量","的前提下","我们","可以","适当","缩短","工期"],"readings":["Zài","bǎozhèng zhìliàng","de qiántí xià","wǒmen","kěyǐ","shìdàng","suōduǎn","gōngqī"],"zh":"在保证质量的前提下，我们可以适当缩短工期。","vi":"Với điều kiện đảm bảo chất lượng, chúng ta có thể rút ngắn thời gian thi công một cách hợp lý.","alternatives":["我们可以在保证质量的前提下适当缩短工期"]},
+      {"tiles":["在","尊重差异","的前提下","双方","逐步","达成了","共识"],"readings":["Zài","zūnzhòng chāyì","de qiántí xià","shuāngfāng","zhúbù","dáchéng le","gòngshí"],"zh":"在尊重差异的前提下，双方逐步达成了共识。","vi":"Trên cơ sở tôn trọng khác biệt, hai bên từng bước đạt được đồng thuận.","alternatives":["双方在尊重差异的前提下逐步达成了共识"]},
+      {"tiles":["在","不破坏","生态平衡","的前提下","当地","发展了","旅游业"],"readings":["Zài","bù pòhuài","shēngtài pínghéng","de qiántí xià","dāngdì","fāzhǎn le","lǚyóuyè"],"zh":"在不破坏生态平衡的前提下，当地发展了旅游业。","vi":"Địa phương phát triển du lịch với điều kiện không phá vỡ cân bằng sinh thái.","alternatives":["当地在不破坏生态平衡的前提下发展了旅游业"]},
+      {"tiles":["在","充分论证","的前提下","委员会","批准了","这项","提案"],"readings":["Zài","chōngfèn lùnzhèng","de qiántí xià","wěiyuánhuì","pīzhǔn le","zhè xiàng","tí'àn"],"zh":"在充分论证的前提下，委员会批准了这项提案。","vi":"Sau khi đảm bảo đề xuất đã được luận chứng đầy đủ, ủy ban đã phê duyệt đề xuất này.","alternatives":["委员会在充分论证的前提下批准了这项提案"]},
+      {"tiles":["在","保障隐私","的前提下","数据","才能","被","合理","利用"],"readings":["Zài","bǎozhàng yǐnsī","de qiántí xià","shùjù","cáinéng","bèi","hélǐ","lìyòng"],"zh":"在保障隐私的前提下，数据才能被合理利用。","vi":"Chỉ khi đảm bảo quyền riêng tư, dữ liệu mới có thể được sử dụng hợp lý.","alternatives":["数据在保障隐私的前提下才能被合理利用"]}
+    ]
+  },
+  {
+    "level": 6, "title": "Phân tích hệ quả",
+    "hint": "以至于 dẫn đến kết quả do mức độ hoặc tình trạng ở vế trước gây ra.",
+    "items": [
+      {"tiles":["他","过于","专注","于实验","以至于","忘记了","时间"],"readings":["Tā","guòyú","zhuānzhù","yú shíyàn","yǐzhìyú","wàngjì le","shíjiān"],"zh":"他过于专注于实验，以至于忘记了时间。","vi":"Anh ấy quá tập trung vào thí nghiệm đến mức quên cả thời gian.","alternatives":[]},
+      {"tiles":["变化","来得","如此","突然","以至于","大家","都","措手不及"],"readings":["Biànhuà","lái de","rúcǐ","tūrán","yǐzhìyú","dàjiā","dōu","cuòshǒubùjí"],"zh":"变化来得如此突然，以至于大家都措手不及。","vi":"Sự thay đổi đến đột ngột đến mức mọi người đều trở tay không kịp.","alternatives":[]},
+      {"tiles":["双方的","立场","相距","甚远","以至于","谈判","一度","陷入僵局"],"readings":["Shuāngfāng de","lìchǎng","xiāngjù","shènyuǎn","yǐzhìyú","tánpàn","yídù","xiànrù jiāngjú"],"zh":"双方的立场相距甚远，以至于谈判一度陷入僵局。","vi":"Lập trường hai bên quá xa nhau khiến cuộc đàm phán có lúc rơi vào bế tắc.","alternatives":[]},
+      {"tiles":["他","把","细节","描绘得","如此","生动","以至于","听众","仿佛身临其境"],"readings":["Tā","bǎ","xìjié","miáohuì de","rúcǐ","shēngdòng","yǐzhìyú","tīngzhòng","fǎngfú shēnlínqíjìng"],"zh":"他把细节描绘得如此生动，以至于听众仿佛身临其境。","vi":"Anh ấy miêu tả chi tiết sinh động đến mức người nghe tưởng như đang ở đó.","alternatives":[]},
+      {"tiles":["信息","过于","零散","以至于","研究人员","难以","得出","可靠的结论"],"readings":["Xìnxī","guòyú","língsǎn","yǐzhìyú","yánjiū rényuán","nányǐ","déchū","kěkào de jiélùn"],"zh":"信息过于零散，以至于研究人员难以得出可靠的结论。","vi":"Thông tin quá rời rạc khiến các nhà nghiên cứu khó rút ra kết luận đáng tin cậy.","alternatives":[]}
+    ]
+  },
+  {
+    "level": 6, "title": "Nhìn nhận nhiều mặt",
+    "hint": "一方面 giới thiệu khía cạnh thứ nhất, 另一方面 bổ sung góc nhìn thứ hai.",
+    "items": [
+      {"tiles":["城市扩张","一方面","创造了","就业机会","另一方面","也","加重了","交通负担"],"readings":["Chéngshì kuòzhāng","yì fāngmiàn","chuàngzào le","jiùyè jīhuì","lìng yì fāngmiàn","yě","jiāzhòng le","jiāotōng fùdān"],"zh":"城市扩张一方面创造了就业机会，另一方面也加重了交通负担。","vi":"Việc mở rộng đô thị một mặt tạo cơ hội việc làm, mặt khác cũng gia tăng áp lực giao thông.","alternatives":[]},
+      {"tiles":["他","一方面","渴望","独立","另一方面","又","害怕","承担责任"],"readings":["Tā","yì fāngmiàn","kěwàng","dúlì","lìng yì fāngmiàn","yòu","hàipà","chéngdān zérèn"],"zh":"他一方面渴望独立，另一方面又害怕承担责任。","vi":"Anh ấy một mặt khao khát tự lập, mặt khác lại sợ gánh trách nhiệm.","alternatives":[]},
+      {"tiles":["学校","一方面","重视","理论教学","另一方面","也","鼓励","学生","参与实践"],"readings":["Xuéxiào","yì fāngmiàn","zhòngshì","lǐlùn jiàoxué","lìng yì fāngmiàn","yě","gǔlì","xuésheng","cānyù shíjiàn"],"zh":"学校一方面重视理论教学，另一方面也鼓励学生参与实践。","vi":"Nhà trường một mặt coi trọng việc dạy lý thuyết, mặt khác cũng khuyến khích học sinh tham gia thực hành.","alternatives":[]},
+      {"tiles":["企业","一方面","要","降低成本","另一方面","还要","维持","产品质量"],"readings":["Qǐyè","yì fāngmiàn","yào","jiàngdī chéngběn","lìng yì fāngmiàn","hái yào","wéichí","chǎnpǐn zhìliàng"],"zh":"企业一方面要降低成本，另一方面还要维持产品质量。","vi":"Doanh nghiệp một mặt phải giảm chi phí, mặt khác còn phải duy trì chất lượng sản phẩm.","alternatives":[]},
+      {"tiles":["我们","一方面","应当","继承传统","另一方面","也","应当","勇于创新"],"readings":["Wǒmen","yì fāngmiàn","yīngdāng","jìchéng chuántǒng","lìng yì fāngmiàn","yě","yīngdāng","yǒngyú chuàngxīn"],"zh":"我们一方面应当继承传统，另一方面也应当勇于创新。","vi":"Chúng ta một mặt nên kế thừa truyền thống, mặt khác cũng nên mạnh dạn đổi mới.","alternatives":[]}
+    ]
+  }
+]

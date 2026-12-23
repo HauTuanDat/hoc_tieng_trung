@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MocNgu.Core/MocNgu.Core.csproj" />
+    <Project Path="src/MocNgu.Desktop/MocNgu.Desktop.csproj" />
+    <Project Path="src/MocNgu.Web/MocNgu.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MocNgu.DesktopChecks/MocNgu.DesktopChecks.csproj" />
+  </Folder>
+  <Folder Name="/game/">
+    <Project Path="game/PetBattleRuntime/PetBattleRuntime.csproj" />
+    <Project Path="game/PetBattlePatch/PetBattlePatch.csproj" />
+  </Folder>
+</Solution>

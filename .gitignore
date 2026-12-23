@@ -1,14 +1,15 @@
 ## ====================================================================
-## Visual Studio & .NET .gitignore for WPF C# (QuizApp)
+## Mộc Ngữ Monorepo (.NET 9 WPF / ASP.NET Core + Expo Mobile + Python)
 ## ====================================================================
 
-# Build results
+# Build results & runtime artifacts
 [Bb]in/
 [Oo]bj/
 [Aa]rtifacts/
 [Pp]ackages/
 Generated\ Files/
-/qz-interface-login-review/
+__pycache__/
+*.pyc
 
 # Visual Studio files
 .vs/
@@ -30,7 +31,7 @@ Generated\ Files/
 .idea/
 *.sln.iml
 
-# User / Local configuration (tránh lộ chuỗi kết nối cá nhân)
+# User / Local configuration
 appsettings.*.local.json
 appsettings.local.json
 *.local.config
@@ -49,7 +50,7 @@ TestResult*/
 *.coverage
 *.coveragexml
 
-# SQL Server local / temp files (nếu có để nhầm trong repo)
+# SQL Server local / temp files
 *.mdf
 *.ldf
 *.ndf
@@ -62,10 +63,12 @@ $RECYCLE.BIN/
 .DS_Store
 
 # Mobile (React Native / Expo)
-MocNgu.Mobile/node_modules/
-MocNgu.Mobile/.expo/
-MocNgu.Mobile/dist/
-MocNgu.Mobile/web-build/
-MocNgu.Mobile/*.apk
-MocNgu.Mobile/*.aab
-MocNgu.Web/wwwroot/downloads/
+src/MocNgu.Mobile/node_modules/
+src/MocNgu.Mobile/.expo/
+src/MocNgu.Mobile/dist/
+src/MocNgu.Mobile/web-build/
+src/MocNgu.Mobile/*.apk
+src/MocNgu.Mobile/*.aab
+
+# Web dynamic downloads
+src/MocNgu.Web/wwwroot/downloads/

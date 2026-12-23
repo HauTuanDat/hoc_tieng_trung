@@ -2,12 +2,34 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "CSharpShooter",
+      "type": "csharpshooter",
+      "request": "launch",
+      "startupProject": true
+    },
+    {
       "name": "Mộc Ngữ Desktop",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
-      "program": "${workspaceFolder}/bin/Debug/net9.0-windows10.0.19041.0/QuizApp.exe",
+      "preLaunchTask": "build-desktop",
+      "program": "${workspaceFolder}/src/MocNgu.Desktop/bin/Debug/net9.0-windows10.0.19041.0/QuizApp.exe",
       "cwd": "${workspaceFolder}",
+      "console": "internalConsole"
+    },
+    {
+      "name": "Mộc Ngữ Web & Mobile API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-web",
+      "program": "${workspaceFolder}/src/MocNgu.Web/bin/Debug/net9.0/MocNgu.Web.dll",
+      "args": [
+        "--urls",
+        "http://0.0.0.0:5080"
+      ],
+      "cwd": "${workspaceFolder}/src/MocNgu.Web",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
       "console": "internalConsole"
     }
   ]

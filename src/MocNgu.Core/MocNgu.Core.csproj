@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>QuizApp</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\MocNgu.Mobile\src\data\listeningDialogues.json" LogicalName="QuizApp.ListeningDialogues.json" />
+    <EmbeddedResource Include="..\MocNgu.Mobile\src\data\sentencePractice.json" LogicalName="QuizApp.SentencePractice.json" />
+    <InternalsVisibleTo Include="QuizApp" />
+    <InternalsVisibleTo Include="MocNgu.Web" />
+    <InternalsVisibleTo Include="DesktopChecks" />
+    <InternalsVisibleTo Include="MocNgu.DesktopChecks" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="9.0.0" />
+    <PackageReference Include="NAudio.Core" Version="3.3.0" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\shared\pronunciation\assess.py" Link="Pronunciation\assess.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\shared\pronunciation\acoustics.py" Link="Pronunciation\acoustics.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\shared\pronunciation\recording.py" Link="Pronunciation\recording.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\shared\pronunciation\silero_vad.jit" Link="Pronunciation\silero_vad.jit" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\shared\pronunciation\silero-vad-LICENSE.txt" Link="Pronunciation\silero-vad-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -59,7 +59,7 @@
 - Chọn **Đọc từ** hoặc **Đọc cả câu**. Ứng dụng thu từ microphone mặc định của Windows qua WASAPI và ưu tiên chế độ xử lý giọng nói nếu thiết bị hỗ trợ. Bộ lọc giảm tiếng ù và tiếng nền đều, rồi cắt khoảng chờ ở hai đầu. Nếu bản thu có đỉnh tín hiệu bị cắt hoặc [Silero VAD v6.3](https://github.com/snakers4/silero-vad/releases/tag/v6.3) chưa phát hiện giọng nói, ứng dụng báo thu lại trước khi nhận dạng. Nút **Nghe lại giọng của bạn** phát bản đã lọc và cân âm lượng. Nếu chưa tạo được bản lọc, ứng dụng hiện nút **Nghe bản thu gốc**. Mỗi bản thu dài tối đa 30 giây.
 - Ứng dụng dùng thêm [Zipformer tiếng Trung](https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16) khoảng 63 MB cho bài đọc từ ngắn hoặc khi FunASR cho kết quả khác nhau giữa bản gốc và bản lọc. Mục **Văn bản nhận dạng** ưu tiên phương án khớp với âm, thanh điệu và các mô hình, đồng thời báo khi chữ nhận dạng còn chưa chắc. Dòng **Âm nghe được** hiển thị Pinyin do mô hình âm vị nhận ra từ bản thu, kể cả khi âm đó khác mẫu trên thẻ.
 - Bộ chấm dùng [Mandarin IPA ASR](https://github.com/chenhongwen2005/mandarin-ipa-asr) và đo F0 bằng [Praat qua Parselmouth](https://parselmouth.readthedocs.io/). Mô hình IPA có giấy phép **CC BY-NC-SA 4.0** và được dùng trong Qz để học tập phi thương mại. Bản thu được xử lý trên máy.
-- Trên máy mới, cài Python 3.12 x64 rồi chạy `./Install-Pronunciation.ps1` từ thư mục dự án. Script cài môi trường riêng và tải khoảng 940 MB trọng số IPA vào `%LOCALAPPDATA%\QuizApp\Pronunciation`. Chạy lại script khi cập nhật từ bộ chấm cũ để cài thư viện đo F0. Bản desktop bắt đầu nạp mô hình IPA ở nền khi mở Luyện nói AI. Nếu bản thu xong trước khi bộ chấm sẵn sàng, ứng dụng hiển thị trạng thái đang chuẩn bị. Các mô hình nhận dạng chữ được nạp khi cần xử lý bản thu.
+- Trên máy mới, cài Python 3.12 x64 rồi chạy `./scripts/Install-Pronunciation.ps1` từ thư mục gốc dự án. Script cài môi trường riêng và tải khoảng 940 MB trọng số IPA vào `%LOCALAPPDATA%\QuizApp\Pronunciation`. Chạy lại script khi cập nhật từ bộ chấm cũ để cài thư viện đo F0. Bản desktop bắt đầu nạp mô hình IPA ở nền khi mở Luyện nói AI. Nếu bản thu xong trước khi bộ chấm sẵn sàng, ứng dụng hiển thị trạng thái đang chuẩn bị. Các mô hình nhận dạng chữ được nạp khi cần xử lý bản thu.
 
 | Tiêu chí | Điểm tối đa | Quy tắc |
 | --- | ---: | --- |
@@ -73,7 +73,7 @@
 
 - Với nhiều cách đọc phân cách bằng dấu /, ứng dụng so từng cách với âm nhận dạng. Mô hình hiện thiếu âm vị riêng cho diū, shéi và gǹ. Ứng dụng tạo được mẫu đối chiếu nhưng chỉ chấm phần có bằng chứng cho các cách đọc này.
 - Với đuôi -r viết liền, ứng dụng xem sự thay đổi của hai tần số cộng hưởng F2 và F3 ở cuối nguyên âm. Nhận xét này mang tính tham khảo và tách khỏi điểm âm chính. Chữ 儿 đọc riêng như trong 女儿 vẫn được tính như một âm tiết.
-- Nút nghe từ trên PC dùng cách đọc đầu tiên ghi trên thẻ. Khi chữ Hán và Pinyin khớp một trong [29 bản thu Shtooka](Assets/Hsk30/ReferenceAudio/NOTICE.md), ứng dụng phát bản thu ở tốc độ đã chọn. Nếu không có bản thu, ứng dụng gửi âm tiết kèm số thanh cho giọng Windows, [Azure](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-ssml-phonetic-sets#zh-cn) hoặc [Google Cloud](https://docs.cloud.google.com/text-to-speech/docs/phonemes). Bộ nhớ đệm phân biệt chữ, cách đọc, giọng và tốc độ. Các câu mẫu vẫn dùng ngữ cảnh cả câu.
+- Nút nghe từ trên PC dùng cách đọc đầu tiên ghi trên thẻ. Khi chữ Hán và Pinyin khớp một trong [29 bản thu Shtooka](shared/hsk30/ReferenceAudio/NOTICE.md), ứng dụng phát bản thu ở tốc độ đã chọn. Nếu không có bản thu, ứng dụng gửi âm tiết kèm số thanh cho giọng Windows, [Azure](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-ssml-phonetic-sets#zh-cn) hoặc [Google Cloud](https://docs.cloud.google.com/text-to-speech/docs/phonemes). Bộ nhớ đệm phân biệt chữ, cách đọc, giọng và tốc độ. Các câu mẫu vẫn dùng ngữ cảnh cả câu.
 - Ứng dụng áp dụng biến điệu ở chuỗi thanh 3, 一 và 不. Đuôi -r được xấp xỉ bằng er thanh nhẹ khi không có bản thu. Với Pinyin không thể chuyển sang âm vị như 嗯 (gǹ) ở HSK 4, ứng dụng không đoán cách đọc.
 
 Ở chế độ đọc câu trên desktop, bộ chấm tìm ranh giới các âm tiết cùng lúc, dựa vào thời gian nhận dạng, khoảng ngắt và thay đổi cao độ. Khi đọc liền, một số thanh lên hoặc xuống nhẹ có thể được công nhận nếu mô hình đủ chắc và đường cao độ có hướng rõ. Các chữ đồng âm có thể cho cùng điểm phát âm.
@@ -89,70 +89,76 @@
 
 ---
 
-## 🏗 Cấu Trúc Dự Án (Mô Hình MVVM)
+## 🏗 Cấu Trúc Dự Án (Kiến Trúc Monorepo)
 
-```
+```text
 e:/qz/
-├── DatabaseSetup.sql             # Kịch bản SQL tạo QuizDb, Questions, ChineseVocabularies
-├── QuizApp.csproj                # Cấu hình project .NET 9 WPF
-├── App.xaml / App.xaml.cs        # Khởi chạy ứng dụng & Resource Dictionary
-├── MainWindow.xaml / .cs         # Cửa sổ chính & thanh điều hướng đa năng
-├── Models/
-│   ├── ChineseVocabulary.cs      # Thực thể từ vựng tiếng Trung HSK 1~6
-│   ├── HskLevelProgress.cs       # Mô hình tiến độ & mục lục các cấp độ HSK
-│   ├── Question.cs               # Thực thể câu hỏi trắc nghiệm
-│   ├── QuizResult.cs             # Kết quả đánh giá bài thi
-│   └── UserAnswer.cs             # Dữ liệu lựa chọn câu trả lời
-├── Services/
-│   ├── IHskService.cs            # Interface nghiệp vụ từ vựng & quiz HSK
-│   ├── HskService.cs             # Xử lý import Excel, thống kê, sinh quiz
-│   ├── IDatabaseService.cs       # Interface kết nối CSDL chung
-│   └── SqlServerDatabaseService.cs # Thao tác với Microsoft.Data.SqlClient
-├── ViewModels/
-│   ├── ViewModelBase.cs          # Lớp cơ sở INotifyPropertyChanged
-│   ├── RelayCommand.cs           # Lớp triển khai ICommand
-│   ├── MainViewModel.cs          # Quản lý điều hướng toàn bộ ứng dụng
-│   ├── DashboardViewModel.cs     # Logic Trang tổng quan lộ trình tiếng Trung
-│   ├── VocabListViewModel.cs     # Logic Sổ tay từ vựng & tra cứu HSK
-│   ├── TypingPracticeViewModel.cs# Logic Phòng luyện gõ từ mới & câu ví dụ
-│   ├── QuizViewModel.cs          # Logic bài thi trắc nghiệm phản xạ
-│   ├── OptionViewModel.cs        # Trạng thái từng lựa chọn A-B-C-D
-│   ├── ResultViewModel.cs        # Tổng kết điểm số & đánh giá
-│   ├── QuestionManagementViewModel.cs # Quản lý ngân hàng câu hỏi
-│   └── DatabaseSettingsViewModel.cs   # Quản lý chuỗi kết nối SQL Server
-├── Views/
-│   ├── DashboardView.xaml        # Giao diện Trang tổng quan (Learning Hub)
-│   ├── VocabListView.xaml        # Giao diện Sổ tay từ vựng & tìm kiếm
-│   ├── TypingPracticeView.xaml   # Giao diện Phòng luyện gõ HSK
-│   ├── QuizView.xaml             # Giao diện làm bài trắc nghiệm (Figma)
-│   ├── OptionCardControl.xaml    # UserControl thẻ lựa chọn A-B-C-D
-│   ├── ResultView.xaml           # Giao diện tổng kết kết quả
-│   ├── QuestionManagementView.xaml # Giao diện ngân hàng câu hỏi
-│   └── DatabaseSettingsView.xaml # Giao diện cấu hình kết nối SQL
-└── Styles/
-    ├── Colors.xaml               # Bảng màu sắc Indigo/Purple cao cấp
-    └── Styles.xaml               # Định kiểu nút bấm, thẻ bo góc, đổ bóng
+├── MocNgu.slnx                      # Solution tổng quản lý toàn bộ 6 project .NET
+├── README.md                        # Tài liệu tổng quan dự án
+├── docs/                            # Tài liệu kiến trúc (PROJECT_CONTEXT.md, SYNC_GUIDE.md...)
+├── database/                        # Kịch bản SQL Server (01_schema_core.sql, 02_unified_auth...)
+├── shared/                          # Tài nguyên phi-mã-nguồn dùng chung đa nền tảng
+│   ├── hsk30/                       # Từ vựng, bảng nghĩa tiếng Việt HSK 3.0 & ReferenceAudio
+│   └── pronunciation/               # Engine Python chấm phát âm (assess.py, acoustics.py...)
+├── scripts/                         # Kịch bản cài đặt & khởi chạy nhanh
+│   ├── Install-Pronunciation.ps1    # Cài đặt môi trường Python 3.12 & mô hình Mandarin IPA
+│   ├── Start-Desktop.ps1            # Mở Ollama (nếu có) & khởi chạy ứng dụng Desktop
+│   ├── Start-Web.ps1                # Khởi chạy Web MVC & Unified Mobile REST API
+│   └── Start-Mobile.ps1             # Tự mở Backend API & hiện mã QR Expo Mobile
+├── src/
+│   ├── MocNgu.Core/                 # Thư viện lõi .NET 9 (Models, Chat AI, FunASR, Pronunciation, Dictionary)
+│   ├── MocNgu.Desktop/              # Ứng dụng Windows WPF (.NET 9 MVVM)
+│   │   ├── Assets/                  # Hình ảnh & phông chữ giao diện Desktop
+│   │   ├── Controls/                # Các UserControl tái sử dụng
+│   │   ├── Converters/              # ValueConverters cho XAML
+│   │   ├── Models/                  # UI Models đặc thù của WPF
+│   │   ├── Services/                # Chia theo nhóm: Arena/, Audio/, Database/, Study/
+│   │   ├── Styles/                  # Bảng màu & ResourceDictionary giao diện
+│   │   ├── ViewModels/              # Chia theo nhóm: Core/, Auth/, Dashboard/, Study/, Practice/, Arena/
+│   │   └── Views/                   # Chia theo nhóm: Auth/, Dashboard/, Study/, Practice/, Arena/
+│   ├── MocNgu.Web/                  # Ứng dụng ASP.NET Core MVC & Mobile REST API
+│   │   ├── Api/                     # Các module endpoint /api/mobile/*
+│   │   ├── Controllers/             # MVC Controllers
+│   │   ├── Models/                  # DTOs & Request contracts
+│   │   ├── Services/                # StudyStore (partial modules), DemoStudyStore, LessonBuilder
+│   │   ├── Views/                   # Razor Views (.cshtml)
+│   │   └── wwwroot/                 # Tài nguyên JS/CSS phía trình duyệt
+│   └── MocNgu.Mobile/               # Ứng dụng di động React Native (Expo + TypeScript)
+│       └── src/                     # Chia theo navigation/, screens/, features/*, services/*, components/
+├── game/                            # Bản build Unity PetBattle & Tools runtime/patch
+└── tests/
+    └── MocNgu.DesktopChecks/        # Bộ kiểm thử tự động cho Desktop & dịch vụ phát âm
 ```
 
 ---
 
-## 🚀 Hướng Dẫn Chạy Ứng Dụng
+## 🚀 Hướng Dẫn Chạy Hệ Thống
 
-Chạy lệnh trong PowerShell tại thư mục `E:\qz`:
+Tại thư mục gốc `E:\qz`, mở PowerShell:
+
+### 1. Chạy ứng dụng Desktop (WPF)
 ```powershell
-dotnet run
+.\scripts\Start-Desktop.ps1
 ```
-hoặc chạy script có sẵn:
+*(Hoặc chạy trực tiếp `dotnet run --project .\src\MocNgu.Desktop\MocNgu.Desktop.csproj`)*
+
+### 2. Chạy Web MVC & Mobile API Server
 ```powershell
-.\run.ps1
+.\scripts\Start-Web.ps1              # Kết nối SQL Server QuizDb
+.\scripts\Start-Web.ps1 -DemoData    # Hoặc chạy nhanh bằng dữ liệu Demo trong RAM
+```
+
+### 3. Chạy ứng dụng Mobile (Expo Android / iOS / Web)
+```powershell
+.\scripts\Start-Mobile.ps1
 ```
 
 ### Desktop trên máy Windows mới
 
 1. Cài .NET Desktop Runtime 9 x64 và SQL Server Express. Mặc định Mộc Ngữ kết nối `.\SQLEXPRESS` bằng tài khoản Windows.
-2. Giải nén thư mục xuất bản rồi mở `QuizApp.exe`. Mộc Ngữ tạo cơ sở dữ liệu khi đăng ký hoặc đăng nhập nếu tài khoản Windows có quyền. Có thể chạy `DatabaseSetup.sql` bằng tài khoản quản trị SQL để chuẩn bị trước.
-3. Đăng ký và mở **Bài học → HSK 1 → Gia đình và cách xưng hô**. Hai bài đầu có câu mẫu và nút **Nghe người bản xứ** trên các từ có bản thu đi kèm. [Nguồn của bản thu](Assets/Hsk30/ReferenceAudio/NOTICE.md)
-4. Để chấm bản thu micro, cài Python 3.12 x64 và chạy `Install-Pronunciation.ps1` trong thư mục xuất bản. Có thể chọn **Luyện nói sau** trong khi chuẩn bị mô hình.
+2. Giải nén thư mục xuất bản rồi mở `QuizApp.exe`. Mộc Ngữ tạo cơ sở dữ liệu khi đăng ký hoặc đăng nhập nếu tài khoản Windows có quyền. Có thể chạy các file trong `database/` (`01_schema_core.sql`, `02_unified_auth_and_hsk_enrichment.sql`) bằng tài khoản quản trị SQL để chuẩn bị trước.
+3. Đăng ký và mở **Bài học → HSK 1 → Gia đình và cách xưng hô**. Hai bài đầu có câu mẫu và nút **Nghe người bản xứ** trên các từ có bản thu đi kèm. [Nguồn của bản thu](shared/hsk30/ReferenceAudio/NOTICE.md)
+4. Để chấm bản thu micro, cài Python 3.12 x64 và chạy `.\scripts\Install-Pronunciation.ps1` (hoặc `Install-Pronunciation.ps1` trong thư mục xuất bản). Có thể chọn **Luyện nói sau** trong khi chuẩn bị mô hình.
 
 Tiến độ từ vựng, luyện gõ và lịch sử bài kiểm tra mới được lưu theo tài khoản. Các bản ghi dùng chung từ phiên bản cũ vẫn nằm trong cơ sở dữ liệu để tra cứu.
 
@@ -160,11 +166,11 @@ Tiến độ từ vựng, luyện gõ và lịch sử bài kiểm tra mới đư
 
 Mở **Trợ lý AI** từ Tổng quan hoặc thanh bên. Ứng dụng gửi câu hỏi và ngữ cảnh gần nhất đến Ollama trên máy qua `127.0.0.1:11434`. Lịch sử chat nằm trong phiên đăng nhập. Bạn có thể xóa đoạn chat ngay trên màn hình.
 
-Nếu đã chuẩn bị Ollama portable trong `artifacts/chat-runtime`, chạy `.\run.ps1` để mở Ollama cùng ứng dụng. Trên máy khác, [cài Ollama cho Windows](https://docs.ollama.com/windows), mở Ollama và tải mô hình bằng PowerShell:
+Nếu đã chuẩn bị Ollama portable trong `artifacts/chat-runtime`, chạy `.\scripts\Start-Desktop.ps1` để mở Ollama cùng ứng dụng. Trên máy khác, [cài Ollama cho Windows](https://docs.ollama.com/windows), mở Ollama và tải mô hình bằng PowerShell:
 
 ```powershell
 ollama pull qwen2.5:1.5b
-dotnet run --project .\QuizApp.csproj
+dotnet run --project .\src\MocNgu.Desktop\MocNgu.Desktop.csproj
 ```
 
 ### Kiểm thử chấm phát âm
@@ -175,26 +181,26 @@ dotnet run --project .\QuizApp.csproj
 $python = Join-Path $env:LOCALAPPDATA 'QuizApp/Pronunciation/venv/Scripts/python.exe'
 $cases = '.\artifacts\PronunciationFixtures\aishell-cases-with-noise.json'
 $output = '.\artifacts\AudioFilter\current'
-& $python -B .\Pronunciation\benchmark_filter.py $cases $output
-dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --filter-transcripts $cases $output
+& $python -B .\shared\pronunciation\benchmark_filter.py $cases $output
+dotnet run --project .\tests\MocNgu.DesktopChecks\MocNgu.DesktopChecks.csproj -- --filter-transcripts $cases $output
 ```
 
 Trong `quality.csv`, chỉ số SI-SDR cao hơn nghĩa là tín hiệu sau khi cân mức âm lượng gần với bản gốc hơn. Cột `full` đo toàn dải, `voice` đo dải 80–7.600 Hz với tệp 16 kHz. Kiểm tra thêm `retained_percent` để biết đoạn còn lại sau khi cắt giữ được bao nhiêu năng lượng giọng nói. Lệnh thứ hai in tên tệp, câu chuẩn, kết quả FunASR của bản đầu vào và của bản đã lọc. Các tệp `-replay.wav` là bản nghe lại.
 
-Để kiểm tra riêng chức năng nghe mẫu, chạy `dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --card-audio`. Lệnh kiểm tra cách tách Pinyin, bản thu, biến điệu, định dạng gửi đến giọng đọc và cách phân biệt tệp đệm.
+Để kiểm tra riêng chức năng nghe mẫu, chạy `dotnet run --project .\tests\MocNgu.DesktopChecks\MocNgu.DesktopChecks.csproj -- --card-audio`. Lệnh kiểm tra cách tách Pinyin, bản thu, biến điệu, định dạng gửi đến giọng đọc và cách phân biệt tệp đệm.
 
-Trên máy có Yaoyao và bộ chấm đã cài, dùng PowerShell 7 chạy `.\Pronunciation\Test-CardAudio.ps1` để kiểm tra HSK 3.0 cấp 1–6. Thêm `-Database` để đọc cả từ HSK cũ và HSK 3.0 trong QuizDb. Truy vấn chỉ đọc cấp, số thứ tự, chữ và Pinyin. Mỗi cách đọc trên thẻ được kiểm tra riêng. Mẫu trùng được dùng lại. Kết quả nằm trong `artifacts/CardAudioAudit`. Mở `report.html` cạnh các tệp WAV để tìm từ, lọc cảnh báo và nghe lại. Hai bảng `report.tsv` và `review.tsv` chứa toàn bộ dữ liệu và các hàng cần xem lại.
+Trên máy có Yaoyao và bộ chấm đã cài, dùng PowerShell 7 chạy `.\shared\pronunciation\Test-CardAudio.ps1` để kiểm tra HSK 3.0 cấp 1–6. Thêm `-Database` để đọc cả từ HSK cũ và HSK 3.0 trong QuizDb. Truy vấn chỉ đọc cấp, số thứ tự, chữ và Pinyin. Mỗi cách đọc trên thẻ được kiểm tra riêng. Mẫu trùng được dùng lại. Kết quả nằm trong `artifacts/CardAudioAudit`. Mở `report.html` cạnh các tệp WAV để tìm từ, lọc cảnh báo và nghe lại. Hai bảng `report.tsv` và `review.tsv` chứa toàn bộ dữ liệu và các hàng cần xem lại.
 
 Mô hình IPA so sánh thanh mẫu, vận mẫu và thanh điệu với Pinyin sau biến điệu. Khi số âm tiết không khớp hoặc độ tin cậy thấp hơn 0,80, báo cáo tách riêng trường hợp này. Cảnh báo thanh mẫu được thử lại ở tốc độ 0,7×. Nếu cùng âm đầu bị nhận lệch tại cùng vị trí hai lần, bộ kiểm tra chạy thêm quy trình nhận dạng chữ và chấm âm. Nhóm **Ưu tiên nghe lại** gồm những trường hợp vẫn bị báo lệch sau bước này. Cần nghe đối chiếu trước khi kết luận hay sửa thẻ. Khi thay mô hình IPA, chọn thư mục mới qua `-OutputDirectory` để tính lại kết quả.
 
-Trên máy đã cài Yaoyao và bộ nhận dạng, chạy `dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --words` để kiểm tra tách mẫu và chấm từ qua các dịch vụ desktop.
+Trên máy đã cài Yaoyao và bộ nhận dạng, chạy `dotnet run --project .\tests\MocNgu.DesktopChecks\MocNgu.DesktopChecks.csproj -- --words` để kiểm tra tách mẫu và chấm từ qua các dịch vụ desktop.
 
-Mở `Pronunciation/evaluation-cases.json` để xem chữ và Pinyin trên thẻ, nội dung cần đọc, cùng lỗi hoặc trạng thái mong đợi. Thu mỗi trường hợp vào file WAV mang tên `<id>.wav` trong một thư mục riêng. Với các mẫu đọc đúng lặp lại, hãy thu thành các lượt riêng để so độ ổn định. Mẫu `quiet` cần tín hiệu WAV rất nhỏ (đỉnh từ 0,0001 đến dưới 0,001 so với mức tối đa). Dùng hai hoặc nhiều người đọc nếu có thể và giữ bản thu kiểm thử ngoài Git.
+Mở `shared/pronunciation/evaluation-cases.json` để xem chữ và Pinyin trên thẻ, nội dung cần đọc, cùng lỗi hoặc trạng thái mong đợi. Thu mỗi trường hợp vào file WAV mang tên `<id>.wav` trong một thư mục riêng. Với các mẫu đọc đúng lặp lại, hãy thu thành các lượt riêng để so độ ổn định. Mẫu `quiet` cần tín hiệu WAV rất nhỏ (đỉnh từ 0,0001 đến dưới 0,001 so với mức tối đa). Dùng hai hoặc nhiều người đọc nếu có thể và giữ bản thu kiểm thử ngoài Git.
 
 Chạy bằng PowerShell 7 sau khi cài bộ chấm:
 
 ```powershell
-.\Pronunciation\Test-Pronunciation.ps1 -AudioDirectory .\du-lieu-kiem-thu
+.\shared\pronunciation\Test-Pronunciation.ps1 -AudioDirectory .\du-lieu-kiem-thu
 ```
 
 Bảng kết quả hiển thị riêng điểm tổng, ước tính, khoảng điểm và mức trừ khi đọc thêm. Dùng `-RequireAll` để yêu cầu đủ WAV, hoặc `-Cases` để chọn danh sách riêng. Đặt `sentence_mode` thành `true` cho từng câu hoặc thêm `-SentenceMode` để chấm cả bộ theo chế độ câu. Script gọi bộ lọc và bộ chấm Python. Có thể thêm trường `transcripts` để chạy lại với các phương án nhận dạng đã lưu.
@@ -202,13 +208,13 @@ Bảng kết quả hiển thị riêng điểm tổng, ước tính, khoảng đ
 Để chạy cả nhận dạng chữ và chấm câu như trên desktop, đặt danh sách JSON chỉ gồm câu cạnh các WAV tương ứng rồi chạy lệnh sau. Trường `expected` hỗ trợ `correct`, `missing` (kèm vị trí `syllable` tính từ 1), `extra`, `observe` và `speech_detected`. Hai loại cuối kiểm tra có kết quả hợp lệ, chưa đánh giá độ chính xác so với giáo viên.
 
 ```powershell
-dotnet run --project .\DesktopChecks\DesktopChecks.csproj -- --sentences .\du-lieu-kiem-thu\cau.json
+dotnet run --project .\tests\MocNgu.DesktopChecks\MocNgu.DesktopChecks.csproj -- --sentences .\du-lieu-kiem-thu\cau.json
 ```
 
-Trên Windows có giọng Microsoft Yaoyao, chạy `.\Pronunciation\Test-SentenceSpeed.ps1` bằng PowerShell 7 để tạo 9 câu ở 3 tốc độ rồi kiểm tra qua các dịch vụ desktop. Script in đường dẫn thư mục tạm chứa WAV và JSON. Có thể chọn giọng khác với `-Voice`. Mỗi nhóm phải có phản hồi ngữ điệu, chấm được ít nhất một thanh ở mỗi tốc độ và chênh tối đa một âm được chấm giữa các tốc độ. Ba câu kiểm tra trợ từ còn yêu cầu nhận đúng 的, 了 hoặc 着 ở vị trí tương ứng. Đây là kiểm thử độ ổn định với giọng tổng hợp.
+Trên Windows có giọng Microsoft Yaoyao, chạy `.\shared\pronunciation\Test-SentenceSpeed.ps1` bằng PowerShell 7 để tạo 9 câu ở 3 tốc độ rồi kiểm tra qua các dịch vụ desktop. Script in đường dẫn thư mục tạm chứa WAV và JSON. Có thể chọn giọng khác với `-Voice`. Mỗi nhóm phải có phản hồi ngữ điệu, chấm được ít nhất một thanh ở mỗi tốc độ và chênh tối đa một âm được chấm giữa các tốc độ. Ba câu kiểm tra trợ từ còn yêu cầu nhận đúng 的, 了 hoặc 着 ở vị trí tương ứng. Đây là kiểm thử độ ổn định với giọng tổng hợp.
 
 Chạy kiểm thử nhanh cho nhiễu ngắt quãng, vỡ tiếng và trường hợp mô hình mâu thuẫn với đường cao độ:
 
 ```powershell
-& (Join-Path $env:LOCALAPPDATA 'QuizApp/Pronunciation/venv/Scripts/python.exe') -B .\Pronunciation\test_pronunciation.py
+& (Join-Path $env:LOCALAPPDATA 'QuizApp/Pronunciation/venv/Scripts/python.exe') -B .\shared\pronunciation\test_pronunciation.py
 ```

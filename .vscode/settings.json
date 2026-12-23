@@ -1,0 +1,18 @@
+{
+  "workbench.editor.closeOnFileDelete": true,
+  "typescript.tsdk": "src/MocNgu.Mobile/node_modules/typescript/lib",
+  "files.watcherExclude": {
+    "**/artifacts/**": true,
+    "**/bin/**": true,
+    "**/obj/**": true,
+    "**/dist/**": true,
+    "**/.expo/**": true
+  },
+  "search.exclude": {
+    "**/artifacts": true,
+    "**/bin": true,
+    "**/obj": true,
+    "**/dist": true,
+    "**/.expo": true
+  }
+}
